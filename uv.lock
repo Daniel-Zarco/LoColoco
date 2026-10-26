@@ -2080,19 +2080,22 @@ requires-dist = [
 name = "spacemind-solver"
 version = "0.1.0"
 source = { editable = "libs/python/spacemind_solver" }
-
-[package.optional-dependencies]
-solver = [
+dependencies = [
     { name = "ortools" },
+    { name = "pydantic" },
     { name = "shapely" },
+    { name = "spacemind-domain" },
+    { name = "spacemind-geometry" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "ortools", marker = "extra == 'solver'", specifier = ">=9.11,<10" },
-    { name = "shapely", marker = "extra == 'solver'", specifier = ">=2.0,<3" },
+    { name = "ortools", specifier = ">=9.11,<10" },
+    { name = "pydantic", specifier = ">=2.10,<3" },
+    { name = "shapely", specifier = ">=2.0,<3" },
+    { name = "spacemind-domain", editable = "libs/python/spacemind_domain" },
+    { name = "spacemind-geometry", editable = "libs/python/spacemind_geometry" },
 ]
-provides-extras = ["solver"]
 
 [[package]]
 name = "spacemind-vision"

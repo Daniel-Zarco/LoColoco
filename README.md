@@ -2,7 +2,7 @@
 
 Monorepositorio de SpaceMind, una aplicación para redistribuir mobiliario sobre planos de viviendas existentes.
 
-Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API) y **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación). El solver, la optimización, la IA y el editor visual quedan fuera de esta fase.
+Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación) y **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación). La API de jobs, la persistencia de alternativas, la aceptación/versionado, la IA y el editor visual quedan fuera de esta fase.
 
 ## Stack
 
@@ -33,6 +33,8 @@ docs/
   PLAN.md
   ARCHITECTURE.md
   P0-STATUS.md
+  P2-STATUS.md
+  P3-STATUS.md
   adr/                  decisiones de arquitectura
 infra/docker/           Dockerfiles y configuración de nginx
 tests/                  pruebas unitarias, de contrato e integración

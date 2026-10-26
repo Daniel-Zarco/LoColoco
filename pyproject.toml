@@ -51,6 +51,10 @@ branch = true
 show_missing = true
 skip_covered = true
 
+[[tool.mypy.overrides]]
+module = ["ortools.*"]
+ignore_missing_imports = true
+
 [tool.mypy]
 python_version = "3.11"
 files = ["apps/api/src", "apps/worker/src", "libs/python"]

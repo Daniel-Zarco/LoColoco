@@ -5,7 +5,7 @@
 | Fecha | 2026-10-26 |
 | Estado | Completado para el alcance P2 |
 | Alcance | Geometría, validación estructural/geométrica y circulación |
-| P3+ | No iniciado |
+| P3+ | P3 completado posteriormente; ver `P3-STATUS.md` |
 
 ## 1. Implementado
 
