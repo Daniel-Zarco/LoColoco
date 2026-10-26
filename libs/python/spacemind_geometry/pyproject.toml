@@ -7,10 +7,13 @@ name = "spacemind-geometry"
 version = "0.1.0"
 description = "SpaceMind geometry and validation"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+  "shapely>=2.0,<3",
+  "spacemind-domain",
+]
 
-[project.optional-dependencies]
-geometry = ["shapely>=2.0,<3"]
+[tool.uv.sources]
+spacemind-domain = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/spacemind_geometry"]

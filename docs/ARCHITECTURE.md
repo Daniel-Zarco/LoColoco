@@ -1088,7 +1088,7 @@ Los valores de clearances, pasillo, puerta, ventana y tolerancias son **provisio
 - Solape: `intersection.area > 1 mm²` (después de cuantizar; evita ruido flotante).
 - Clearances: rectángulos direccionales en el marco local; se evalúan como blandas o duras según catálogo.
 - Zona de puerta: rectángulo proyectado hacia el interior de la habitación servida, perpendicular al muro.
-- Pasillo y conectividad: rejilla de ocupación a 50 mm; transformada de distancia; comprobación de conectividad de celdas libres con umbral de 600 mm entre accesos y zonas de uso. Determinista y acotada para el tamaño de plano previsto.
+- Pasillo y conectividad: rejilla de ocupación a 50 mm, BFS de conectividad y comprobación geométrica de anchura erosionando el espacio libre con `buffer(-min_aisle_mm/2)`; un paso solo es válido si la componente erosionada conecta las zonas de puerta con el punto de uso. Las tolerancias del validador siguen siendo las documentadas. Determinista y acotada para el tamaño de plano previsto.
 - Zonas de ventana: banda perpendicular de 300 mm; altura del mueble vs. antepecho.
 - Todas las salidas incluyen violaciones con `ruleId`, severidad, entidades y medida.
 
@@ -1433,6 +1433,7 @@ Casos obligatorios:
 | D-16 | Límites configurables 10 habitaciones/50 muebles | Cerrada |
 | D-19 | Visión y valoración aisladas del núcleo | Cerrada |
 | D-20 | Docker Compose local como despliegue del MVP | Cerrada |
+| D-24 | Circulación: rejilla 50 mm, BFS de conectividad y comprobación geométrica de anchura con buffer negativo | Cerrada |
 | D-26 | Editor de mobiliario: seleccionar/mover/rotar/bloquear/medir/undo-redo; muros y huecos no editables | Cerrada |
 
 ### 17.2 Decisiones pendientes
@@ -1447,11 +1448,10 @@ Casos obligatorios:
 | D-21 | Typechecker Python | mypy o pyright (elegir uno y fijarlo) | P0 |
 | D-22 | i18n Angular | `@angular/localize` vs. `ngx-translate` | P5 |
 | D-23 | Estrategia de migración de `schemaVersion` | Funciones puras encadenadas con tests | P1 |
-| D-24 | Métrica de circulación | Rejilla 50 mm + transformada de distancia | P2 |
 | D-25 | Política de reintentos del worker | 2 reintentos solo para fallos transitorios | P4 |
 | D-27 | Alcance de la valoración IA futura | Ranking/pesos con HITL y explicación; nunca decisión automática | P8 |
 
-**Bloqueantes:** no quedan decisiones de producto que bloqueen el MVP. D-14 y D-27 permanecen pendientes para P8; D-12, D-13, D-17, D-18, D-21, D-22, D-23, D-24 y D-25 son decisiones de implementación que se resuelven en su fase.
+**Bloqueantes:** no quedan decisiones de producto que bloqueen el MVP. D-14 y D-27 permanecen pendientes para P8; D-12, D-13, D-17, D-18, D-21, D-22, D-23 y D-25 son decisiones de implementación que se resuelven en su fase.
 
 ---
 

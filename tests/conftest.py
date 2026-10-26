@@ -8,6 +8,7 @@ from spacemind_domain.plan import PlanDocument
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_PLAN = ROOT / "data/examples/apartment_3_bedrooms.json"
+REFERENCE_PLAN = ROOT / "data/examples/apartment_8_rooms_reference.json"
 CATALOG = ROOT / "data/catalog/furniture-catalog.json"
 
 
@@ -24,6 +25,12 @@ def sample_plan_data() -> dict[str, Any]:
 @pytest.fixture
 def sample_plan(sample_plan_data: dict[str, Any]) -> PlanDocument:
     return PlanDocument.model_validate(sample_plan_data)
+
+
+@pytest.fixture
+def reference_plan() -> PlanDocument:
+    data = json.loads(REFERENCE_PLAN.read_text(encoding="utf-8"))
+    return PlanDocument.model_validate(data)
 
 
 @pytest.fixture(scope="session")

@@ -509,6 +509,7 @@ Posibles solapamientos:
 | D-16 | Límites configurables con defaults de 10 habitaciones y 50 muebles por plano | Cerrada |
 | D-19 | Visión y valoración IA aisladas del núcleo; nunca sustituyen al validador | Cerrada |
 | D-20 | Docker Compose local; sin hosting en el MVP | Cerrada |
+| D-24 | Circulación: rejilla 50 mm, BFS de conectividad y comprobación geométrica de anchura con buffer negativo | Cerrada |
 | D-26 | Editor SVG: seleccionar/mover/rotar/bloquear/editar medidas/undo-redo sobre muebles; muros, huecos y habitaciones no editables | Cerrada |
 
 ### 11.2 Decisiones pendientes
@@ -523,11 +524,10 @@ Posibles solapamientos:
 | D-21 | Typechecker Python | mypy o pyright; elegir uno y fijarlo | P0 |
 | D-22 | Librería i18n Angular | `@angular/localize` vs. `ngx-translate` | P5 |
 | D-23 | Migración de `schemaVersion` | Funciones puras encadenadas con tests | P1 |
-| D-24 | Métrica de circulación | Rejilla 50 mm + transformada de distancia | P2 |
 | D-25 | Reintentos del worker | 2 reintentos solo para fallos transitorios | P4 |
 | D-27 | Alcance de la valoración IA futura | Sugerir ranking/pesos con HITL; no decidir ni saltarse el validador | P8 |
 
-**Bloqueantes:** no quedan decisiones de producto que bloqueen el MVP. D-14 y D-27 permanecen pendientes para P8; D-12, D-13, D-17, D-18, D-21, D-22, D-23, D-24 y D-25 son decisiones de implementación que se resuelven en su fase.
+**Bloqueantes:** no quedan decisiones de producto que bloqueen el MVP. D-14 y D-27 permanecen pendientes para P8; D-12, D-13, D-17, D-18, D-21, D-22, D-23 y D-25 son decisiones de implementación que se resuelven en su fase.
 
 ---
 

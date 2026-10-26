@@ -208,12 +208,12 @@
           "swing": { "hinge": "start", "side": "interior", "angleDeg": 90 }
         },
         {
-          "id": "door_hall",
+          "id": "door_living",
           "kind": "door",
           "offsetMm": 3300,
           "widthMm": 900,
           "heightMm": 2100,
-          "roomId": "room_hall",
+          "roomId": "room_living",
           "swing": { "hinge": "end", "side": "interior", "angleDeg": 90 }
         }
       ]
