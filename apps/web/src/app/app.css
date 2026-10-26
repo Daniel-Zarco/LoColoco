@@ -1,0 +1,90 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  color: #132238;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.18), transparent 35%),
+    radial-gradient(circle at 85% 0%, rgba(59, 130, 246, 0.16), transparent 40%), #f4f8fb;
+}
+
+.shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 2rem;
+}
+
+.card {
+  width: min(920px, 100%);
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  border: 1px solid #d8e4ee;
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 24px 70px rgba(19, 34, 56, 0.12);
+  backdrop-filter: blur(12px);
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: #0f766e;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  letter-spacing: -0.05em;
+}
+
+.lead {
+  max-width: 62ch;
+  margin: 1rem 0 2rem;
+  color: #4b6076;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+article {
+  padding: 1.1rem;
+  border: 1px solid #e2ebf2;
+  border-radius: 1rem;
+  background: #fbfdff;
+}
+
+h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+article p {
+  margin: 0.2rem 0;
+  color: #5a6f84;
+  font-size: 0.9rem;
+}
+
+.status {
+  color: #0f766e;
+  font-weight: 600;
+}
+
+code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+  background: #e8f2f8;
+  font-size: 0.86em;
+}
+
+.note {
+  margin: 2rem 0 0;
+  color: #6b7f93;
+  font-size: 0.88rem;
+}

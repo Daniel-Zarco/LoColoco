@@ -1,0 +1,56 @@
+[tool.uv.workspace]
+members = ["apps/api", "apps/worker", "libs/python/*"]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.27,<1",
+  "mypy>=1.13,<2",
+  "pytest>=8.3,<9",
+  "pytest-cov>=6,<7",
+  "ruff>=0.8,<1",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["apps", "libs/python", "tests"]
+extend-exclude = [".venv", "node_modules", "dist", ".angular"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "integration: requires a running PostgreSQL instance via SPACEMIND_TEST_DATABASE_URL",
+]
+
+[tool.coverage.run]
+source = [
+  "spacemind_api",
+  "spacemind_worker",
+  "spacemind_domain",
+  "spacemind_geometry",
+  "spacemind_solver",
+  "spacemind_importers",
+  "spacemind_persistence",
+]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.mypy]
+python_version = "3.11"
+files = ["apps/api/src", "apps/worker/src", "libs/python"]
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+show_error_codes = true
+exclude = ["(^|/)\\.venv/", "(^|/)build/", "(^|/)dist/"]

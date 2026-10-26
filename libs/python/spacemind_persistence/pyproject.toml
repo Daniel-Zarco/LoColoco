@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spacemind-persistence"
+version = "0.1.0"
+description = "SpaceMind PostgreSQL persistence layer"
+requires-python = ">=3.11"
+dependencies = [
+  "psycopg[binary]>=3.2,<4",
+  "sqlalchemy>=2.0,<3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spacemind_persistence"]

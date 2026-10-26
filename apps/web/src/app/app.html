@@ -1,0 +1,32 @@
+<main class="shell">
+  <section class="card">
+    <p class="eyebrow">Fase {{ phase() }} · entorno local</p>
+    <h1>{{ title() }}</h1>
+    <p class="lead">
+      Monorepositorio preparado. La interfaz de importación, el editor SVG y el solver se
+      implementarán en fases posteriores.
+    </p>
+
+    <div class="grid">
+      <article>
+        <h2>Web</h2>
+        <p>Angular {{ angularVersion }}</p>
+        <p class="status">Esqueleto activo</p>
+      </article>
+      <article>
+        <h2>API</h2>
+        <p><code>/health</code> y <code>/ready</code></p>
+        <p class="status">FastAPI + PostgreSQL</p>
+      </article>
+      <article>
+        <h2>Worker</h2>
+        <p>Jobs asíncronos</p>
+        <p class="status">Sin trabajos en P0</p>
+      </article>
+    </div>
+
+    <p class="note">
+      Consulta el <code>README.md</code> para instalar, arrancar y comprobar los servicios.
+    </p>
+  </section>
+</main>

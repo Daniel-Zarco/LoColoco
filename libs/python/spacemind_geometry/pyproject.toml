@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spacemind-geometry"
+version = "0.1.0"
+description = "SpaceMind geometry and validation"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+geometry = ["shapely>=2.0,<3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spacemind_geometry"]

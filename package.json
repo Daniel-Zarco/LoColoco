@@ -1,0 +1,32 @@
+﻿{
+  "name": "spacemind",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SpaceMind monorepo",
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "web:start": "npm run start --workspace @spacemind/web",
+    "web:build": "npm run build --workspace @spacemind/web",
+    "web:test": "npm run test:ci --workspace @spacemind/web",
+    "lint:js": "eslint \"apps/web/**/*.ts\" --max-warnings=0",
+    "format:js": "prettier --write \"apps/web/**/*.{ts,html,css,json,md}\" \"*.{json,md,yml,yaml}\"",
+    "format:js:check": "prettier --check \"apps/web/**/*.{ts,html,css,json,md}\" \"*.{json,md,yml,yaml}\"",
+    "typecheck:js": "tsc -p apps/web/tsconfig.app.json --noEmit"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "prettier": "^3.8.1",
+    "typescript-eslint": "^8.48.0"
+  },
+  "overrides": {
+    "@angular/build": {
+      "undici": "7.30.1"
+    },
+    "jsdom": {
+      "undici": "7.30.1"
+    }
+  }
+}
