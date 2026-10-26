@@ -5,11 +5,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session, sessionmaker
 
 from spacemind_api.config import Settings, get_settings
+from spacemind_api.errors import install_error_handlers
+from spacemind_api.routers import catalog, meta, plans, projects
 from spacemind_persistence import check_database, create_database_engine
 
 logger = logging.getLogger("spacemind.api")
+
+API_PREFIX = "/api/v1"
 
 
 def create_app(settings: Settings | None = None, database_engine: Engine | None = None) -> FastAPI:
@@ -19,14 +24,25 @@ def create_app(settings: Settings | None = None, database_engine: Engine | None 
     app = FastAPI(title=resolved_settings.app_name, version=resolved_settings.api_version)
     app.state.settings = resolved_settings
     app.state.database_engine = engine
+    app.state.session_factory = sessionmaker(
+        bind=engine,
+        class_=Session,
+        expire_on_commit=False,
+    )
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=resolved_settings.allowed_origins,
         allow_credentials=False,
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
+
+    app.include_router(meta.router, prefix=API_PREFIX)
+    app.include_router(projects.router, prefix=API_PREFIX)
+    app.include_router(plans.router, prefix=API_PREFIX)
+    app.include_router(catalog.router, prefix=API_PREFIX)
+    install_error_handlers(app)
 
     @app.get("/health", tags=["ops"])
     @app.get("/health/live", tags=["ops"])

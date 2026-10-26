@@ -7,7 +7,7 @@ name = "spacemind-domain"
 version = "0.1.0"
 description = "SpaceMind domain contracts and invariants"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["pydantic>=2.10,<3"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/spacemind_domain"]

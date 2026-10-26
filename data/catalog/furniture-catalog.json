@@ -1,0 +1,291 @@
+{
+  "catalogVersion": "2026.10",
+  "items": [
+    {
+      "code": "bed_160",
+      "name": "Cama 160",
+      "category": "bed",
+      "roomTypes": ["bedroom"],
+      "defaultWidthMm": 1600,
+      "defaultDepthMm": 2000,
+      "defaultHeightMm": 600,
+      "wallAffinity": "back",
+      "clearance": { "front": 600, "back": 0, "left": 500, "right": 500 }
+    },
+    {
+      "code": "bed_135",
+      "name": "Cama 135",
+      "category": "bed",
+      "roomTypes": ["bedroom"],
+      "defaultWidthMm": 1350,
+      "defaultDepthMm": 1900,
+      "defaultHeightMm": 600,
+      "wallAffinity": "back",
+      "clearance": { "front": 600, "back": 0, "left": 400, "right": 400 }
+    },
+    {
+      "code": "bed_90",
+      "name": "Cama 90",
+      "category": "bed",
+      "roomTypes": ["bedroom"],
+      "defaultWidthMm": 900,
+      "defaultDepthMm": 1900,
+      "defaultHeightMm": 500,
+      "wallAffinity": "back",
+      "clearance": { "front": 500, "back": 0, "left": 300, "right": 300 }
+    },
+    {
+      "code": "nightstand_45",
+      "name": "Mesilla 45",
+      "category": "nightstand",
+      "roomTypes": ["bedroom"],
+      "defaultWidthMm": 450,
+      "defaultDepthMm": 400,
+      "defaultHeightMm": 550,
+      "wallAffinity": "back",
+      "clearance": { "front": 300, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "wardrobe_2p",
+      "name": "Armario 2 puertas",
+      "category": "wardrobe",
+      "roomTypes": ["bedroom", "hallway"],
+      "defaultWidthMm": 1800,
+      "defaultDepthMm": 600,
+      "defaultHeightMm": 2200,
+      "wallAffinity": "back",
+      "clearance": { "front": 600, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "wardrobe_1p",
+      "name": "Armario 1 puerta",
+      "category": "wardrobe",
+      "roomTypes": ["bedroom", "hallway"],
+      "defaultWidthMm": 1000,
+      "defaultDepthMm": 600,
+      "defaultHeightMm": 2200,
+      "wallAffinity": "back",
+      "clearance": { "front": 600, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "dresser_120",
+      "name": "Cómoda 120",
+      "category": "dresser",
+      "roomTypes": ["bedroom"],
+      "defaultWidthMm": 1200,
+      "defaultDepthMm": 500,
+      "defaultHeightMm": 800,
+      "wallAffinity": "back",
+      "clearance": { "front": 500, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "desk_120",
+      "name": "Escritorio 120",
+      "category": "desk",
+      "roomTypes": ["bedroom", "office", "living_room"],
+      "defaultWidthMm": 1200,
+      "defaultDepthMm": 600,
+      "defaultHeightMm": 750,
+      "wallAffinity": "back",
+      "clearance": { "front": 600, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "chair",
+      "name": "Silla",
+      "category": "chair",
+      "roomTypes": ["bedroom", "office", "dining", "living_room"],
+      "defaultWidthMm": 450,
+      "defaultDepthMm": 450,
+      "defaultHeightMm": 900,
+      "wallAffinity": "none",
+      "clearance": { "front": 300, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "sofa_3p",
+      "name": "Sofá 3 plazas",
+      "category": "sofa",
+      "roomTypes": ["living_room", "dining"],
+      "defaultWidthMm": 2200,
+      "defaultDepthMm": 900,
+      "defaultHeightMm": 850,
+      "wallAffinity": "back",
+      "clearance": { "front": 600, "back": 0, "left": 100, "right": 100 }
+    },
+    {
+      "code": "armchair",
+      "name": "Sillón",
+      "category": "armchair",
+      "roomTypes": ["living_room", "bedroom"],
+      "defaultWidthMm": 850,
+      "defaultDepthMm": 850,
+      "defaultHeightMm": 900,
+      "wallAffinity": "none",
+      "clearance": { "front": 400, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "coffee_table",
+      "name": "Mesa de centro",
+      "category": "table",
+      "roomTypes": ["living_room"],
+      "defaultWidthMm": 1100,
+      "defaultDepthMm": 600,
+      "defaultHeightMm": 450,
+      "wallAffinity": "none",
+      "clearance": { "front": 300, "back": 300, "left": 300, "right": 300 }
+    },
+    {
+      "code": "tv_stand",
+      "name": "Mueble de TV",
+      "category": "tv_stand",
+      "roomTypes": ["living_room", "bedroom"],
+      "defaultWidthMm": 1600,
+      "defaultDepthMm": 400,
+      "defaultHeightMm": 500,
+      "wallAffinity": "back",
+      "clearance": { "front": 500, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "bookshelf",
+      "name": "Estantería",
+      "category": "shelf",
+      "roomTypes": ["living_room", "office", "bedroom"],
+      "defaultWidthMm": 900,
+      "defaultDepthMm": 350,
+      "defaultHeightMm": 2000,
+      "wallAffinity": "back",
+      "clearance": { "front": 500, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "dining_table",
+      "name": "Mesa de comedor",
+      "category": "table",
+      "roomTypes": ["dining", "living_room", "kitchen"],
+      "defaultWidthMm": 1600,
+      "defaultDepthMm": 900,
+      "defaultHeightMm": 750,
+      "wallAffinity": "none",
+      "clearance": { "front": 600, "back": 600, "left": 600, "right": 600 }
+    },
+    {
+      "code": "dining_chair",
+      "name": "Silla de comedor",
+      "category": "chair",
+      "roomTypes": ["dining", "living_room", "kitchen"],
+      "defaultWidthMm": 450,
+      "defaultDepthMm": 450,
+      "defaultHeightMm": 900,
+      "wallAffinity": "none",
+      "clearance": { "front": 300, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "fridge",
+      "name": "Frigorífico",
+      "category": "appliance",
+      "roomTypes": ["kitchen"],
+      "defaultWidthMm": 700,
+      "defaultDepthMm": 700,
+      "defaultHeightMm": 1850,
+      "wallAffinity": "back",
+      "clearance": { "front": 700, "back": 0, "left": 50, "right": 50 }
+    },
+    {
+      "code": "stove",
+      "name": "Cocina",
+      "category": "appliance",
+      "roomTypes": ["kitchen"],
+      "defaultWidthMm": 600,
+      "defaultDepthMm": 600,
+      "defaultHeightMm": 900,
+      "wallAffinity": "back",
+      "clearance": { "front": 700, "back": 0, "left": 50, "right": 50 }
+    },
+    {
+      "code": "kitchen_sink",
+      "name": "Fregadero",
+      "category": "appliance",
+      "roomTypes": ["kitchen"],
+      "defaultWidthMm": 800,
+      "defaultDepthMm": 600,
+      "defaultHeightMm": 900,
+      "wallAffinity": "back",
+      "clearance": { "front": 700, "back": 0, "left": 50, "right": 50 }
+    },
+    {
+      "code": "counter_120",
+      "name": "Encimera 120",
+      "category": "counter",
+      "roomTypes": ["kitchen"],
+      "defaultWidthMm": 1200,
+      "defaultDepthMm": 600,
+      "defaultHeightMm": 900,
+      "wallAffinity": "back",
+      "clearance": { "front": 700, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "dishwasher",
+      "name": "Lavavajillas",
+      "category": "appliance",
+      "roomTypes": ["kitchen"],
+      "defaultWidthMm": 600,
+      "defaultDepthMm": 600,
+      "defaultHeightMm": 850,
+      "wallAffinity": "back",
+      "clearance": { "front": 700, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "washing_machine",
+      "name": "Lavadora",
+      "category": "appliance",
+      "roomTypes": ["bathroom", "hallway"],
+      "defaultWidthMm": 600,
+      "defaultDepthMm": 600,
+      "defaultHeightMm": 850,
+      "wallAffinity": "back",
+      "clearance": { "front": 700, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "toilet",
+      "name": "Inodoro",
+      "category": "bathroom_fixture",
+      "roomTypes": ["bathroom"],
+      "defaultWidthMm": 400,
+      "defaultDepthMm": 650,
+      "defaultHeightMm": 800,
+      "wallAffinity": "back",
+      "clearance": { "front": 600, "back": 0, "left": 150, "right": 150 }
+    },
+    {
+      "code": "bathroom_sink",
+      "name": "Lavabo",
+      "category": "bathroom_fixture",
+      "roomTypes": ["bathroom"],
+      "defaultWidthMm": 600,
+      "defaultDepthMm": 450,
+      "defaultHeightMm": 850,
+      "wallAffinity": "back",
+      "clearance": { "front": 600, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "bathtub",
+      "name": "Bañera",
+      "category": "bathroom_fixture",
+      "roomTypes": ["bathroom"],
+      "defaultWidthMm": 1700,
+      "defaultDepthMm": 750,
+      "defaultHeightMm": 600,
+      "wallAffinity": "back",
+      "clearance": { "front": 600, "back": 0, "left": 0, "right": 0 }
+    },
+    {
+      "code": "shower",
+      "name": "Ducha",
+      "category": "bathroom_fixture",
+      "roomTypes": ["bathroom"],
+      "defaultWidthMm": 900,
+      "defaultDepthMm": 900,
+      "defaultHeightMm": 2000,
+      "wallAffinity": "back",
+      "clearance": { "front": 600, "back": 0, "left": 0, "right": 0 }
+    }
+  ]
+}

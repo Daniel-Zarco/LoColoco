@@ -1,0 +1,553 @@
+{
+  "$defs": {
+    "Clearance": {
+      "additionalProperties": false,
+      "properties": {
+        "back": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Back",
+          "type": "integer"
+        },
+        "front": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Front",
+          "type": "integer"
+        },
+        "left": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Left",
+          "type": "integer"
+        },
+        "right": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Right",
+          "type": "integer"
+        }
+      },
+      "title": "Clearance",
+      "type": "object"
+    },
+    "CoordinateSystem": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "const": "top-left",
+          "title": "Origin",
+          "type": "string"
+        },
+        "rotation": {
+          "const": "clockwise",
+          "title": "Rotation",
+          "type": "string"
+        },
+        "xAxis": {
+          "const": "right",
+          "title": "Xaxis",
+          "type": "string"
+        },
+        "yAxis": {
+          "const": "down",
+          "title": "Yaxis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "origin",
+        "xAxis",
+        "yAxis",
+        "rotation"
+      ],
+      "title": "CoordinateSystem",
+      "type": "object"
+    },
+    "DoorSwing": {
+      "additionalProperties": false,
+      "properties": {
+        "angleDeg": {
+          "maximum": 180,
+          "minimum": 0,
+          "title": "Angledeg",
+          "type": "integer"
+        },
+        "hinge": {
+          "enum": [
+            "start",
+            "end"
+          ],
+          "title": "Hinge",
+          "type": "string"
+        },
+        "side": {
+          "enum": [
+            "interior",
+            "exterior"
+          ],
+          "title": "Side",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hinge",
+        "side",
+        "angleDeg"
+      ],
+      "title": "DoorSwing",
+      "type": "object"
+    },
+    "Furniture": {
+      "additionalProperties": false,
+      "properties": {
+        "catalogId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "title": "Catalogid",
+          "type": "string"
+        },
+        "clearanceMm": {
+          "$ref": "#/$defs/Clearance"
+        },
+        "groupKey": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Groupkey"
+        },
+        "heightMm": {
+          "exclusiveMinimum": 0,
+          "title": "Heightmm",
+          "type": "integer"
+        },
+        "id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "locked": {
+          "default": false,
+          "title": "Locked",
+          "type": "boolean"
+        },
+        "pose": {
+          "$ref": "#/$defs/Pose"
+        },
+        "roomId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "title": "Roomid",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "catalogId",
+        "roomId",
+        "label",
+        "pose",
+        "heightMm"
+      ],
+      "title": "Furniture",
+      "type": "object"
+    },
+    "Opening": {
+      "additionalProperties": false,
+      "properties": {
+        "heightMm": {
+          "exclusiveMinimum": 0,
+          "title": "Heightmm",
+          "type": "integer"
+        },
+        "id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "door",
+            "window",
+            "passage"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "offsetMm": {
+          "minimum": 0,
+          "title": "Offsetmm",
+          "type": "integer"
+        },
+        "roomId": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Roomid"
+        },
+        "sillMm": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sillmm"
+        },
+        "swing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DoorSwing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "widthMm": {
+          "exclusiveMinimum": 0,
+          "title": "Widthmm",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "offsetMm",
+        "widthMm",
+        "heightMm"
+      ],
+      "title": "Opening",
+      "type": "object"
+    },
+    "PlanMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "createdAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Createdat"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        }
+      },
+      "title": "PlanMetadata",
+      "type": "object"
+    },
+    "Pose": {
+      "additionalProperties": false,
+      "properties": {
+        "centerMm": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Centermm",
+          "type": "array"
+        },
+        "depthMm": {
+          "exclusiveMinimum": 0,
+          "title": "Depthmm",
+          "type": "integer"
+        },
+        "rotationDeg": {
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ],
+          "title": "Rotationdeg",
+          "type": "integer"
+        },
+        "widthMm": {
+          "exclusiveMinimum": 0,
+          "title": "Widthmm",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "centerMm",
+        "widthMm",
+        "depthMm",
+        "rotationDeg"
+      ],
+      "title": "Pose",
+      "type": "object"
+    },
+    "Room": {
+      "additionalProperties": false,
+      "properties": {
+        "ceilingHeightMm": {
+          "exclusiveMinimum": 0,
+          "title": "Ceilingheightmm",
+          "type": "integer"
+        },
+        "id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "polygonMm": {
+          "items": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Polygonmm",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "living_room",
+            "bedroom",
+            "kitchen",
+            "bathroom",
+            "office",
+            "dining",
+            "hallway",
+            "storage",
+            "other"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "polygonMm",
+        "ceilingHeightMm"
+      ],
+      "title": "Room",
+      "type": "object"
+    },
+    "Wall": {
+      "additionalProperties": false,
+      "properties": {
+        "endMm": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Endmm",
+          "type": "array"
+        },
+        "heightMm": {
+          "exclusiveMinimum": 0,
+          "title": "Heightmm",
+          "type": "integer"
+        },
+        "id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "loadBearing": {
+          "default": false,
+          "title": "Loadbearing",
+          "type": "boolean"
+        },
+        "openings": {
+          "items": {
+            "$ref": "#/$defs/Opening"
+          },
+          "title": "Openings",
+          "type": "array"
+        },
+        "startMm": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Startmm",
+          "type": "array"
+        },
+        "thicknessMm": {
+          "exclusiveMinimum": 0,
+          "title": "Thicknessmm",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "startMm",
+        "endMm",
+        "thicknessMm",
+        "heightMm"
+      ],
+      "title": "Wall",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "catalogVersion": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Catalogversion",
+      "type": "string"
+    },
+    "coordinateSystem": {
+      "$ref": "#/$defs/CoordinateSystem"
+    },
+    "furniture": {
+      "items": {
+        "$ref": "#/$defs/Furniture"
+      },
+      "title": "Furniture",
+      "type": "array"
+    },
+    "id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "metadata": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PlanMetadata"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "rooms": {
+      "items": {
+        "$ref": "#/$defs/Room"
+      },
+      "minItems": 1,
+      "title": "Rooms",
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "0.1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "units": {
+      "const": "mm",
+      "title": "Units",
+      "type": "string"
+    },
+    "walls": {
+      "items": {
+        "$ref": "#/$defs/Wall"
+      },
+      "title": "Walls",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "catalogVersion",
+    "units",
+    "coordinateSystem",
+    "id",
+    "name",
+    "rooms",
+    "walls",
+    "furniture"
+  ],
+  "title": "PlanDocument",
+  "type": "object"
+}

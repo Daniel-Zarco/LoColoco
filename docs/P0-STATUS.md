@@ -106,4 +106,4 @@ uv run pytest -m integration
 
 P0 queda **completado** para el alcance documentado. La base permite iniciar P1 sin adelantar lógica de dominio, solver, importación ni editor.
 
-P1 no se ha iniciado. El commit inicial se realiza al cerrar esta fase; no se hace push.
+P1 se implementó en una fase posterior; consulta el README para el contrato, la API y las migraciones. El commit inicial de P0 no se ha publicado con push.

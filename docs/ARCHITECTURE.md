@@ -409,7 +409,7 @@ Campos relevantes:
 
 **Límites**: valores por defecto `maxRoomsPerPlan = 10` y `maxFurniturePerPlan = 50`, configurables por instalación. Son límites de plano, no del solver: la generación sigue limitada a 1–2 habitaciones seleccionadas.
 
-**Hash de contenido**: SHA-256 sobre el JSON canónico **sin** `metadata` (campos volátiles), con claves ordenadas, arrays ordenados por `id`, números enteros y sin espacios. Se calcula al escribir una versión y se usa para detectar cambios estructurales.
+**Hash de contenido**: SHA-256 sobre el JSON canónico **incluyendo** `metadata` canónica (`source`, `notes`, `createdAt`), con claves ordenadas, arrays ordenados por `id`, números enteros y sin espacios. Los metadatos operativos (`id` de BD, `version_no`, `parent_version_id`, `created_at`, `created_by`, `source_ref`, `note` de versión y el propio hash) no forman parte del JSON canónico ni del hash. El hash estructural para inmutabilidad excluye muebles y metadata canónica; solo cubre identidad, nombre, esquema, catálogo, unidades, coordenadas, habitaciones y muros.
 
 ### 6.4 Invariantes de dominio
 
@@ -446,9 +446,10 @@ Campos relevantes:
 - Timestamps `timestamptz` en UTC.
 - Enums como `text` con `CHECK` (más portables que tipos nativos).
 - Migraciones con Alembic.
-- Tablas normalizadas como fuente de verdad; el JSON canónico se reconstruye de forma determinista. Las alternativas guardan un **snapshot completo** para auditoría y aceptación sin recomputar.
+- Tablas normalizadas como fuente de verdad; el JSON canónico se reconstruye de forma determinista. `plan_versions.metadata` conserva la metadata canónica del plano, separada de los campos operativos de la versión. Las alternativas guardan un **snapshot completo** para auditoría y aceptación sin recomputar.
 - El **catálogo JSON** es la fuente versionada; `furniture_catalog` es una materialización para consultas y se valida al arrancar.
 - Los límites de plano (`maxRoomsPerPlan=10`, `maxFurniturePerPlan=50`) y los umbrales ergonómicos/diversidad se leen de configuración de la instalación.
+- Las claves primarias y foráneas son UUIDv7. Para preservar el round-trip del JSON canónico se añaden columnas `canonical_id` en `plans`, `rooms`, `walls`, `openings` y `furniture_instances`; el JSON exportado usa esos identificadores estables.
 
 ### 7.2 Modelo entidad-relación
 
@@ -506,7 +507,8 @@ erDiagram
 | `content_hash` | char(64) | SHA-256 canónico |
 | `created_at` | timestamptz | |
 | `created_by` | text | `local` en MVP |
-| `note` | text null | |
+| `note` | text null | Metadato operativo de la versión |
+| `metadata` | jsonb null | Metadata canónica del plano (`source`, `notes`, `createdAt`) |
 
 Índices: `(plan_id, version_no)` único; `(plan_id, created_at DESC)`.
 
@@ -653,7 +655,7 @@ El catálogo se carga desde `data/catalog/furniture-catalog.json` (mobiliario ge
 ### 7.4 Versionado y aceptación
 
 1. Importar JSON crea `plan` + `plan_version` v1.
-2. El editor guarda mediante `POST /plans/{planId}/versions` con `baseVersionId`; la API valida el JSON canónico completo, comprueba que la estructura es idéntica a la base y crea una versión hija solo si cambian muebles. Si el contenido no cambia, responde con la versión existente sin duplicar.
+2. El editor guarda mediante `POST /plans/{planId}/versions` con `baseVersionId`; la API valida el JSON canónico completo, comprueba que la estructura es idéntica a la base y crea una versión hija si cambian muebles o metadata canónica. Si el contenido no cambia, responde con la versión existente sin duplicar.
 3. Generar crea `redistribution` + `job`; no crea versión.
 4. Cada `alternative` guarda snapshot propuesto, movimientos y validación.
 5. Aceptar:
@@ -743,8 +745,8 @@ El editor mantiene el plano en memoria y lo envía completo al guardar. El servi
 Reglas:
 
 - Se valida esquema, rectángulos, rotaciones, bloqueos, medidas y coherencia estructural.
-- Se compara el hash estructural con la base: muros, huecos y habitaciones deben ser idénticos; solo pueden cambiar muebles.
-- Se calcula el hash canónico; si coincide con la base, se devuelve la versión existente.
+- Se compara el hash estructural con la base: muros, huecos, habitaciones, identidad y nombre deben ser idénticos; solo pueden cambiar muebles y metadata canónica.
+- Se calcula el hash canónico, que incluye la metadata canónica; si coincide con la base, se devuelve la versión existente.
 - Si cambió el mobiliario, se crea una versión hija y se actualiza la cabeza con control optimista.
 - Un `baseVersionId` que no sea la cabeza actual devuelve `409`; el editor debe recargar.
 - No hay guardado parcial ni borradores persistidos en el MVP.

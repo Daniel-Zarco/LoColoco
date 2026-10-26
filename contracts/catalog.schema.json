@@ -1,0 +1,151 @@
+{
+  "$defs": {
+    "CatalogItem": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "clearance": {
+          "$ref": "#/$defs/Clearance"
+        },
+        "code": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "title": "Code",
+          "type": "string"
+        },
+        "defaultDepthMm": {
+          "exclusiveMinimum": 0,
+          "title": "Defaultdepthmm",
+          "type": "integer"
+        },
+        "defaultHeightMm": {
+          "exclusiveMinimum": 0,
+          "title": "Defaultheightmm",
+          "type": "integer"
+        },
+        "defaultWidthMm": {
+          "exclusiveMinimum": 0,
+          "title": "Defaultwidthmm",
+          "type": "integer"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "roomTypes": {
+          "items": {
+            "enum": [
+              "living_room",
+              "bedroom",
+              "kitchen",
+              "bathroom",
+              "office",
+              "dining",
+              "hallway",
+              "storage",
+              "other"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Roomtypes",
+          "type": "array"
+        },
+        "stackable": {
+          "default": false,
+          "title": "Stackable",
+          "type": "boolean"
+        },
+        "wallAffinity": {
+          "default": "none",
+          "enum": [
+            "none",
+            "back",
+            "side"
+          ],
+          "title": "Wallaffinity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "category",
+        "roomTypes",
+        "defaultWidthMm",
+        "defaultDepthMm",
+        "defaultHeightMm"
+      ],
+      "title": "CatalogItem",
+      "type": "object"
+    },
+    "Clearance": {
+      "additionalProperties": false,
+      "properties": {
+        "back": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Back",
+          "type": "integer"
+        },
+        "front": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Front",
+          "type": "integer"
+        },
+        "left": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Left",
+          "type": "integer"
+        },
+        "right": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Right",
+          "type": "integer"
+        }
+      },
+      "title": "Clearance",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "catalogVersion": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Catalogversion",
+      "type": "string"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/CatalogItem"
+      },
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "catalogVersion",
+    "items"
+  ],
+  "title": "Catalog",
+  "type": "object"
+}

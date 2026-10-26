@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,8 +15,13 @@ class Settings(BaseSettings):
     app_name: str = "SpaceMind API"
     environment: str = "development"
     api_version: str = "0.1.0"
+    schema_version: str = "0.1.0"
     database_url: str = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind"
     cors_origins: str = "http://localhost:4200,http://localhost:8080"
+    catalog_path: str = "data/catalog/furniture-catalog.json"
+    max_rooms_per_plan: int = Field(default=10, gt=0)
+    max_furniture_per_plan: int = Field(default=50, gt=0)
+    min_diversity_mm: int = Field(default=300, gt=0)
 
     @property
     def allowed_origins(self) -> list[str]:

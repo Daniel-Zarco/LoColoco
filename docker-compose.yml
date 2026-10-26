@@ -18,6 +18,19 @@ services:
       retries: 10
     restart: unless-stopped
 
+  migrate:
+    build:
+      context: .
+      dockerfile: infra/docker/python.Dockerfile
+    command: ['/app/.venv/bin/alembic', 'upgrade', 'head']
+    environment:
+      SPACEMIND_ENVIRONMENT: ${SPACEMIND_ENVIRONMENT:-development}
+      SPACEMIND_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-spacemind}:${POSTGRES_PASSWORD:-spacemind_dev}@db:5432/${POSTGRES_DB:-spacemind}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
   api:
     build:
       context: .
@@ -26,11 +39,15 @@ services:
       SPACEMIND_ENVIRONMENT: ${SPACEMIND_ENVIRONMENT:-development}
       SPACEMIND_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-spacemind}:${POSTGRES_PASSWORD:-spacemind_dev}@db:5432/${POSTGRES_DB:-spacemind}
       SPACEMIND_CORS_ORIGINS: ${SPACEMIND_CORS_ORIGINS:-http://localhost:4200,http://localhost:8080}
+      SPACEMIND_CATALOG_PATH: ${SPACEMIND_CATALOG_PATH:-data/catalog/furniture-catalog.json}
+      SPACEMIND_MAX_ROOMS_PER_PLAN: ${SPACEMIND_MAX_ROOMS_PER_PLAN:-10}
+      SPACEMIND_MAX_FURNITURE_PER_PLAN: ${SPACEMIND_MAX_FURNITURE_PER_PLAN:-50}
+      SPACEMIND_MIN_DIVERSITY_MM: ${SPACEMIND_MIN_DIVERSITY_MM:-300}
     ports:
       - '127.0.0.1:8000:8000'
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test:
         [
@@ -55,8 +72,8 @@ services:
       SPACEMIND_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-spacemind}:${POSTGRES_PASSWORD:-spacemind_dev}@db:5432/${POSTGRES_DB:-spacemind}
       SPACEMIND_WORKER_POLL_SECONDS: ${SPACEMIND_WORKER_POLL_SECONDS:-5}
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   web:

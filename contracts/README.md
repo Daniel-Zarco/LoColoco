@@ -1,3 +1,18 @@
 # Contratos
 
-Reservado para P1: `openapi.json`, `plan.schema.json`, `catalog.schema.json` y ejemplos canónicos. P0 no define contratos de negocio.
+Artefactos generados desde los modelos Pydantic:
+
+- `plan.schema.json`: contrato canónico `0.1.0`.
+- `catalog.schema.json`: catálogo de mobiliario `2026.10`.
+
+Regenerar:
+
+```powershell
+uv run python scripts/generate_contracts.py
+```
+
+Verificar deriva en CI:
+
+```powershell
+uv run python scripts/generate_contracts.py --check
+```

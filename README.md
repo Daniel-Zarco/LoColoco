@@ -2,7 +2,7 @@
 
 Monorepositorio de SpaceMind, una aplicación para redistribuir mobiliario sobre planos de viviendas existentes.
 
-Esta entrega corresponde a **P0 — Fundamentos**: estructura del monorepositorio, entorno local, servicios mínimos, herramientas de calidad y documentación. **No incluye funcionalidad de P1+** (contrato de plano, geometría, solver, generación de propuestas ni editor).
+Estado actual: **P0 cerrado** y **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API de importación). El solver, la optimización, la IA y el editor visual quedan fuera de esta fase.
 
 ## Stack
 
@@ -10,7 +10,7 @@ Esta entrega corresponde a **P0 — Fundamentos**: estructura del monorepositori
 - FastAPI + Pydantic en `apps/api`.
 - Worker asíncrono en `apps/worker`.
 - Paquetes Python en `libs/python`: dominio, geometría, solver, importadores, persistencia y visión futura.
-- PostgreSQL 16 con JSONB (sin PostGIS) como base de datos local.
+- PostgreSQL 16 con JSONB (sin PostGIS) y migraciones Alembic.
 - Docker Compose para el entorno de desarrollo.
 - Ruff, mypy y pytest para Python; ESLint, Prettier, TypeScript y Vitest para la web.
 
@@ -18,21 +18,24 @@ Esta entrega corresponde a **P0 — Fundamentos**: estructura del monorepositori
 
 ```text
 apps/
-  api/                  FastAPI y endpoints de salud
+  api/                  FastAPI, routers P0/P1 y validación de errores
   worker/               esqueleto del worker asíncrono
   web/                  aplicación Angular
 libs/
-  python/               paquetes del dominio y futuras fases
+  python/               dominio, importadores, persistencia y futuras fases
   ts/                   reservado para librerías TypeScript
-contracts/              contratos JSON/OpenAPI (P1)
-data/catalog/           catálogo JSON propio (P1)
+contracts/              schemas JSON de plan y catálogo
+data/catalog/           catálogo JSON propio
+data/examples/          vivienda sintética de ejemplo
+migrations/             migraciones Alembic
+scripts/                generación de contratos
 docs/
   PLAN.md
   ARCHITECTURE.md
   P0-STATUS.md
-  adr/                  decisiones de arquitectura iniciales
+  adr/                  decisiones de arquitectura
 infra/docker/           Dockerfiles y configuración de nginx
-tests/                  pruebas de API, integración y paquetes
+tests/                  pruebas unitarias, de contrato e integración
 ```
 
 ## Requisitos
@@ -73,7 +76,7 @@ Si `uv` no está en el `PATH`, usa `python -m uv` en lugar de `uv` o añade `%AP
 docker compose up --build
 ```
 
-Servicios:
+El servicio `migrate` aplica las migraciones Alembic antes de arrancar API y worker.
 
 | Servicio    | URL local             | Comprobación                            |
 | ----------- | --------------------- | --------------------------------------- |
@@ -81,12 +84,25 @@ Servicios:
 | API         | http://localhost:8000 | `/health`, `/ready`, `/docs`            |
 | PostgreSQL  | `127.0.0.1:5432`      | `pg_isready` dentro del contenedor `db` |
 | Worker      | sin puerto            | logs de arranque y heartbeat            |
+| Migrate     | one-shot              | termina tras `alembic upgrade head`     |
 
-Endpoints de salud:
+Endpoints de salud (sin cambios respecto a P0):
 
-- `GET /health` y `GET /health/live`: la API está viva.
-- `GET /ready` y `GET /health/ready`: la API puede ejecutar `SELECT 1` contra PostgreSQL; devuelve `503` si la base no responde.
-- La web proxya `/api/*` hacia la API: `http://localhost:8080/api/health`.
+- `GET /health` y `GET /health/live`.
+- `GET /ready` y `GET /health/ready`; devuelve `503` si PostgreSQL no responde.
+
+Endpoints P1 bajo `/api/v1`:
+
+- `GET /meta`
+- `POST /projects`, `GET /projects`, `GET /projects/{projectId}`
+- `POST /projects/{projectId}/plans/import`
+- `POST /plans/{planId}/versions`
+- `GET /plans/{planId}`, `GET /plans/{planId}/versions`
+- `GET /plan-versions/{versionId}`, `POST /plan-versions/{versionId}/validate`
+- `GET /plan-versions/{versionId}/export`
+- `GET /furniture-catalog`
+
+La web proxya `/api/*` hacia la API: `http://localhost:8080/api/health`.
 
 Parar y limpiar:
 
@@ -97,12 +113,41 @@ docker compose down -v
 
 `down -v` elimina también el volumen de PostgreSQL.
 
+## Migraciones
+
+Con la API arrancada desde Compose, las migraciones se aplican automáticamente. Para ejecutarlas manualmente:
+
+```powershell
+$env:SPACEMIND_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind"
+uv run alembic upgrade head
+```
+
+## Datos de ejemplo
+
+El plano sintético de ejemplo está en `data/examples/apartment_3_bedrooms.json`: 3 dormitorios, 2 baños, cocina, distribuidor y salón, con 36 muebles. Referencia el catálogo `2026.10`.
+
+Importación manual:
+
+```powershell
+$project = Invoke-RestMethod -Method Post `
+  -Uri http://localhost:8000/api/v1/projects `
+  -ContentType "application/json" `
+  -Body '{"name":"Vivienda ejemplo"}'
+
+curl.exe -s -X POST `
+  "http://localhost:8000/api/v1/projects/$($project.id)/plans/import" `
+  -H "Content-Type: application/json" `
+  --data-binary "@data/examples/apartment_3_bedrooms.json"
+```
+
 ## Desarrollo sin contenedores para API/web/worker
 
-1. Levanta solo PostgreSQL:
+1. Levanta PostgreSQL y aplica migraciones:
 
    ```powershell
    docker compose up db
+   $env:SPACEMIND_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind"
+   uv run alembic upgrade head
    ```
 
 2. API:
@@ -123,8 +168,6 @@ docker compose down -v
    npm run web:start
    ```
 
-El worker y la API leen `SPACEMIND_DATABASE_URL` desde `.env` (por defecto, `127.0.0.1:5432`). Docker Compose sobrescribe esa URL para usar el host `db`.
-
 ## Comprobaciones de calidad
 
 ```powershell
@@ -133,6 +176,7 @@ uv run ruff format --check .
 uv run mypy
 uv run pytest
 uv run pytest --cov
+uv run python scripts/generate_contracts.py --check
 
 npm run lint:js
 npm run format:js:check
@@ -141,57 +185,53 @@ npm run web:test
 npm run web:build
 ```
 
-Prueba de integración con PostgreSQL real:
+Las pruebas de integración necesitan una base de pruebas separada para poder truncar datos:
 
 ```powershell
-$env:SPACEMIND_TEST_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind"
+docker compose exec db createdb -U spacemind spacemind_test
+$env:SPACEMIND_TEST_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind_test"
 uv run pytest -m integration
 ```
 
-La prueba se omite si `SPACEMIND_TEST_DATABASE_URL` no está definida.
+La prueba se omite si `SPACEMIND_TEST_DATABASE_URL` no está definida. Las migraciones se aplican automáticamente al iniciar la sesión de pruebas de integración.
 
-Comprobación de comunicación entre API y PostgreSQL:
-
-```powershell
-Invoke-RestMethod http://localhost:8000/ready
-```
-
-Respuesta esperada:
-
-```json
-{ "status": "ready", "checks": { "database": "ok" } }
-```
+Protección de datos: las pruebas destructivas exigen una URL explícita, PostgreSQL en localhost, nombre de base terminado en `_test`, sin `prod` y distinto de `SPACEMIND_DATABASE_URL`. Si alguna comprobación falla, la sesión aborta **antes** de migrar o truncar datos.
 
 ## Variables de entorno
 
-| Variable                        | Uso                                     | Default local                                                           |
-| ------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
-| `SPACEMIND_ENVIRONMENT`         | Entorno de ejecución                    | `development`                                                           |
-| `POSTGRES_DB`                   | Base de datos                           | `spacemind`                                                             |
-| `POSTGRES_USER`                 | Usuario de PostgreSQL                   | `spacemind`                                                             |
-| `POSTGRES_PASSWORD`             | Contraseña de desarrollo                | `spacemind_dev`                                                         |
-| `POSTGRES_PORT`                 | Puerto local publicado por PostgreSQL   | `5432`                                                                  |
-| `SPACEMIND_DATABASE_URL`        | URL SQLAlchemy/psycopg                  | `postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind` |
-| `SPACEMIND_CORS_ORIGINS`        | Orígenes permitidos, separados por coma | `http://localhost:4200,http://localhost:8080`                           |
-| `SPACEMIND_WORKER_POLL_SECONDS` | Intervalo de espera del worker          | `5`                                                                     |
+| Variable                           | Uso                                     | Default local                                                           |
+| ---------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
+| `SPACEMIND_ENVIRONMENT`            | Entorno de ejecución                    | `development`                                                           |
+| `POSTGRES_DB`                      | Base de datos                           | `spacemind`                                                             |
+| `POSTGRES_USER`                    | Usuario de PostgreSQL                   | `spacemind`                                                             |
+| `POSTGRES_PASSWORD`                | Contraseña de desarrollo                | `spacemind_dev`                                                         |
+| `POSTGRES_PORT`                    | Puerto local publicado por PostgreSQL   | `5432`                                                                  |
+| `SPACEMIND_DATABASE_URL`           | URL SQLAlchemy/psycopg                  | `postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind` |
+| `SPACEMIND_CORS_ORIGINS`           | Orígenes permitidos, separados por coma | `http://localhost:4200,http://localhost:8080`                           |
+| `SPACEMIND_CATALOG_PATH`           | Ruta del catálogo JSON                  | `data/catalog/furniture-catalog.json`                                   |
+| `SPACEMIND_MAX_ROOMS_PER_PLAN`     | Límite de habitaciones por plano        | `10`                                                                    |
+| `SPACEMIND_MAX_FURNITURE_PER_PLAN` | Límite de muebles por plano             | `50`                                                                    |
+| `SPACEMIND_MIN_DIVERSITY_MM`       | Umbral futuro de diversidad             | `300`                                                                   |
+| `SPACEMIND_WORKER_POLL_SECONDS`    | Intervalo de espera del worker          | `5`                                                                     |
 
 No se usan secretos reales en el repositorio. `.env` está excluido por `.gitignore`.
 
-## Alcance de P0
+## Alcance P1
 
 Incluido:
 
-- Estructura modular del monorepositorio.
-- Esqueletos de API, worker, solver y paquetes de dominio.
-- Docker Compose con PostgreSQL, API, worker y web.
-- Endpoints `/health` y `/ready` con comprobación de PostgreSQL.
-- Lint, formato, tipado y pruebas.
-- README, ADRs, catálogo de licencias y estado de validación.
+- Entidades y esquemas tipados de proyectos, planes, versiones, habitaciones, muros, huecos, muebles y catálogo.
+- JSON canónico `0.1.0` en milímetros enteros.
+- Validación estructural, referencias, dimensiones, límites y versión de catálogo.
+- Catálogo JSON propio de mobiliario genérico rectangular.
+- Persistencia PostgreSQL + JSONB, migraciones, repositorios y versiones inmutables con triggers.
+- API de proyectos, importación, consulta, validación, exportación e historial de versiones.
+- Datos de ejemplo y pruebas unitarias, de contrato e integración.
 
-Excluido:
+Fuera de alcance:
 
-- Modelo de datos P1, importación JSON, geometría, OR-Tools, propuestas, editor SVG, persistencia de planos y cualquier funcionalidad de negocio.
-- Autenticación, despliegue en la nube y APIs de IA de pago.
+- Solver, optimización, propuestas, jobs de redistribución, IA y editor visual.
+- Autenticación y despliegue remoto.
 
 ## Solución de problemas
 
@@ -200,7 +240,9 @@ Excluido:
 - **`/ready` devuelve 503**: revisa el contenedor `db` con `docker compose ps` y `docker compose logs db`.
 - **Error de contraseña de PostgreSQL**: si cambiaste `.env` después de crear el volumen, ejecuta `docker compose down -v` y vuelve a arrancar.
 - **Integración omitida**: define `SPACEMIND_TEST_DATABASE_URL` como se indica arriba.
+- **Migración fallida**: revisa `docker compose logs migrate` y ejecuta de nuevo `docker compose up -d migrate`.
 
 ## Estado
 
-El estado detallado de P0 y las pruebas ejecutadas están en [`docs/P0-STATUS.md`](docs/P0-STATUS.md).
+- P0: [`docs/P0-STATUS.md`](docs/P0-STATUS.md).
+- P1: [`docs/P1-STATUS.md`](docs/P1-STATUS.md).

@@ -1,0 +1,5 @@
+Migraciones Alembic de SpaceMind. Ejecutar desde la raíz:
+
+    uv run alembic upgrade head
+
+La URL se toma de `SPACEMIND_DATABASE_URL`.
