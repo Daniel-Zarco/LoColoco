@@ -200,6 +200,37 @@ describe('PlanEditorStore', () => {
     expect(store.hasChanges()).toBe(false);
   });
 
+  it('blocks mutations and undo in read-only versions', () => {
+    store.setReadOnly(true);
+    store.selectFurniture('f_sofa');
+
+    expect(store.beginDrag('f_sofa').ok).toBe(false);
+    expect(store.rotateSelected().ok).toBe(false);
+    expect(store.toggleLock().ok).toBe(false);
+    expect(store.nudgeSelected(50, 0).ok).toBe(false);
+
+    store.undo();
+    expect(store.notice()?.kind).toBe('warning');
+    expect(store.notice()?.message).toContain('solo lectura');
+  });
+
+  it('adopts a server version without keeping local undo history', () => {
+    store.selectFurniture('f_sofa');
+    store.rotateSelected();
+    const saved = makeTestPlan();
+    saved.furniture = saved.furniture.map((item) =>
+      item.id === 'f_sofa' ? { ...item, pose: { ...item.pose, rotationDeg: 180 } } : item,
+    );
+
+    store.acceptServerPlan(saved, 'Versión guardada');
+
+    expect(store.hasChanges()).toBe(false);
+    expect(store.canUndo()).toBe(false);
+    expect(store.readOnly()).toBe(false);
+    expect(furnitureById(store, 'f_sofa').pose.rotationDeg).toBe(180);
+    expect(store.notice()?.message).toContain('guardada');
+  });
+
   it('toggles editor layers', () => {
     expect(store.layers().grid).toBe(true);
     store.toggleLayer('grid');

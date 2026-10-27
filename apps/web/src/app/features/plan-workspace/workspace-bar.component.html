@@ -1,0 +1,136 @@
+<section class="workspace-bar" aria-label="Proyecto, plano y versiones">
+  <div class="workspace-controls">
+    @if (workspace.mode() === 'api') {
+      <label class="field">
+        <span>Proyecto</span>
+        <select [disabled]="workspace.busy()" (change)="changeProject($event)">
+          @for (project of workspace.projects(); track project.id) {
+            <option [value]="project.id" [selected]="project.id === workspace.selectedProjectId()">
+              {{ project.name }}
+            </option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span>Plano</span>
+        <select [disabled]="workspace.busy()" (change)="changePlan($event)">
+          @for (plan of workspace.plans(); track plan.id) {
+            <option [value]="plan.id" [selected]="plan.id === workspace.selectedPlanId()">
+              {{ plan.name }}
+            </option>
+          }
+        </select>
+      </label>
+    }
+
+    <div class="mode-block">
+      <span class="mode-badge" [class.demo]="workspace.mode() === 'demo'">
+        {{ workspace.mode() === 'demo' ? 'Demo local · sin persistencia' : 'API · PostgreSQL' }}
+      </span>
+      <span class="version-badge" [class.historical]="workspace.isHistorical()">
+        {{ workspace.versionLabel() }}
+      </span>
+    </div>
+  </div>
+
+  <div class="workspace-actions">
+    @if (workspace.mode() === 'api') {
+      <button
+        type="button"
+        class="primary-action"
+        [disabled]="!canSave()"
+        [attr.title]="
+          editor.hasChanges() ? 'Guardar como versión hija inmutable' : 'No hay cambios'
+        "
+        (click)="save()"
+      >
+        {{ workspace.busy() ? 'Guardando…' : 'Guardar versión' }}
+      </button>
+      <button
+        type="button"
+        class="quiet-action"
+        [disabled]="!workspace.canExport() || workspace.busy()"
+        (click)="exportPlan()"
+      >
+        Exportar JSON
+      </button>
+      <button type="button" class="quiet-action" [disabled]="workspace.busy()" (click)="reload()">
+        Recargar
+      </button>
+      <button type="button" class="quiet-action" [disabled]="workspace.busy()" (click)="loadDemo()">
+        Abrir demo local
+      </button>
+    } @else {
+      <button type="button" class="primary-action" (click)="publishDemo()">
+        Publicar demo en API
+      </button>
+      <button type="button" class="quiet-action" (click)="reload()" disabled>Recargar API</button>
+    }
+
+    @if (workspace.versions().length > 0) {
+      <details class="history">
+        <summary>Historial · {{ workspace.versions().length }} versiones</summary>
+        <label class="field compact">
+          <span>Versión</span>
+          <select (change)="selectVersionById($any($event.target).value)">
+            @for (version of history(); track version.id) {
+              <option
+                [value]="version.id"
+                [selected]="version.id === workspace.activeVersion()?.id"
+              >
+                {{ versionOption(version) }}
+              </option>
+            }
+          </select>
+        </label>
+        <ol class="version-list">
+          @for (version of history(); track version.id) {
+            <li [class.active]="version.id === workspace.activeVersion()?.id">
+              <button type="button" (click)="selectVersion(version)">
+                <strong>v{{ version.versionNo }}</strong>
+                <span>{{ isHead(version) ? 'Cabeza actual' : 'Histórica' }}</span>
+                <small>{{ formatDate(version.createdAt) }}</small>
+                @if (version.note) {
+                  <em>{{ version.note }}</em>
+                }
+              </button>
+            </li>
+          }
+        </ol>
+      </details>
+    }
+  </div>
+
+  @if (workspace.error(); as error) {
+    <div class="workspace-message error" role="alert">
+      <div>
+        <strong>{{ error.code }} · {{ error.status }}</strong>
+        <p>{{ error.message }}</p>
+        @if (error.issues.length > 0) {
+          <ul>
+            @for (issue of error.issues; track issue.code + issue.path) {
+              <li>
+                <code>{{ issue.path }}</code> {{ issue.message }}
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      @if (error.status === 409) {
+        <button type="button" (click)="reload()">Recargar cabeza</button>
+      }
+      <button type="button" class="dismiss" aria-label="Cerrar error" (click)="clearError()">
+        ×
+      </button>
+    </div>
+  }
+
+  @if (workspace.message(); as message) {
+    <div class="workspace-message info" role="status">
+      <span>{{ message }}</span>
+      <button type="button" class="dismiss" aria-label="Cerrar mensaje" (click)="clearMessage()">
+        ×
+      </button>
+    </div>
+  }
+</section>

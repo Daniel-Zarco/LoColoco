@@ -1,0 +1,40 @@
+<figure class="plan-preview">
+  <svg
+    [attr.viewBox]="viewBox()"
+    role="img"
+    [attr.aria-label]="label() + ': ' + plan().name"
+    preserveAspectRatio="xMidYMid meet"
+  >
+    <g class="preview-rooms">
+      @for (room of plan().rooms; track room.id) {
+        <polygon [attr.points]="points(room)" />
+      }
+    </g>
+    <g class="preview-walls">
+      @for (wall of plan().walls; track wall.id) {
+        <polyline [attr.points]="wallLine(wall)" [attr.stroke-width]="wall.thicknessMm" />
+      }
+    </g>
+    <g class="preview-furniture">
+      @for (furniture of plan().furniture; track furniture.id) {
+        <g
+          [attr.transform]="furnitureTransform(furniture)"
+          [class.highlighted]="highlighted(furniture)"
+          [class.locked]="furniture.locked"
+        >
+          <rect
+            [attr.x]="-furniture.pose.widthMm / 2"
+            [attr.y]="-furniture.pose.depthMm / 2"
+            [attr.width]="furniture.pose.widthMm"
+            [attr.height]="furniture.pose.depthMm"
+            rx="45"
+          />
+          <text text-anchor="middle" dominant-baseline="middle">
+            {{ labelText(furniture) }}
+          </text>
+        </g>
+      }
+    </g>
+  </svg>
+  <figcaption>{{ label() }}</figcaption>
+</figure>

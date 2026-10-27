@@ -19,4 +19,6 @@ def test_p4_openapi_contains_async_generation_routes() -> None:
     assert "/api/v1/redistributions/{redistribution_id}/alternatives" in paths
     assert "/api/v1/alternatives/{alternative_id}" in paths
     assert "/api/v1/alternatives/{alternative_id}/accept" in paths
+    schemas = app.openapi()["components"]["schemas"]
+    assert "proposedSnapshot" in schemas["AlternativeResponse"]["properties"]
     app.state.database_engine.dispose()

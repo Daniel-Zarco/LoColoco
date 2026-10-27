@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from 
 import { take } from 'rxjs';
 
 import { PlanEditorComponent } from './features/plan-editor/plan-editor.component';
-import { PlanEditorStore } from './features/plan-editor/plan-editor.store';
-import { ReferencePlanService } from './features/plan-editor/reference-plan.service';
+import { WorkspaceStore } from './features/plan-workspace/workspace.store';
 
 type AppState = 'loading' | 'ready' | 'error';
 
@@ -15,35 +14,31 @@ type AppState = 'loading' | 'ready' | 'error';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App implements OnInit {
-  private readonly referencePlan = inject(ReferencePlanService);
-  private readonly store = inject(PlanEditorStore);
+  private readonly workspace = inject(WorkspaceStore);
 
   protected readonly state = signal<AppState>('loading');
   protected readonly errorMessage = signal('');
 
   ngOnInit(): void {
-    this.loadReferencePlan();
+    this.bootstrap();
   }
 
   protected retry(): void {
-    this.loadReferencePlan();
+    this.bootstrap();
   }
 
-  private loadReferencePlan(): void {
+  private bootstrap(): void {
     this.state.set('loading');
     this.errorMessage.set('');
-    this.referencePlan
-      .load()
+    this.workspace
+      .bootstrap()
       .pipe(take(1))
       .subscribe({
-        next: (plan) => {
-          this.store.loadPlan(plan);
-          this.state.set('ready');
-        },
+        next: () => this.state.set('ready'),
         error: () => {
           this.state.set('error');
           this.errorMessage.set(
-            'No se pudo cargar el plano de referencia. Comprueba el servidor y vuelve a intentarlo.',
+            'No se pudieron cargar ni la API ni el plano demo. Comprueba el servidor y vuelve a intentarlo.',
           );
         },
       });

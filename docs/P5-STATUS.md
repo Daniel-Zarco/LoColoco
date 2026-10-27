@@ -3,9 +3,9 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-10-27 |
-| Estado | Editor visual completado; integración UI-API y flujo de generación/comparación pendientes para P6 |
+| Estado | Editor visual completado; integración UI-API completada en P6 |
 | Alcance | Angular 21, SVG, edición local de mobiliario, undo/redo, zoom y pan |
-| P6 | No iniciado; integración UI-API y flujo completo pendientes |
+| P6 | Completado; ver `docs/P6-STATUS.md` |
 
 ## 1. Alcance implementado
 
@@ -42,7 +42,7 @@ Este corte implementa el **editor visual y el visor**. No incluye:
 - i18n con claves externas.
 - Pruebas e2e en navegador real.
 
-Esas piezas dependen de la integración UI-API prevista para P6 y no se adelantaron en este corte.
+Esas piezas se completaron después en P6; consulta `docs/P6-STATUS.md`.
 
 ## 3. Criterios cubiertos
 
@@ -50,7 +50,7 @@ Esas piezas dependen de la integración UI-API prevista para P6 y no se adelanta
 |---|---|
 | AC-02 selección de 1–2 habitaciones y rechazo de la tercera | Cubierto y probado |
 | AC-16 navegación por teclado y etiquetas ARIA básicas | Cubierto; contraste revisado visualmente, sin auditoría externa |
-| AC-18 seleccionar/mover/rotar/bloquear/medir/undo-redo | Cubierto; guardado de versión queda pendiente de integración |
+| AC-18 seleccionar/mover/rotar/bloquear/medir/undo-redo | Cubierto; guardado de versión completado en P6 |
 | AC-19 rotaciones de 90° y estructura de solo lectura | Cubierto por modelo, UI y store |
 | AC-21 reutilización del validador | La UI no persiste; la validación autoritativa sigue en API/P2 |
 
@@ -87,4 +87,4 @@ Esas piezas dependen de la integración UI-API prevista para P6 y no se adelanta
 
 ## 6. Estado
 
-El editor visual P5 queda funcional y probado para el alcance solicitado. La integración UI-API de generación, comparación, guardado y aceptación queda pendiente para P6 y no forma parte de este corte.
+El editor visual P5 queda funcional y probado. La integración UI-API de generación, comparación, guardado y aceptación se completó en P6, documentada en `docs/P6-STATUS.md`.

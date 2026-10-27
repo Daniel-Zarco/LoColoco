@@ -11,6 +11,8 @@ import pytest
 from fastapi.testclient import TestClient
 from locoloco_api.config import Settings
 from locoloco_api.main import create_app
+from locoloco_domain.canonical import content_hash
+from locoloco_domain.plan import PlanDocument
 from locoloco_persistence.jobs import JobQueueRepository
 from locoloco_persistence.models import Alternative, Job, Redistribution
 from locoloco_worker import main as worker_main
@@ -179,6 +181,11 @@ def test_redistribution_lifecycle_and_acceptance(
     assert alternatives[0]["score"] >= alternatives[1]["score"]
     assert all(alternative["validation"]["valid"] for alternative in alternatives)
     assert alternatives[0]["moves"]
+    assert alternatives[0]["proposedSnapshot"]["id"] == reference_plan_data["id"]
+    assert len(alternatives[0]["proposedSnapshot"]["rooms"]) == len(reference_plan_data["rooms"])
+    assert len(alternatives[0]["proposedSnapshot"]["furniture"]) == len(
+        reference_plan_data["furniture"]
+    )
     assert all(
         sum(component["weighted"] for component in alternative["scoreBreakdown"].values())
         == pytest.approx(alternative["score"], abs=0.2)
@@ -188,6 +195,12 @@ def test_redistribution_lifecycle_and_acceptance(
     detail = client.get(f"/api/v1/alternatives/{alternatives[0]['id']}")
     assert detail.status_code == 200
     assert detail.json()["id"] == alternatives[0]["id"]
+    with session_factory() as session:
+        stored = session.get(Alternative, UUID(alternatives[0]["id"]))
+        assert stored is not None
+        stored_snapshot = PlanDocument.model_validate(stored.proposed_snapshot)
+        response_snapshot = PlanDocument.model_validate(alternatives[0]["proposedSnapshot"])
+        assert content_hash(response_snapshot) == content_hash(stored_snapshot)
 
     accepted = client.post(f"/api/v1/alternatives/{alternatives[0]['id']}/accept")
     assert accepted.status_code == 201, accepted.text
@@ -195,6 +208,10 @@ def test_redistribution_lifecycle_and_acceptance(
     assert accepted_body["created"] is True
     assert accepted_body["version"]["versionNo"] == 2
     assert accepted_body["version"]["parentVersionId"] == imported["version"]["id"]
+    accepted_document = PlanDocument.model_validate(
+        client.get(f"/api/v1/plan-versions/{accepted_body['version']['id']}").json()
+    )
+    assert content_hash(accepted_document) == content_hash(stored_snapshot)
 
     accepted_detail = client.get(f"/api/v1/alternatives/{alternatives[0]['id']}")
     assert accepted_detail.json()["status"] == "accepted"
@@ -216,6 +233,38 @@ def test_redistribution_lifecycle_and_acceptance(
     assert base.status_code == 200
     child = client.get(f"/api/v1/plan-versions/{accepted_body['version']['id']}")
     assert child.status_code == 200
+
+
+def test_swap_between_two_rooms_creates_valid_versions(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+    worker_settings: WorkerSettings,
+    reference_plan_data: dict[str, Any],
+) -> None:
+    imported = import_reference(client, reference_plan_data)
+    created = create_job(
+        client,
+        imported["version"]["id"],
+        room_ids=["room_bed_2", "room_bed_3"],
+        mode="swap",
+        alternatives=2,
+    )
+
+    assert process_next_job(session_factory, worker_settings) is True
+
+    state = job_state(client, created["redistributionId"])
+    assert state["status"] == "succeeded"
+    assert state["mode"] == "swap"
+    assert state["resultStatus"] in {"complete", "partial"}
+    assert state["options"]["keepItemsInRoom"] is False
+    alternatives = client.get(
+        f"/api/v1/redistributions/{created['redistributionId']}/alternatives"
+    ).json()
+    assert alternatives
+    assert all(alternative["validation"]["valid"] for alternative in alternatives)
+    assert any(
+        move["moveType"] == "swap" for alternative in alternatives for move in alternative["moves"]
+    )
 
 
 def test_idempotency_same_content_different_json_order(
@@ -619,7 +668,10 @@ def test_acceptance_revalidates_geometry(
         row.proposed_snapshot = snapshot
         session.commit()
 
-    response = client.post(f"/api/v1/alternatives/{alternative_id}/accept")
+    response = client.post(
+        f"/api/v1/alternatives/{alternative_id}/accept",
+        json={"proposedSnapshot": reference_plan_data, "force": True},
+    )
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
     assert response.json()["issues"]
@@ -639,6 +691,16 @@ def test_api_validation_and_not_found(
         json=job_payload(version_id, room_ids=["room_living"], mode="swap"),
     )
     assert swap_one.status_code == 422
+
+    swap_three = client.post(
+        "/api/v1/redistributions",
+        json=job_payload(
+            version_id,
+            room_ids=["room_bed_1", "room_bed_2", "room_bed_3"],
+            mode="swap",
+        ),
+    )
+    assert swap_three.status_code == 422
 
     unknown_room = client.post(
         "/api/v1/redistributions",

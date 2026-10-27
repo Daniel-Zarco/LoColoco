@@ -1,0 +1,279 @@
+:host {
+  display: block;
+}
+
+.workspace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: flex-end;
+  padding: 9px 26px;
+  border-bottom: 1px solid #d9e4e8;
+  background: #f8fbfc;
+}
+
+.workspace-controls,
+.workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.workspace-controls {
+  flex: 1 1 520px;
+}
+
+.workspace-actions {
+  justify-content: flex-end;
+}
+
+.field {
+  display: grid;
+  gap: 3px;
+  min-width: 150px;
+}
+
+.field > span {
+  color: #5b7280;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+select {
+  min-height: 34px;
+  max-width: 260px;
+  padding: 5px 28px 5px 8px;
+  border: 1px solid #c9d9de;
+  border-radius: 8px;
+  color: #17313f;
+  background: #ffffff;
+  font-size: 0.74rem;
+}
+
+select:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #f2b84b;
+  outline-offset: 2px;
+}
+
+.mode-block {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  padding-bottom: 4px;
+}
+
+.mode-badge,
+.version-badge {
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mode-badge {
+  color: #0c5f57;
+  background: #dff4ef;
+}
+
+.mode-badge.demo {
+  color: #8a4b05;
+  background: #fff0da;
+}
+
+.version-badge {
+  color: #395663;
+  background: #e9f0f2;
+}
+
+.version-badge.historical {
+  color: #8a4b05;
+  background: #fff0da;
+}
+
+button {
+  min-height: 34px;
+  border: 1px solid #c9d9de;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 750;
+}
+
+.primary-action {
+  border-color: #0f766e;
+  color: #ffffff;
+  background: #0f766e;
+}
+
+.primary-action:disabled {
+  border-color: #b7c8cd;
+  color: #7c919a;
+  background: #eef3f4;
+  cursor: default;
+}
+
+.quiet-action {
+  padding: 5px 9px;
+  color: #35505d;
+  background: #ffffff;
+}
+
+.quiet-action:disabled {
+  color: #93a6ad;
+  cursor: default;
+}
+
+.history {
+  position: relative;
+}
+
+summary {
+  padding: 6px 8px;
+  border: 1px solid #c9d9de;
+  border-radius: 8px;
+  color: #35505d;
+  background: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.history .field {
+  margin-top: 5px;
+}
+
+.version-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  right: 0;
+  width: min(330px, 80vw);
+  max-height: 280px;
+  padding: 5px;
+  margin: 0;
+  overflow: auto;
+  border: 1px solid #c9d9de;
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: 0 18px 40px rgba(18, 49, 63, 0.16);
+  list-style: none;
+}
+
+.version-list button {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 6px 7px;
+  border: 0;
+  text-align: left;
+  background: transparent;
+}
+
+.version-list li.active button {
+  background: #e7f5f1;
+}
+
+.version-list strong {
+  font-size: 0.7rem;
+}
+
+.version-list span,
+.version-list small {
+  color: #607985;
+  font-size: 0.62rem;
+}
+
+.version-list small {
+  grid-column: 2;
+  text-align: right;
+}
+
+.version-list em {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: #415e69;
+  font-size: 0.63rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-message {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 7px 9px;
+  border: 1px solid #cfe0e4;
+  border-radius: 9px;
+  font-size: 0.7rem;
+}
+
+.workspace-message p,
+.workspace-message ul {
+  margin: 2px 0 0;
+}
+
+.workspace-message ul {
+  padding-left: 17px;
+}
+
+.workspace-message.error {
+  border-color: #edb8b1;
+  background: #fff6f4;
+}
+
+.workspace-message.info {
+  border-color: #b9dfd5;
+  background: #f1fbf8;
+}
+
+.workspace-message > div {
+  flex: 1;
+}
+
+.workspace-message button {
+  min-height: 28px;
+  padding: 3px 7px;
+  background: #ffffff;
+}
+
+.workspace-message .dismiss {
+  width: 28px;
+  padding: 0;
+  border: 0;
+  font-size: 1rem;
+}
+
+code {
+  color: #8b3a31;
+}
+
+@media (max-width: 760px) {
+  .workspace-bar {
+    align-items: stretch;
+    padding: 9px 16px;
+  }
+
+  .workspace-controls,
+  .workspace-actions {
+    flex-basis: 100%;
+  }
+
+  .workspace-actions {
+    justify-content: flex-start;
+  }
+
+  .field,
+  select {
+    width: 100%;
+    max-width: none;
+  }
+}

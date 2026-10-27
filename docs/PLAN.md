@@ -5,7 +5,7 @@
 | Documento | `docs/PLAN.md` |
 | Versión | 0.3 — decisiones D-05, D-08, D-09, D-10, D-15, D-16 y D-26 cerradas |
 | Fecha | 2026-10-26 |
-| Estado | MVP cerrado; solo quedan pendientes de implementación y P8 |
+| Estado | P0–P6 implementados; P7 pendiente; P8 fuera del MVP |
 | Alcance | Requisitos, fases, dependencias, riesgos y criterios de aceptación |
 | Implementación | Ninguna. Este documento no incluye código ni instala dependencias |
 
@@ -333,6 +333,8 @@ Posibles solapamientos:
 - **Salida:** flujo e2e en navegador: importar → editar mobiliario → seleccionar → generar → comparar → aceptar.
 
 #### P6 — Dos habitaciones y pulido
+
+**Estado: completado.** Ver `docs/P6-STATUS.md`.
 
 - Modo `swap` entre las dos habitaciones con compatibilidades, capacidad y validación de circulación.
 - Exportación del plano canónico.

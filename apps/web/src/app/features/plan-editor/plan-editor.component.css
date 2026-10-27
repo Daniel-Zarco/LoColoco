@@ -89,7 +89,8 @@
 }
 
 .local-badge,
-.changes-badge {
+.changes-badge,
+.readonly-badge {
   padding: 6px 9px;
   border-radius: 999px;
   font-size: 0.64rem;
@@ -108,6 +109,12 @@
   color: #ffe4b8;
   background: rgba(180, 83, 9, 0.2);
   box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.28);
+}
+
+.readonly-badge {
+  color: #ffd0c9;
+  background: rgba(180, 35, 24, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.3);
 }
 
 .secondary-button,
@@ -174,6 +181,16 @@
 .tool-glyph {
   font-size: 1rem;
   line-height: 1;
+}
+
+.optimize-button {
+  border-color: #0f766e;
+  color: #0c5f57;
+  background: #e7f7f3;
+}
+
+.optimize-button:hover {
+  background: #d8f1eb;
 }
 
 .toolbar-caption,

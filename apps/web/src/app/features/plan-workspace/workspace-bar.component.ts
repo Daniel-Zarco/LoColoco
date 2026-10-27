@@ -1,0 +1,90 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+
+import type { PlanVersionDto } from '../../core/api/api.models';
+import { PlanEditorStore } from '../plan-editor/plan-editor.store';
+import { WorkspaceStore } from './workspace.store';
+
+@Component({
+  selector: 'app-workspace-bar',
+  templateUrl: './workspace-bar.component.html',
+  styleUrl: './workspace-bar.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class WorkspaceBarComponent {
+  protected readonly workspace = inject(WorkspaceStore);
+  protected readonly editor = inject(PlanEditorStore);
+
+  protected readonly history = computed(() => [...this.workspace.versions()].reverse());
+  protected readonly canSave = computed(
+    () => this.workspace.canSave() && this.editor.hasChanges() && !this.workspace.busy(),
+  );
+
+  protected changeProject(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    if (value.length > 0) {
+      this.workspace.selectProject(value).subscribe();
+    }
+  }
+
+  protected changePlan(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    if (value.length > 0) {
+      this.workspace.selectPlan(value).subscribe();
+    }
+  }
+
+  protected selectVersion(version: PlanVersionDto): void {
+    this.workspace.selectVersion(version.id).subscribe();
+  }
+
+  protected selectVersionById(versionId: string): void {
+    const version = this.workspace.versions().find((item) => item.id === versionId);
+    if (version !== undefined) {
+      this.selectVersion(version);
+    }
+  }
+
+  protected save(): void {
+    this.workspace.save().subscribe();
+  }
+
+  protected exportPlan(): void {
+    this.workspace.exportCurrent().subscribe({ error: () => undefined });
+  }
+
+  protected reload(): void {
+    this.workspace.reloadCurrent().subscribe();
+  }
+
+  protected publishDemo(): void {
+    this.workspace.publishDemo().subscribe();
+  }
+
+  protected loadDemo(): void {
+    this.workspace.loadLocalDemo().subscribe();
+  }
+
+  protected clearError(): void {
+    this.workspace.clearError();
+  }
+
+  protected clearMessage(): void {
+    this.workspace.clearMessage();
+  }
+
+  protected isHead(version: PlanVersionDto): boolean {
+    return this.workspace.headVersion()?.id === version.id;
+  }
+
+  protected versionOption(version: PlanVersionDto): string {
+    const head = this.isHead(version) ? ' · cabeza' : '';
+    return `v${version.versionNo}${head}`;
+  }
+
+  protected formatDate(value: string): string {
+    return new Intl.DateTimeFormat('es-ES', {
+      dateStyle: 'short',
+      timeStyle: 'short',
+    }).format(new Date(value));
+  }
+}

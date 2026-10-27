@@ -809,6 +809,7 @@ Respuesta `202`:
     }
   ],
   "validation": { "valid": true, "violations": [] },
+  "proposedSnapshot": { "...": "plano canónico completo con la propuesta" },
   "solverStats": { "elapsedMs": 12400, "candidates": 412, "conflictPairs": 18320 }
 }
 ```

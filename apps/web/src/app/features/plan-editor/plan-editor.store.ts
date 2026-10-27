@@ -54,6 +54,7 @@ export class PlanEditorStore {
   private readonly _notice = signal<EditorNotice | null>(null);
   private readonly _layers = signal<LayerState>({ ...DEFAULT_LAYERS });
   private readonly _panMode = signal(false);
+  private readonly _readOnly = signal(false);
   private dragBaseline: Furniture[] | null = null;
   private dragFurnitureId: string | null = null;
 
@@ -64,6 +65,7 @@ export class PlanEditorStore {
   readonly notice = this._notice.asReadonly();
   readonly layers = this._layers.asReadonly();
   readonly panMode = this._panMode.asReadonly();
+  readonly readOnly = this._readOnly.asReadonly();
 
   readonly plan = computed<PlanDocument | null>(() => {
     const original = this._originalPlan();
@@ -144,7 +146,7 @@ export class PlanEditorStore {
     return issues;
   });
 
-  loadPlan(plan: PlanDocument): void {
+  loadPlan(plan: PlanDocument, options: { readOnly?: boolean; notice?: string } = {}): void {
     this._originalPlan.set(clone(plan));
     this._furniture.set(clone(plan.furniture));
     this._selectedFurnitureId.set(null);
@@ -153,11 +155,40 @@ export class PlanEditorStore {
     this._redoStack.set([]);
     this._layers.set({ ...DEFAULT_LAYERS });
     this._panMode.set(false);
+    this._readOnly.set(options.readOnly ?? false);
     this.cancelDrag();
     this._notice.set({
-      kind: 'success',
-      message: `${plan.rooms.length} habitaciones y ${plan.furniture.length} muebles cargados.`,
+      kind: options.readOnly ? 'info' : 'success',
+      message:
+        options.notice ??
+        `${plan.rooms.length} habitaciones y ${plan.furniture.length} muebles cargados.`,
     });
+  }
+
+  acceptServerPlan(plan: PlanDocument, notice: string): void {
+    const selectedFurnitureId = this._selectedFurnitureId();
+    const selectedRoomIds = this._selectedRoomIds();
+    this._originalPlan.set(clone(plan));
+    this._furniture.set(clone(plan.furniture));
+    this._selectedFurnitureId.set(
+      selectedFurnitureId !== null && plan.furniture.some((item) => item.id === selectedFurnitureId)
+        ? selectedFurnitureId
+        : null,
+    );
+    this._selectedRoomIds.set(
+      selectedRoomIds.filter((roomId) => plan.rooms.some((room) => room.id === roomId)),
+    );
+    this._undoStack.set([]);
+    this._redoStack.set([]);
+    this._readOnly.set(false);
+    this._notice.set({ kind: 'success', message: notice });
+  }
+
+  setReadOnly(readOnly: boolean): void {
+    if (readOnly) {
+      this.cancelDrag();
+    }
+    this._readOnly.set(readOnly);
   }
 
   selectFurniture(furnitureId: string | null): void {
@@ -191,6 +222,9 @@ export class PlanEditorStore {
   }
 
   beginDrag(furnitureId: string): EditResult {
+    if (this._readOnly()) {
+      return this.failEdit('La versión seleccionada es de solo lectura.');
+    }
     const furniture = this._furniture().find((item) => item.id === furnitureId);
     if (furniture === undefined) {
       return { ok: false, message: 'El mueble no existe.' };
@@ -206,6 +240,9 @@ export class PlanEditorStore {
   }
 
   dragTo(centerX: number, centerY: number): void {
+    if (this._readOnly()) {
+      return;
+    }
     const furnitureId = this.dragFurnitureId;
     if (furnitureId === null || this.dragBaseline === null) {
       return;
@@ -248,6 +285,9 @@ export class PlanEditorStore {
   }
 
   nudgeSelected(deltaX: number, deltaY: number): EditResult {
+    if (this._readOnly()) {
+      return this.failEdit('La versión seleccionada es de solo lectura.');
+    }
     const furniture = this.selectedFurniture();
     if (furniture === null) {
       return { ok: false, message: 'Selecciona un mueble.' };
@@ -266,6 +306,9 @@ export class PlanEditorStore {
   }
 
   rotateSelected(direction: 1 | -1 = 1): EditResult {
+    if (this._readOnly()) {
+      return this.failEdit('La versión seleccionada es de solo lectura.');
+    }
     const furniture = this.selectedFurniture();
     if (furniture === null) {
       return { ok: false, message: 'Selecciona un mueble.' };
@@ -284,6 +327,9 @@ export class PlanEditorStore {
   }
 
   toggleLock(): EditResult {
+    if (this._readOnly()) {
+      return this.failEdit('La versión seleccionada es de solo lectura.');
+    }
     const furniture = this.selectedFurniture();
     if (furniture === null) {
       return { ok: false, message: 'Selecciona un mueble.' };
@@ -305,6 +351,9 @@ export class PlanEditorStore {
   }
 
   updateDimension(field: EditorDimensionField, rawValue: number): EditResult {
+    if (this._readOnly()) {
+      return this.failEdit('La versión seleccionada es de solo lectura.');
+    }
     const furniture = this.selectedFurniture();
     if (furniture === null) {
       return { ok: false, message: 'Selecciona un mueble.' };
@@ -334,6 +383,10 @@ export class PlanEditorStore {
   }
 
   undo(): void {
+    if (this._readOnly()) {
+      this.setNotice('warning', 'La versión seleccionada es de solo lectura.');
+      return;
+    }
     const stack = this._undoStack();
     const entry = stack.at(-1);
     if (entry === undefined) {
@@ -350,6 +403,10 @@ export class PlanEditorStore {
   }
 
   redo(): void {
+    if (this._readOnly()) {
+      this.setNotice('warning', 'La versión seleccionada es de solo lectura.');
+      return;
+    }
     const stack = this._redoStack();
     const entry = stack.at(-1);
     if (entry === undefined) {
@@ -366,6 +423,10 @@ export class PlanEditorStore {
   }
 
   reset(): void {
+    if (this._readOnly()) {
+      this.setNotice('warning', 'La versión seleccionada es de solo lectura.');
+      return;
+    }
     const original = this._originalPlan();
     if (original === null) {
       return;
@@ -400,6 +461,9 @@ export class PlanEditorStore {
   }
 
   private commitFurniture(next: Furniture, label: string): EditResult {
+    if (this._readOnly()) {
+      return this.failEdit('La versión seleccionada es de solo lectura.');
+    }
     const current = this.selectedFurniture();
     if (current === null) {
       return { ok: false, message: 'Selecciona un mueble.' };

@@ -1,0 +1,327 @@
+@if (store.isOpen()) {
+  <div class="dialog-backdrop" (click)="close()">
+    <section
+      #dialogRoot
+      class="optimization-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="optimization-title"
+      tabindex="-1"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="dialog-header">
+        <div>
+          <p class="eyebrow">Worker asíncrono</p>
+          <h2 id="optimization-title">Generar alternativas</h2>
+          <p class="dialog-copy">
+            El servidor valida la geometría y el worker resuelve hasta tres propuestas.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="close-button"
+          aria-label="Cerrar generación"
+          [disabled]="store.isRunning()"
+          (click)="close()"
+        >
+          ×
+        </button>
+      </header>
+
+      <div class="dialog-body">
+        @if (store.error(); as error) {
+          <div class="alert error" role="alert">
+            <strong>{{ error.code }}</strong>
+            <p>{{ error.message }}</p>
+            @if (error.issues.length > 0) {
+              <ul>
+                @for (issue of error.issues; track issue.code + issue.path) {
+                  <li>
+                    <code>{{ issue.path }}</code> {{ issue.message }}
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+
+        @if (store.message(); as message) {
+          <p class="alert info" role="status">{{ message }}</p>
+        }
+
+        @if (store.blockingReason(); as reason) {
+          <p class="alert warning" role="note">{{ reason }}</p>
+        }
+
+        @if (showConfig()) {
+          <div class="config-grid">
+            <fieldset>
+              <legend>Alcance seleccionado</legend>
+              <p class="big-value">{{ store.selectedRooms().length }} habitaciones</p>
+              <p class="muted">{{ store.selectedRooms().map(roomName).join(', ') || 'Ninguna' }}</p>
+              <p class="muted">{{ store.lockedFurnitureIds().length }} muebles bloqueados</p>
+              @if (editor.hasChanges()) {
+                <p class="save-note">
+                  Hay cambios locales: se guardarán como versión hija antes de generar.
+                </p>
+              }
+            </fieldset>
+
+            <fieldset>
+              <legend>Modo</legend>
+              <label class="radio-row">
+                <input
+                  type="radio"
+                  name="mode"
+                  value="redistribute"
+                  [checked]="store.options().mode === 'redistribute'"
+                  (change)="updateMode($event)"
+                />
+                Redistribuir en las habitaciones seleccionadas
+              </label>
+              <label class="radio-row">
+                <input
+                  type="radio"
+                  name="mode"
+                  value="swap"
+                  [checked]="store.options().mode === 'swap'"
+                  [disabled]="!store.canSwap()"
+                  (change)="updateMode($event)"
+                />
+                Intercambiar entre dos habitaciones (swap)
+              </label>
+              @if (!store.canSwap()) {
+                <p class="muted">Selecciona exactamente dos habitaciones para habilitar swap.</p>
+              }
+            </fieldset>
+
+            <fieldset>
+              <legend>Propuestas</legend>
+              <label class="field">
+                <span>Número de alternativas</span>
+                <input
+                  type="number"
+                  min="1"
+                  max="3"
+                  step="1"
+                  [value]="store.options().alternatives"
+                  (change)="updateAlternatives($event)"
+                />
+              </label>
+              <label class="field">
+                <span>Diversidad mínima (mm)</span>
+                <input
+                  type="number"
+                  min="1"
+                  step="50"
+                  [value]="store.options().minDiversityMm"
+                  (change)="updateMinDiversity($event)"
+                />
+              </label>
+              <label class="field">
+                <span>Tiempo máximo (s)</span>
+                <input
+                  type="number"
+                  min="10"
+                  max="120"
+                  step="5"
+                  [value]="store.options().maxSolveSeconds"
+                  (change)="updateMaxSolve($event)"
+                />
+              </label>
+            </fieldset>
+
+            <details class="advanced">
+              <summary>Umbrales avanzados</summary>
+              <label class="field">
+                <span>Pasillo mínimo (mm)</span>
+                <input
+                  type="number"
+                  min="1"
+                  step="50"
+                  [value]="store.options().minAisleMm"
+                  (change)="updateMinAisle($event)"
+                />
+              </label>
+              <label class="field">
+                <span>Acceso a puerta (mm)</span>
+                <input
+                  type="number"
+                  min="1"
+                  step="50"
+                  [value]="store.options().doorClearanceMm"
+                  (change)="updateDoorClearance($event)"
+                />
+              </label>
+              <label class="field">
+                <span>Semilla</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  [value]="store.options().seed"
+                  (change)="updateSeed($event)"
+                />
+              </label>
+            </details>
+          </div>
+
+          <footer class="dialog-actions">
+            <button type="button" class="secondary" (click)="close()">Cancelar</button>
+            <button type="button" class="primary" [disabled]="!store.canStart()" (click)="start()">
+              Generar con worker
+            </button>
+          </footer>
+        } @else if (showRunning()) {
+          <div class="progress-card" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <div>
+              <h3>{{ statusLabel() }}</h3>
+              <progress [value]="progress()" max="100">{{ progress() }}%</progress>
+              <p class="muted">
+                La petición se ejecuta fuera del navegador. Puedes cancelarla sin bloquear la UI.
+              </p>
+            </div>
+          </div>
+          <footer class="dialog-actions">
+            <button type="button" class="danger" (click)="cancel()">Cancelar generación</button>
+          </footer>
+        } @else if (showResults()) {
+          <div class="result-toolbar">
+            <div>
+              <h3>
+                {{ store.alternatives().length }} alternativa(s) ·
+                {{ store.state()?.resultStatus ?? 'sin resultado' }}
+              </h3>
+              <p class="muted">
+                Job {{ store.state()?.status }} · modo {{ store.state()?.mode }} ·
+                {{ store.state()?.progress ?? 0 }}%
+              </p>
+            </div>
+            <div class="result-actions">
+              @if (store.canRetryPolling()) {
+                <button type="button" class="secondary" (click)="retryPolling()">
+                  Reintentar conexión
+                </button>
+              }
+              <button type="button" class="secondary" (click)="startNew()">Nueva generación</button>
+            </div>
+          </div>
+
+          @if (store.diagnostics().length > 0) {
+            <section class="diagnostics" aria-labelledby="diagnostics-title">
+              <h4 id="diagnostics-title">Diagnóstico</h4>
+              <ul>
+                @for (
+                  diagnostic of store.diagnostics();
+                  track diagnostic.code + diagnostic.message
+                ) {
+                  <li>
+                    <strong>{{ diagnostic.code }}</strong>
+                    <span>{{ diagnostic.message }}</span>
+                    @if (diagnostic.suggestion) {
+                      <em>{{ diagnostic.suggestion }}</em>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (store.alternatives().length > 0) {
+            <div class="alternative-grid">
+              @for (alternative of store.alternatives(); track alternative.id) {
+                <button
+                  type="button"
+                  class="alternative-card"
+                  [class.selected]="alternative.id === store.selectedAlternativeId()"
+                  [attr.aria-pressed]="alternative.id === store.selectedAlternativeId()"
+                  (click)="selectAlternative(alternative)"
+                >
+                  <span class="rank">#{{ alternative.rank }}</span>
+                  <strong class="score">{{ alternative.score.toFixed(1) }}</strong>
+                  <span class="score-label">puntuación</span>
+                  <span class="move-count">{{ movementCount(alternative) }} cambios</span>
+                  <span class="validation-badge" [class.invalid]="!alternative.validation.valid">
+                    {{ alternative.validation.valid ? 'Validada' : 'Inválida' }}
+                  </span>
+                </button>
+              }
+            </div>
+
+            @if (store.selectedAlternative(); as alternative) {
+              <div class="score-panel">
+                @for (row of scoreRows(); track row.label) {
+                  <div class="score-row">
+                    <span>{{ row.label }}</span>
+                    <span class="score-track">
+                      <i [style.width]="scoreWidth(row)"></i>
+                    </span>
+                    <strong>{{ row.component.raw.toFixed(1) }}</strong>
+                    <small>{{ (row.component.weight * 100).toFixed(0) }}%</small>
+                  </div>
+                }
+              </div>
+
+              <div class="comparison-grid">
+                @if (originalPlan(); as original) {
+                  <app-plan-preview
+                    [plan]="original"
+                    [highlightIds]="highlightIds()"
+                    label="Original"
+                  />
+                }
+                <app-plan-preview
+                  [plan]="alternative.proposedSnapshot"
+                  [highlightIds]="highlightIds()"
+                  label="Propuesta"
+                />
+              </div>
+
+              <div class="diff-panel">
+                <h4>Diferencias</h4>
+                @if (movedFurniture().length === 0) {
+                  <p class="muted">
+                    La propuesta mantiene la posición de todos los muebles móviles.
+                  </p>
+                } @else {
+                  <ul>
+                    @for (move of movedFurniture(); track move.furnitureId) {
+                      <li>
+                        <strong>{{ moveLabel(move) }}</strong>
+                        <span>{{ moveVerb(move) }}</span>
+                        <small>{{ moveDetail(move) }}</small>
+                      </li>
+                    }
+                  </ul>
+                }
+                @if (alternative.validation.quality_violations.length > 0) {
+                  <p class="quality-note">
+                    {{ alternative.validation.quality_violations.length }} avisos de calidad
+                    orientativos; la validación dura es correcta.
+                  </p>
+                }
+              </div>
+
+              <footer class="dialog-actions">
+                <button type="button" class="secondary" (click)="close()">Cerrar</button>
+                <button
+                  type="button"
+                  class="primary"
+                  [disabled]="!alternative.validation.valid"
+                  (click)="accept()"
+                >
+                  Aceptar como nueva versión
+                </button>
+              </footer>
+            }
+          } @else {
+            <footer class="dialog-actions">
+              <button type="button" class="secondary" (click)="close()">Cerrar</button>
+            </footer>
+          }
+        }
+      </div>
+    </section>
+  </div>
+}

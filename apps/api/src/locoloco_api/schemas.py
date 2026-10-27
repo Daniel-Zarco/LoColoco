@@ -178,6 +178,7 @@ class AlternativeResponse(ApiModel):
     status: AlternativeStatus
     moves: list[MoveResponse]
     validation: GeometryReport
+    proposed_snapshot: PlanDocument
     solver_stats: dict[str, Any]
     created_at: datetime
 

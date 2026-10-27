@@ -2,7 +2,7 @@
 
 Monorepositorio de LoColoco, una aplicación para redistribuir mobiliario sobre planos de viviendas existentes.
 
-Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación), **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado) y **P5 editor visual implementado** (SVG, edición local de mobiliario, undo/redo, zoom/pan y responsive). La IA y la integración de generación/comparación desde la UI quedan pendientes.
+Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación), **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado), **P5 editor visual implementado** (SVG, edición local de mobiliario, undo/redo, zoom/pan y responsive) y **P6 implementado** (carga API/demo, guardado versionado, jobs, comparación, aceptación, swap, export e historial). P7 y la IA de P8 quedan pendientes.
 
 > Nota de compatibilidad: la base de datos, el rol, la contraseña y el volumen PostgreSQL conservan el nombre técnico `spacemind` para no perder datos. Consulta [`docs/RENAMING.md`](docs/RENAMING.md).
 
@@ -39,6 +39,7 @@ docs/
   P3-STATUS.md
   P4-STATUS.md
   P5-STATUS.md
+  P6-STATUS.md
   RENAMING.md
   adr/                  decisiones de arquitectura
 infra/docker/           Dockerfiles y configuración de nginx
@@ -87,7 +88,7 @@ El servicio `migrate` aplica las migraciones Alembic antes de arrancar API y wor
 
 | Servicio    | URL local             | Comprobación                             |
 | ----------- | --------------------- | ---------------------------------------- |
-| Web (nginx) | http://localhost:8080 | Interfaz Angular de P0                   |
+| Web (nginx) | http://localhost:8080 | Editor Angular P6 conectado a la API     |
 | API         | http://localhost:8000 | `/health`, `/ready`, `/docs`             |
 | PostgreSQL  | `127.0.0.1:5432`      | `pg_isready` dentro del contenedor `db`  |
 | Worker      | sin puerto            | reclama jobs, heartbeat y ejecuta solver |
@@ -118,7 +119,7 @@ Endpoints P4 bajo `/api/v1`:
 - `GET /alternatives/{id}` → detalle, movimientos, score y validación.
 - `POST /alternatives/{id}/accept` → versión hija `201` tras revalidar.
 
-La web proxya `/api/*` hacia la API: `http://localhost:8080/api/health`.
+La web proxya `/api/v1/*` y `/api/*` hacia la API. Por ejemplo, `http://localhost:8080/api/v1/meta` y `http://localhost:8080/api/health`.
 
 Parar y limpiar:
 
@@ -269,7 +270,7 @@ Incluido:
 
 Fuera del alcance de P4:
 
-- Flujo de generación, comparación y aceptación desde la UI (P5/API).
+- Flujo de generación, comparación y aceptación desde la UI; cubierto por P6.
 - Importación automática, IA y valoración aprendida (P8).
 
 ## Alcance P5
@@ -282,11 +283,25 @@ Incluido:
 - Zoom, pan, ajuste a pantalla, capas y selección de una o dos habitaciones.
 - Inspector de propiedades, avisos locales, estados vacíos y accesibilidad básica.
 
-Pendiente de integración:
+La integración con API, worker y PostgreSQL se completa en P6.
 
-- Guardado como versión hija desde la UI.
-- Creación de jobs, progreso, cancelación, alternativas, comparación y aceptación.
-- Importación de archivos y e2e en navegador real.
+## Alcance P6
+
+Incluido:
+
+- Carga de proyectos, planos y versiones desde `/api/v1`, con modo demo local identificado.
+- Guardado de cambios validados como versiones hijas inmutables y resolución de conflictos `409`.
+- Historial de versiones y apertura de versiones históricas en solo lectura.
+- Selección de alcance, bloqueos, redistribución y `swap` entre dos habitaciones.
+- Creación de jobs, polling con backoff, cancelación, timeout, resultados parciales e infactibilidad.
+- Hasta tres alternativas con scoring, movimientos, diagnósticos y comparación SVG con el original.
+- Aceptación de alternativa con revalidación en servidor y actualización del editor.
+- Exportación JSON canónica y protección de cambios locales ante navegación, recarga y aceptación.
+
+Fuera del alcance de P6:
+
+- Importación manual de archivos desde la UI.
+- Endurecimiento de rendimiento/seguridad de P7 e IA de P8.
 
 ## Solución de problemas
 
@@ -305,3 +320,4 @@ Pendiente de integración:
 - P3: [`docs/P3-STATUS.md`](docs/P3-STATUS.md).
 - P4: [`docs/P4-STATUS.md`](docs/P4-STATUS.md).
 - P5: [`docs/P5-STATUS.md`](docs/P5-STATUS.md).
+- P6: [`docs/P6-STATUS.md`](docs/P6-STATUS.md).

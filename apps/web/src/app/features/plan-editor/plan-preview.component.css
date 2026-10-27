@@ -1,0 +1,64 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.plan-preview {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+svg {
+  width: 100%;
+  min-height: 210px;
+  max-height: 360px;
+  border: 1px solid #d7e4e8;
+  border-radius: 13px;
+  background:
+    linear-gradient(90deg, rgba(15, 118, 110, 0.045) 1px, transparent 1px) 0 0 / 500px 500px,
+    linear-gradient(rgba(15, 118, 110, 0.045) 1px, transparent 1px) 0 0 / 500px 500px,
+    #f9fbfc;
+}
+
+.preview-rooms polygon {
+  fill: #edf4f5;
+  stroke: #b9cbd1;
+  stroke-width: 24;
+}
+
+.preview-walls polyline {
+  fill: none;
+  stroke: #3c5964;
+  stroke-linecap: square;
+}
+
+.preview-furniture g rect {
+  fill: #d9ebe7;
+  stroke: #0f766e;
+  stroke-width: 22;
+}
+
+.preview-furniture g.locked rect {
+  fill: #f8ead8;
+  stroke: #b45309;
+}
+
+.preview-furniture g.highlighted rect {
+  fill: #ffe5bd;
+  stroke: #b45309;
+  stroke-width: 42;
+}
+
+.preview-furniture text {
+  fill: #284854;
+  font-size: 150px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+figcaption {
+  color: #5b7280;
+  font-size: 0.7rem;
+  font-weight: 700;
+}

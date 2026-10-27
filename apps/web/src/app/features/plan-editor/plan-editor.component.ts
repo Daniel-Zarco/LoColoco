@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, HostListener, inject } from '@angular/core';
 
+import { OptimizationDialogComponent } from '../plan-workspace/optimization-dialog.component';
+import { OptimizationStore } from '../plan-workspace/optimization.store';
+import { WorkspaceBarComponent } from '../plan-workspace/workspace-bar.component';
+import { WorkspaceStore } from '../plan-workspace/workspace.store';
 import { FurnitureInspectorComponent } from './furniture-inspector.component';
 import { PlanCanvasComponent } from './plan-canvas.component';
 import { PlanEditorStore } from './plan-editor.store';
@@ -7,13 +11,21 @@ import { RoomPickerComponent } from './room-picker.component';
 
 @Component({
   selector: 'app-plan-editor',
-  imports: [FurnitureInspectorComponent, PlanCanvasComponent, RoomPickerComponent],
+  imports: [
+    FurnitureInspectorComponent,
+    OptimizationDialogComponent,
+    PlanCanvasComponent,
+    RoomPickerComponent,
+    WorkspaceBarComponent,
+  ],
   templateUrl: './plan-editor.component.html',
   styleUrl: './plan-editor.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanEditorComponent {
   protected readonly store = inject(PlanEditorStore);
+  protected readonly workspace = inject(WorkspaceStore);
+  protected readonly optimization = inject(OptimizationStore);
 
   @HostListener('document:keydown', ['$event'])
   protected onDocumentKeydown(event: KeyboardEvent): void {
@@ -86,6 +98,19 @@ export class PlanEditorComponent {
       default:
         break;
     }
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (!this.store.hasChanges() && !this.optimization.isRunning()) {
+      return;
+    }
+    event.preventDefault();
+    event.returnValue = '';
+  }
+
+  protected openOptimization(): void {
+    this.optimization.open();
   }
 
   protected closeNotice(): void {

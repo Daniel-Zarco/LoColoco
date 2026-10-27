@@ -123,7 +123,7 @@ describe('PlanEditorComponent', () => {
   });
 
   it('states clearly that changes are local and unsaved', () => {
-    expect(query('.local-badge').textContent).toContain('sin guardar');
+    expect(query('.local-badge').textContent).toContain('Demo local');
     expect((fixture.nativeElement as HTMLElement).querySelector('.changes-badge')).toBeNull();
     expect(query('.editor-footer').textContent).toContain(
       'validación definitiva se ejecuta en el servidor',
@@ -146,6 +146,37 @@ describe('PlanEditorComponent', () => {
     expect(query('.preview-note').textContent).toContain('orientativas');
     expect(query('.preview-note').textContent).toContain('validación definitiva');
     expect(query('.issues').textContent).toContain('Aviso orientativo');
+  });
+
+  it('opens the generation dialog from the toolbar', () => {
+    buttonByText('Generar').click();
+    fixture.detectChanges();
+
+    const dialog = query('[role="dialog"]');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.textContent).toContain('Generar alternativas');
+    expect(dialog.textContent).toContain('Publica el demo');
+  });
+
+  it('protects unsaved changes when the page is reloaded or closed', () => {
+    store.selectFurniture('f_sofa');
+    store.rotateSelected();
+    const dirtyEvent = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
+    window.dispatchEvent(dirtyEvent);
+    expect(dirtyEvent.defaultPrevented).toBe(true);
+
+    store.reset();
+    const cleanEvent = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
+    window.dispatchEvent(cleanEvent);
+    expect(cleanEvent.defaultPrevented).toBe(false);
+  });
+
+  it('marks API versions as read-only and blocks resetting them', () => {
+    store.setReadOnly(true);
+    fixture.detectChanges();
+
+    expect(query('.readonly-badge').textContent).toContain('Solo lectura');
+    expect(buttonByText('Restablecer').disabled).toBe(true);
   });
 
   it('shows an explicit empty state when no plan is loaded', () => {

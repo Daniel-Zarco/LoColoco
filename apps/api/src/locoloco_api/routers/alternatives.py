@@ -52,6 +52,7 @@ def _response(
             for move in moves
         ],
         validation=GeometryReport.model_validate(alternative.validation_report),
+        proposed_snapshot=PlanDocument.model_validate(alternative.proposed_snapshot),
         solver_stats=alternative.solver_stats,
         created_at=alternative.created_at,
     )

@@ -1,0 +1,472 @@
+import { inject, Injectable, signal, computed } from '@angular/core';
+import {
+  catchError,
+  finalize,
+  forkJoin,
+  map,
+  type Observable,
+  of,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
+
+import { toApiError, ApiError } from '../../core/api/api-error';
+import type { MetaDto, PlanDto, PlanVersionDto, ProjectDto } from '../../core/api/api.models';
+import { PlanApiService } from '../../core/api/plan-api.service';
+import type { PlanDocument } from '../plan-editor/plan.models';
+import { PlanEditorStore } from '../plan-editor/plan-editor.store';
+import { ReferencePlanService } from '../plan-editor/reference-plan.service';
+
+export type WorkspaceMode = 'api' | 'demo';
+
+@Injectable({ providedIn: 'root' })
+export class WorkspaceStore {
+  private readonly api = inject(PlanApiService);
+  private readonly reference = inject(ReferencePlanService);
+  private readonly editor = inject(PlanEditorStore);
+
+  readonly mode = signal<WorkspaceMode>('demo');
+  readonly projects = signal<ProjectDto[]>([]);
+  readonly plans = signal<PlanDto[]>([]);
+  readonly versions = signal<PlanVersionDto[]>([]);
+  readonly selectedProjectId = signal<string | null>(null);
+  readonly selectedPlanId = signal<string | null>(null);
+  readonly activeVersion = signal<PlanVersionDto | null>(null);
+  readonly meta = signal<MetaDto | null>(null);
+  readonly loading = signal(false);
+  readonly busy = signal(false);
+  readonly apiAvailable = signal(true);
+  readonly error = signal<ApiError | null>(null);
+  readonly message = signal<string | null>(null);
+
+  readonly selectedProject = computed<ProjectDto | null>(() => {
+    const id = this.selectedProjectId();
+    return id === null ? null : (this.projects().find((project) => project.id === id) ?? null);
+  });
+  readonly selectedPlan = computed<PlanDto | null>(() => {
+    const id = this.selectedPlanId();
+    return id === null ? null : (this.plans().find((plan) => plan.id === id) ?? null);
+  });
+  readonly headVersion = computed<PlanVersionDto | null>(() => this.versions().at(-1) ?? null);
+  readonly isHistorical = computed(() => {
+    const active = this.activeVersion();
+    const head = this.headVersion();
+    return active !== null && head !== null && active.id !== head.id;
+  });
+  readonly canSave = computed(
+    () =>
+      this.mode() === 'api' &&
+      this.activeVersion() !== null &&
+      this.selectedPlanId() !== null &&
+      !this.isHistorical() &&
+      !this.editor.readOnly(),
+  );
+  readonly canExport = computed(() => this.mode() === 'api' && this.activeVersion() !== null);
+  readonly versionLabel = computed(() => {
+    const active = this.activeVersion();
+    if (active === null) {
+      return this.mode() === 'demo' ? 'Demo local' : 'Sin versión';
+    }
+    return `v${active.versionNo}${this.isHistorical() ? ' · histórica' : ''}`;
+  });
+  readonly canGenerate = computed(
+    () =>
+      this.mode() === 'api' &&
+      this.activeVersion() !== null &&
+      !this.isHistorical() &&
+      !this.loading() &&
+      !this.busy(),
+  );
+
+  bootstrap(): Observable<void> {
+    this.loading.set(true);
+    this.error.set(null);
+    this.message.set(null);
+    return this.api.getMeta().pipe(
+      tap((meta) => this.meta.set(meta)),
+      switchMap(() => this.api.listProjects()),
+      switchMap((projects) => this.loadInitialProject(projects, 0)),
+      catchError((error: unknown) => {
+        const apiError = toApiError(error);
+        this.apiAvailable.set(false);
+        return this.loadDemo(
+          `No se pudo conectar con la API (${apiError.message}). Se muestra el modo demo local.`,
+        );
+      }),
+      finalize(() => this.loading.set(false)),
+    );
+  }
+
+  reloadProjects(): Observable<void> {
+    this.busy.set(true);
+    return this.api.listProjects().pipe(
+      switchMap((projects) => {
+        this.projects.set(projects);
+        return this.loadInitialProject(projects, 0);
+      }),
+      catchError((error: unknown) =>
+        this.fail<void>(error, 'No se pudieron recargar los proyectos.'),
+      ),
+      finalize(() => this.busy.set(false)),
+    );
+  }
+
+  selectProject(projectId: string): Observable<boolean> {
+    if (projectId === this.selectedProjectId()) {
+      return of(true);
+    }
+    this.busy.set(true);
+    return this.api.getProject(projectId).pipe(
+      switchMap((detail) => {
+        const plan = detail.plans.at(-1);
+        if (plan === undefined) {
+          this.error.set(
+            new ApiError('El proyecto no contiene planos. Importa un JSON canónico para empezar.', {
+              code: 'EMPTY_PROJECT',
+              status: 404,
+            }),
+          );
+          return of(false);
+        }
+        if (!this.confirmDiscard('cambiar de proyecto')) {
+          return of(false);
+        }
+        return this.loadPlan(plan.id, null, false).pipe(
+          tap((loaded) => {
+            if (!loaded) {
+              return;
+            }
+            this.projects.set(
+              this.projects().some((item) => item.id === detail.project.id)
+                ? this.projects()
+                : [...this.projects(), detail.project],
+            );
+            this.selectedProjectId.set(detail.project.id);
+            this.plans.set(detail.plans);
+          }),
+        );
+      }),
+      catchError((error: unknown) => this.fail<boolean>(error, 'No se pudo abrir el proyecto.')),
+      finalize(() => this.busy.set(false)),
+    );
+  }
+
+  selectPlan(planId: string): Observable<boolean> {
+    if (planId === this.selectedPlanId()) {
+      return of(true);
+    }
+    if (!this.confirmDiscard('cambiar de plano')) {
+      return of(false);
+    }
+    return this.loadPlan(planId, null, false);
+  }
+
+  loadPlan(planId: string, versionId: string | null, guard = true): Observable<boolean> {
+    if (guard && !this.confirmDiscard('cargar otra versión')) {
+      return of(false);
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    return forkJoin({
+      detail: this.api.getPlan(planId),
+      versions: this.api.listVersions(planId),
+    }).pipe(
+      switchMap(({ detail, versions }) => {
+        const head = detail.headVersion ?? versions.at(-1) ?? null;
+        if (head === null) {
+          return throwError(
+            () =>
+              new ApiError('El plano no tiene versiones disponibles.', {
+                code: 'EMPTY_PLAN',
+                status: 404,
+              }),
+          );
+        }
+        const targetId = versionId ?? head.id;
+        return this.api
+          .getVersion(targetId)
+          .pipe(map((document) => ({ detail, versions, targetId, document })));
+      }),
+      tap(({ detail, versions, targetId, document }) => {
+        this.selectedProjectId.set(detail.plan.projectId);
+        this.selectedPlanId.set(detail.plan.id);
+        if (!this.plans().some((plan) => plan.id === detail.plan.id)) {
+          this.plans.set([detail.plan]);
+        }
+        this.versions.set(versions);
+        this.applyDocument(targetId, document);
+      }),
+      map(() => true),
+      catchError((error: unknown) => this.fail<boolean>(error, 'No se pudo cargar el plano.')),
+      finalize(() => this.busy.set(false)),
+    );
+  }
+
+  selectVersion(versionId: string): Observable<boolean> {
+    const planId = this.selectedPlanId();
+    if (planId === null || versionId === this.activeVersion()?.id) {
+      return of(versionId === this.activeVersion()?.id);
+    }
+    if (!this.confirmDiscard('cambiar de versión')) {
+      return of(false);
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    return this.api.getVersion(versionId).pipe(
+      tap((document) => this.applyDocument(versionId, document)),
+      map(() => true),
+      catchError((error: unknown) => this.fail<boolean>(error, 'No se pudo abrir la versión.')),
+      finalize(() => this.busy.set(false)),
+    );
+  }
+
+  returnToHead(): Observable<boolean> {
+    const head = this.headVersion();
+    return head === null ? of(false) : this.selectVersion(head.id);
+  }
+
+  reloadCurrent(): Observable<boolean> {
+    const planId = this.selectedPlanId();
+    if (planId === null) {
+      return of(false);
+    }
+    if (!this.confirmDiscard('recargar el plano')) {
+      return of(false);
+    }
+    return this.loadPlan(planId, null, false);
+  }
+
+  save(note = 'Guardado desde el editor'): Observable<PlanVersionDto> {
+    const planId = this.selectedPlanId();
+    const base = this.activeVersion();
+    const plan = this.editor.plan();
+    if (
+      this.mode() !== 'api' ||
+      planId === null ||
+      base === null ||
+      plan === null ||
+      this.isHistorical()
+    ) {
+      return throwError(
+        () =>
+          new ApiError(
+            'No se puede guardar: el plano no está en modo API o la versión no es la cabeza.',
+            { code: 'NOT_WRITABLE', status: 409 },
+          ),
+      );
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    return this.api.saveVersion(planId, base.id, plan, note).pipe(
+      switchMap((saved) =>
+        this.api.listVersions(planId).pipe(map((versions) => ({ saved, versions }))),
+      ),
+      tap(({ saved, versions }) => {
+        this.versions.set(versions);
+        this.activeVersion.set(saved.version);
+        this.editor.acceptServerPlan(
+          plan,
+          saved.created
+            ? `Versión v${saved.version.versionNo} guardada en PostgreSQL.`
+            : 'No había cambios de contenido; se mantiene la versión actual.',
+        );
+        this.message.set(
+          saved.created
+            ? `Versión v${saved.version.versionNo} creada. La versión anterior permanece inmutable.`
+            : 'El servidor confirmó que el contenido coincide con la versión actual.',
+        );
+      }),
+      map(({ saved }) => saved.version),
+      catchError((error: unknown) =>
+        this.fail<PlanVersionDto>(error, 'No se pudo guardar la versión.'),
+      ),
+      finalize(() => this.busy.set(false)),
+    );
+  }
+
+  exportCurrent(): Observable<boolean> {
+    const version = this.activeVersion();
+    const plan = this.editor.plan();
+    if (this.mode() !== 'api' || version === null) {
+      return throwError(
+        () => new ApiError('Exportar requiere una versión publicada en la API.', { status: 409 }),
+      );
+    }
+    this.busy.set(true);
+    return this.api.exportVersion(version.id).pipe(
+      tap((blob) => {
+        const filename = `locoloco-${slug(plan?.name ?? 'plano')}-v${version.versionNo}.json`;
+        downloadBlob(blob, filename);
+        this.message.set(`Exportado ${filename}.`);
+      }),
+      map(() => true),
+      catchError((error: unknown) => this.fail<boolean>(error, 'No se pudo exportar el plano.')),
+      finalize(() => this.busy.set(false)),
+    );
+  }
+
+  publishDemo(): Observable<boolean> {
+    const plan = this.editor.plan();
+    if (plan === null) {
+      return of(false);
+    }
+    if (!this.apiAvailable()) {
+      this.error.set(
+        new ApiError('La API no está disponible. No se puede publicar el modo demo.', {
+          status: 503,
+        }),
+      );
+      return of(false);
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    const name = `LoColoco demo ${new Date().toISOString().slice(0, 10)}`;
+    return this.api.createProject(name, 'Importado desde el modo demo local').pipe(
+      switchMap((project) =>
+        this.api.importPlan(project.id, plan).pipe(map((imported) => ({ project, imported }))),
+      ),
+      switchMap(({ project, imported }) =>
+        this.loadPlan(imported.plan.id, imported.version.id, false).pipe(
+          tap((loaded) => {
+            if (!loaded) {
+              return;
+            }
+            this.projects.update((projects) => [...projects, project]);
+            this.plans.set([imported.plan]);
+            this.selectedProjectId.set(project.id);
+            this.selectedPlanId.set(imported.plan.id);
+            this.message.set('Demo publicada en la API. Ya puedes guardar y generar alternativas.');
+          }),
+        ),
+      ),
+      catchError((error: unknown) =>
+        this.fail<boolean>(error, 'No se pudo publicar el demo en la API.'),
+      ),
+      finalize(() => this.busy.set(false)),
+    );
+  }
+
+  loadLocalDemo(): Observable<boolean> {
+    if (!this.confirmDiscard('abrir el modo demo local')) {
+      return of(false);
+    }
+    this.loading.set(true);
+    return this.loadDemo('Modo demo local: cambios no persistidos.').pipe(
+      map(() => true),
+      catchError((error: unknown) => this.fail<boolean>(error, 'No se pudo abrir el demo local.')),
+      finalize(() => this.loading.set(false)),
+    );
+  }
+
+  confirmDiscard(action: string): boolean {
+    if (!this.editor.hasChanges()) {
+      return true;
+    }
+    return globalThis.confirm(
+      `Hay cambios sin guardar en el plano. Si continúas para ${action}, se descartarán.`,
+    );
+  }
+
+  clearError(): void {
+    this.error.set(null);
+  }
+
+  clearMessage(): void {
+    this.message.set(null);
+  }
+
+  private loadInitialProject(projects: ProjectDto[], index: number): Observable<void> {
+    this.projects.set(projects);
+    if (projects.length === 0) {
+      return this.loadDemo('La API no tiene proyectos todavía. Se muestra el demo local.');
+    }
+    const ordered = [...projects].reverse();
+    const project = ordered[index];
+    if (project === undefined) {
+      return this.loadDemo('No hay proyectos con planos. Se muestra el demo local.');
+    }
+    return this.api.getProject(project.id).pipe(
+      switchMap((detail) => {
+        const plan = detail.plans.at(-1);
+        if (plan === undefined) {
+          return this.loadInitialProject(projects, index + 1);
+        }
+        this.mode.set('api');
+        this.selectedProjectId.set(detail.project.id);
+        this.plans.set(detail.plans);
+        this.selectedPlanId.set(plan.id);
+        return this.loadPlan(plan.id, null, false).pipe(map(() => undefined));
+      }),
+      catchError(() => this.loadInitialProject(projects, index + 1)),
+    );
+  }
+
+  private loadDemo(reason: string): Observable<void> {
+    return this.reference.load().pipe(
+      tap((plan) => {
+        this.mode.set('demo');
+        this.projects.set([]);
+        this.plans.set([]);
+        this.versions.set([]);
+        this.selectedProjectId.set(null);
+        this.selectedPlanId.set(null);
+        this.activeVersion.set(null);
+        this.editor.loadPlan(plan, { notice: reason });
+        this.message.set(reason);
+      }),
+      map(() => undefined),
+    );
+  }
+
+  private applyDocument(versionId: string, document: PlanDocument): void {
+    const version = this.versions().find((item) => item.id === versionId) ?? this.activeVersion();
+    if (version === null) {
+      throw new ApiError('La versión cargada no está en el historial del plano.', {
+        code: 'VERSION_NOT_FOUND',
+        status: 404,
+      });
+    }
+    const head = this.headVersion();
+    const historical = head !== null && head.id !== version.id;
+    this.mode.set('api');
+    this.activeVersion.set(version);
+    this.error.set(null);
+    this.editor.loadPlan(document, {
+      readOnly: historical,
+      notice: historical
+        ? `Versión v${version.versionNo} en solo lectura. Vuelve a la cabeza para editar.`
+        : `Versión v${version.versionNo} cargada desde la API.`,
+    });
+    this.message.set(null);
+  }
+
+  private fail<T>(error: unknown, fallback: string): Observable<T> {
+    const apiError = toApiError(error);
+    this.error.set(
+      apiError.message === 'Ha ocurrido un error inesperado.'
+        ? new ApiError(fallback, { status: apiError.status, code: apiError.code })
+        : apiError,
+    );
+    return throwError(() => apiError);
+  }
+}
+
+function slug(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 48);
+}
+
+function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}

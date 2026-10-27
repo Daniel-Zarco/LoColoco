@@ -1,0 +1,182 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+
+import { ApiError } from '../../core/api/api-error';
+import type { PlanDto, PlanVersionDto, ProjectDto } from '../../core/api/api.models';
+import { PlanEditorStore } from '../plan-editor/plan-editor.store';
+import { makeTestPlan } from '../plan-editor/plan.test-fixture';
+import { WorkspaceBarComponent } from './workspace-bar.component';
+import { WorkspaceStore } from './workspace.store';
+
+const project: ProjectDto = {
+  id: 'p1',
+  name: 'Proyecto API',
+  description: null,
+  createdAt: '2026-10-27T10:00:00Z',
+  updatedAt: '2026-10-27T10:00:00Z',
+};
+const plan: PlanDto = {
+  id: 'plan1',
+  projectId: 'p1',
+  canonicalId: 'plan_editor_test',
+  name: 'Vivienda de prueba',
+  sourceType: 'json',
+  sourceRef: null,
+  createdAt: '2026-10-27T10:00:00Z',
+};
+function version(id: string, versionNo: number): PlanVersionDto {
+  return {
+    id,
+    planId: plan.id,
+    versionNo,
+    parentVersionId: versionNo === 1 ? null : 'v1',
+    schemaVersion: '0.1.0',
+    catalogVersion: '2026.10',
+    contentHash: 'a'.repeat(64),
+    createdAt: `2026-10-27T10:0${versionNo}:00Z`,
+    createdBy: 'local',
+    note: versionNo === 2 ? 'Ajuste del salón' : 'Importación',
+  };
+}
+
+function setup(mode: 'api' | 'demo' = 'api') {
+  const workspace = {
+    mode: signal(mode),
+    projects: signal(mode === 'api' ? [project] : []),
+    plans: signal(mode === 'api' ? [plan] : []),
+    versions: signal(mode === 'api' ? [version('v1', 1), version('v2', 2)] : []),
+    selectedProjectId: signal<string | null>(mode === 'api' ? project.id : null),
+    selectedPlanId: signal<string | null>(mode === 'api' ? plan.id : null),
+    activeVersion: signal<PlanVersionDto | null>(mode === 'api' ? version('v2', 2) : null),
+    headVersion: signal<PlanVersionDto | null>(mode === 'api' ? version('v2', 2) : null),
+    isHistorical: signal(false),
+    busy: signal(false),
+    canSave: signal(true),
+    canExport: signal(true),
+    versionLabel: signal(mode === 'api' ? 'v2' : 'Demo local'),
+    error: signal<ApiError | null>(null),
+    message: signal<string | null>(null),
+    selectProject: vi.fn(() => of(true)),
+    selectPlan: vi.fn(() => of(true)),
+    selectVersion: vi.fn(() => of(true)),
+    save: vi.fn(() => of(version('v3', 3))),
+    exportCurrent: vi.fn(() => of(true)),
+    reloadCurrent: vi.fn(() => of(true)),
+    publishDemo: vi.fn(() => of(true)),
+    loadLocalDemo: vi.fn(() => of(true)),
+    clearError: vi.fn(),
+    clearMessage: vi.fn(),
+  };
+  TestBed.configureTestingModule({
+    imports: [WorkspaceBarComponent],
+    providers: [PlanEditorStore, { provide: WorkspaceStore, useValue: workspace }],
+  });
+  const editor = TestBed.inject(PlanEditorStore);
+  editor.loadPlan(makeTestPlan());
+  return {
+    fixture: TestBed.createComponent(WorkspaceBarComponent),
+    workspace,
+    editor,
+  };
+}
+
+describe('WorkspaceBarComponent', () => {
+  it('saves dirty editor changes and exposes version history', () => {
+    const { fixture, workspace, editor } = setup();
+    editor.selectFurniture('f_sofa');
+    editor.rotateSelected();
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('API · PostgreSQL');
+    expect(root.textContent).toContain('Historial · 2 versiones');
+    const save = root.querySelector('.primary-action') as HTMLButtonElement;
+    expect(save.textContent).toContain('Guardar versión');
+    expect(save.disabled).toBe(false);
+    save.click();
+    expect(workspace.save).toHaveBeenCalledOnce();
+
+    const historyButtons = root.querySelectorAll('.version-list button');
+    (historyButtons[0] as HTMLButtonElement).click();
+    expect(workspace.selectVersion).toHaveBeenCalledWith('v2');
+  });
+
+  it('keeps the selected project visible when several projects exist', () => {
+    const { fixture, workspace } = setup();
+    workspace.projects.set([
+      {
+        ...project,
+        id: 'p0',
+        name: 'Proyecto anterior',
+      },
+      project,
+    ]);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const projectSelect = root.querySelectorAll('select')[0] as HTMLSelectElement;
+
+    expect(projectSelect.value).toBe(project.id);
+    expect(projectSelect.selectedOptions[0]?.textContent).toContain('Proyecto API');
+  });
+
+  it('switches project, plan and version selections', () => {
+    const { fixture, workspace } = setup();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const selects = root.querySelectorAll('select');
+    const projectSelect = selects[0] as HTMLSelectElement;
+    projectSelect.value = project.id;
+    projectSelect.dispatchEvent(new Event('change'));
+
+    const planSelect = selects[1] as HTMLSelectElement;
+    planSelect.value = plan.id;
+    planSelect.dispatchEvent(new Event('change'));
+
+    const versionSelect = selects[2] as HTMLSelectElement;
+    versionSelect.value = 'v1';
+    versionSelect.dispatchEvent(new Event('change'));
+
+    expect(workspace.selectProject).toHaveBeenCalledWith(project.id);
+    expect(workspace.selectPlan).toHaveBeenCalledWith(plan.id);
+    expect(workspace.selectVersion).toHaveBeenCalledWith('v1');
+  });
+
+  it('renders identified demo mode and publishes it through the API', () => {
+    const { fixture, workspace } = setup('demo');
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.textContent).toContain('Demo local · sin persistencia');
+    const publish = Array.from(root.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Publicar demo en API'),
+    );
+    publish?.click();
+    expect(workspace.publishDemo).toHaveBeenCalledOnce();
+  });
+
+  it('shows a version conflict and can reload the head', () => {
+    const { fixture, workspace } = setup();
+    workspace.error.set(
+      new ApiError('La versión base ya no es la cabeza.', {
+        status: 409,
+        code: 'CONFLICT',
+        issues: [{ code: 'STALE', path: 'baseVersionId', message: 'Recarga la cabeza.' }],
+      }),
+    );
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('CONFLICT');
+    expect(root.textContent).toContain('Recarga la cabeza');
+    const reload = Array.from(root.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Recargar cabeza'),
+    );
+    reload?.click();
+    expect(workspace.reloadCurrent).toHaveBeenCalledOnce();
+
+    const dismiss = root.querySelector('.workspace-message .dismiss') as HTMLButtonElement;
+    dismiss.click();
+    expect(workspace.clearError).toHaveBeenCalledOnce();
+  });
+});

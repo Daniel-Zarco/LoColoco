@@ -19,14 +19,19 @@
       </div>
 
       <div class="header-actions">
-        <span class="local-badge">Borrador local · sin guardar</span>
+        <span class="local-badge">
+          {{ workspace.mode() === 'demo' ? 'Demo local' : 'API · ' + workspace.versionLabel() }}
+        </span>
+        @if (store.readOnly()) {
+          <span class="readonly-badge">Solo lectura</span>
+        }
         @if (store.hasChanges()) {
           <span class="changes-badge">Cambios sin guardar</span>
         }
         <button
           type="button"
           class="secondary-button"
-          [disabled]="!store.hasChanges()"
+          [disabled]="!store.hasChanges() || store.readOnly()"
           (click)="resetPlan()"
         >
           Restablecer
@@ -34,8 +39,19 @@
       </div>
     </header>
 
+    <app-workspace-bar />
+
     <div class="toolbar" role="toolbar" aria-label="Herramientas del editor">
       <div class="toolbar-group">
+        <button
+          type="button"
+          class="icon-text-button optimize-button"
+          aria-label="Generar alternativas"
+          (click)="openOptimization()"
+        >
+          <span aria-hidden="true" class="tool-glyph">✦</span>
+          Generar
+        </button>
         <button
           type="button"
           class="icon-text-button"
@@ -101,6 +117,8 @@
       <span>Los muros, huecos y habitaciones no se pueden modificar.</span>
       <span>Los cambios son locales; la validación definitiva se ejecuta en el servidor.</span>
     </footer>
+
+    <app-optimization-dialog />
   </div>
 } @else {
   <div class="editor-empty">
