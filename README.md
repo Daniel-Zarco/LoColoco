@@ -2,7 +2,7 @@
 
 Monorepositorio de LoColoco, una aplicación para redistribuir mobiliario sobre planos de viviendas existentes.
 
-Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación), **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado), **P5 editor visual implementado** (SVG, edición local de mobiliario, undo/redo, zoom/pan y responsive) y **P6 implementado** (carga API/demo, guardado versionado, jobs, comparación, aceptación, swap, export e historial). P7 y la IA de P8 quedan pendientes.
+Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación), **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado), **P5 editor visual implementado** (SVG, edición local de mobiliario, undo/redo, zoom/pan y responsive), **P6 implementado** (carga API/demo, guardado versionado, jobs, comparación, aceptación, swap, export e historial) y **P7 implementado** (E2E, rendimiento, accesibilidad, seguridad, dependencias y arranque limpio). La IA de P8 queda fuera del MVP.
 
 > Nota de compatibilidad: la base de datos, el rol, la contraseña y el volumen PostgreSQL conservan el nombre técnico `spacemind` para no perder datos. Consulta [`docs/RENAMING.md`](docs/RENAMING.md).
 
@@ -40,6 +40,7 @@ docs/
   P4-STATUS.md
   P5-STATUS.md
   P6-STATUS.md
+  P7-STATUS.md
   RENAMING.md
   adr/                  decisiones de arquitectura
 infra/docker/           Dockerfiles y configuración de nginx
@@ -198,8 +199,27 @@ uv run python scripts/generate_contracts.py --check
 npm run lint:js
 npm run format:js:check
 npm run typecheck:js
+npm run typecheck:e2e
 npm run web:test
 npm run web:build
+```
+
+Las pruebas E2E usan Chrome instalado y el stack Docker en ejecuci?n:
+
+```powershell
+npm run e2e:test
+# Contra otro entorno:
+$env:E2E_BASE_URL = "http://127.0.0.1:8090"
+npm run e2e:test
+```
+
+Benchmarks locales reproducibles:
+
+```powershell
+$env:P7_API_BASE = "http://127.0.0.1:8080"
+uv run python scripts/p7_benchmark.py
+$env:E2E_BASE_URL = "http://127.0.0.1:8080"
+node scripts/p7_editor_benchmark.mjs
 ```
 
 Las pruebas de integración necesitan una base de pruebas separada para poder truncar datos:
@@ -301,7 +321,25 @@ Incluido:
 Fuera del alcance de P6:
 
 - Importación manual de archivos desde la UI.
-- Endurecimiento de rendimiento/seguridad de P7 e IA de P8.
+- Endurecimiento de P7 e IA de P8, completados o planificados en sus fases.
+
+## Alcance P7
+
+Incluido:
+
+- Suite E2E automatizada con Playwright y Chrome para el flujo completo del MVP.
+- Escenarios de `409`, cancelación, reconexión, protección de cambios y estados de carga.
+- Auditoría axe WCAG A/AA del editor y del diálogo, navegación por teclado y responsive.
+- Cabeceras de seguridad nginx, CORS local negativo y auditoría de dependencias.
+- Benchmarks reproducibles de API, solver y editor.
+- Arranque desde volumen limpio, migraciones e integridad de datos.
+- Corrección del commit explícito antes de responder en endpoints de escritura, evitando carreras lectura-tras-escritura.
+
+Fuera del alcance de P7:
+
+- i18n externalizada con catálogos de mensajes; la UI mantiene español y `lang="es"`.
+- Pruebas de carga prolongadas, penetración y lectores de pantalla reales.
+- Importación automática DXF/PDF e IA de P8.
 
 ## Solución de problemas
 
@@ -321,3 +359,4 @@ Fuera del alcance de P6:
 - P4: [`docs/P4-STATUS.md`](docs/P4-STATUS.md).
 - P5: [`docs/P5-STATUS.md`](docs/P5-STATUS.md).
 - P6: [`docs/P6-STATUS.md`](docs/P6-STATUS.md).
+- P7: [`docs/P7-STATUS.md`](docs/P7-STATUS.md).

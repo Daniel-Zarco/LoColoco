@@ -169,6 +169,7 @@ def accept_alternative(
         note=f"Aceptada alternativa {alternative.id}",
     )
     accepted = repository.mark_accepted(alternative.id)
+    session.commit()
     return AlternativeAcceptResponse(
         alternative_id=accepted.id,
         version=version,

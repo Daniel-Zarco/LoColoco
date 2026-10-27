@@ -222,6 +222,7 @@ def create_redistribution(
         request_hash=request_hash,
         idempotency_key=idempotency_key,
     )
+    session.commit()
     return RedistributionCreateResponse(
         job_id=job.id,
         redistribution_id=redistribution.id,
@@ -254,4 +255,5 @@ def cancel_redistribution(
     session: SessionDep,
 ) -> RedistributionState:
     pair = RedistributionRepository(session).cancel(redistribution_id)
+    session.commit()
     return _state(*pair)

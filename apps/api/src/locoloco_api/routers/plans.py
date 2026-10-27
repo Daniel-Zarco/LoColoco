@@ -37,6 +37,7 @@ def import_plan(
         plan=plan,
         catalog_map=catalog_map,
     )
+    session.commit()
     return ImportResponse(plan=plan_entity, version=version, validation=report)
 
 
@@ -79,6 +80,7 @@ def save_plan_version(
         catalog_map=catalog_map,
         note=payload.note,
     )
+    session.commit()
     response.status_code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
     return VersionSaveResponse(version=version, created=created, validation=report)
 

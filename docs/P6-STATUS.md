@@ -6,7 +6,7 @@
 | Estado | Completado para el alcance P6 |
 | Alcance | Carga API/demo, guardado versionado, jobs asíncronos, alternativas, comparación, aceptación, swap, export e historial |
 | Dependencias | P0–P5, contratos REST existentes y renombrado de `docs/RENAMING.md` |
-| P7/P8 | No implementados en este corte |
+| P7/P8 | P7 completado posteriormente; P8 no implementado |
 
 ## 1. Flujo funcional
 
@@ -82,7 +82,7 @@
 - Un diálogo gestiona una generación activa; no hay cola de varias generaciones desde la misma vista.
 - Se mantiene polling HTTP; SSE/WebSocket sigue fuera del MVP.
 - La BD local conserva el proyecto de validaci?n `P6 UI E2E ...` con la versi?n aceptada v2; no forma parte del repositorio.
-- No se implementaron rendimiento P7, endurecimiento de seguridad P7 ni IA P8.
+- P7 complet? endurecimiento, E2E, rendimiento, accesibilidad y seguridad b?sica; P8 no se implement?.
 
 ## 7. Bloqueantes
 

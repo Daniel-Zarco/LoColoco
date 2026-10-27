@@ -142,6 +142,50 @@ describe('WorkspaceBarComponent', () => {
     expect(workspace.selectVersion).toHaveBeenCalledWith('v1');
   });
 
+  it('restores selectors when the discard guard cancels navigation', async () => {
+    const { fixture, workspace } = setup();
+    const secondProject: ProjectDto = {
+      ...project,
+      id: 'p0',
+      name: 'Proyecto anterior',
+    };
+    const secondPlan: PlanDto = {
+      ...plan,
+      id: 'plan0',
+      projectId: secondProject.id,
+      name: 'Plano anterior',
+    };
+    workspace.projects.set([secondProject, project]);
+    workspace.plans.set([secondPlan, plan]);
+    workspace.selectProject.mockReturnValue(of(false));
+    workspace.selectPlan.mockReturnValue(of(false));
+    workspace.selectVersion.mockReturnValue(of(false));
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const selects = root.querySelectorAll('select');
+
+    const projectSelect = selects[0] as HTMLSelectElement;
+    projectSelect.value = secondProject.id;
+    projectSelect.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(projectSelect.value).toBe(project.id);
+
+    const planSelect = selects[1] as HTMLSelectElement;
+    planSelect.value = secondPlan.id;
+    planSelect.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(planSelect.value).toBe(plan.id);
+
+    const versionSelect = selects[2] as HTMLSelectElement;
+    versionSelect.value = 'v1';
+    versionSelect.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(versionSelect.value).toBe('v2');
+  });
+
   it('renders identified demo mode and publishes it through the API', () => {
     const { fixture, workspace } = setup('demo');
     fixture.detectChanges();

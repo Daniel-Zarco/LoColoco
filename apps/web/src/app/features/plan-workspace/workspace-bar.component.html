@@ -72,7 +72,7 @@
         <summary>Historial · {{ workspace.versions().length }} versiones</summary>
         <label class="field compact">
           <span>Versión</span>
-          <select (change)="selectVersionById($any($event.target).value)">
+          <select (change)="selectVersionById($any($event.target).value, $event)">
             @for (version of history(); track version.id) {
               <option
                 [value]="version.id"

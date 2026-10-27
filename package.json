@@ -10,13 +10,19 @@
     "web:start": "npm run start --workspace @locoloco/web",
     "web:build": "npm run build --workspace @locoloco/web",
     "web:test": "npm run test:ci --workspace @locoloco/web",
-    "lint:js": "eslint \"apps/web/**/*.ts\" --max-warnings=0",
-    "format:js": "prettier --write \"apps/web/**/*.{ts,html,css,json,md}\" \"*.{json,md,yml,yaml}\"",
-    "format:js:check": "prettier --check \"apps/web/**/*.{ts,html,css,json,md}\" \"*.{json,md,yml,yaml}\"",
-    "typecheck:js": "tsc -p apps/web/tsconfig.app.json --noEmit"
+    "e2e:test": "playwright test",
+    "e2e:list": "playwright test --list",
+    "lint:js": "eslint \"apps/web/**/*.ts\" \"e2e/**/*.ts\" --max-warnings=0",
+    "format:js": "prettier --write \"apps/web/**/*.{ts,html,css,json,md}\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"*.{json,md,yml,yaml}\"",
+    "format:js:check": "prettier --check \"apps/web/**/*.{ts,html,css,json,md}\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"*.{json,md,yml,yaml}\"",
+    "typecheck:js": "tsc -p apps/web/tsconfig.app.json --noEmit",
+    "typecheck:e2e": "tsc -p e2e/tsconfig.json --noEmit"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.5",
     "eslint": "^9.39.1",
     "prettier": "^3.8.1",
     "typescript-eslint": "^8.48.0"

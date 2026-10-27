@@ -5,7 +5,7 @@
 | Documento | `docs/PLAN.md` |
 | Versión | 0.3 — decisiones D-05, D-08, D-09, D-10, D-15, D-16 y D-26 cerradas |
 | Fecha | 2026-10-26 |
-| Estado | P0–P6 implementados; P7 pendiente; P8 fuera del MVP |
+| Estado | P0–P7 implementados; P8 fuera del MVP |
 | Alcance | Requisitos, fases, dependencias, riesgos y criterios de aceptación |
 | Implementación | Ninguna. Este documento no incluye código ni instala dependencias |
 
@@ -342,6 +342,8 @@ Posibles solapamientos:
 - **Salida:** intercambio validado y export round-trip; sin importación DXF/PDF (P8).
 
 #### P7 — Endurecimiento
+
+**Estado: completado.** Ver `docs/P7-STATUS.md`.
 
 - Optimización de candidatos/solver y pruebas de carga.
 - UX de errores e infactibilidad accionable.

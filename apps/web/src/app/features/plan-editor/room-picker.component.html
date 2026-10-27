@@ -18,9 +18,6 @@
         class="room-card"
         [class.selected]="card.selected"
         [attr.aria-pressed]="card.selected"
-        [attr.aria-label]="
-          card.room.name + ', ' + card.typeLabel + ', ' + card.areaM2 + ' metros cuadrados'
-        "
         (click)="toggleRoom(card.room.id)"
       >
         <span class="room-dot" [attr.data-room-type]="card.room.type" aria-hidden="true"></span>

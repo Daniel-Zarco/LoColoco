@@ -20,16 +20,24 @@ export class WorkspaceBarComponent {
   );
 
   protected changeProject(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    if (value.length > 0) {
-      this.workspace.selectProject(value).subscribe();
+    const select = event.target as HTMLSelectElement;
+    if (select.value.length > 0) {
+      this.workspace.selectProject(select.value).subscribe((loaded) => {
+        if (!loaded) {
+          select.value = this.workspace.selectedProjectId() ?? '';
+        }
+      });
     }
   }
 
   protected changePlan(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    if (value.length > 0) {
-      this.workspace.selectPlan(value).subscribe();
+    const select = event.target as HTMLSelectElement;
+    if (select.value.length > 0) {
+      this.workspace.selectPlan(select.value).subscribe((loaded) => {
+        if (!loaded) {
+          select.value = this.workspace.selectedPlanId() ?? '';
+        }
+      });
     }
   }
 
@@ -37,11 +45,20 @@ export class WorkspaceBarComponent {
     this.workspace.selectVersion(version.id).subscribe();
   }
 
-  protected selectVersionById(versionId: string): void {
+  protected selectVersionById(versionId: string, event?: Event): void {
+    const select = (event?.target as HTMLSelectElement | undefined) ?? undefined;
     const version = this.workspace.versions().find((item) => item.id === versionId);
-    if (version !== undefined) {
-      this.selectVersion(version);
+    if (version === undefined) {
+      if (select !== undefined) {
+        select.value = this.workspace.activeVersion()?.id ?? '';
+      }
+      return;
     }
+    this.workspace.selectVersion(version.id).subscribe((loaded) => {
+      if (!loaded && select !== undefined) {
+        select.value = this.workspace.activeVersion()?.id ?? '';
+      }
+    });
   }
 
   protected save(): void {

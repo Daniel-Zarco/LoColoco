@@ -14,6 +14,9 @@ node_modules/
 dist/
 .angular/
 *.tsbuildinfo
+playwright-report/
+test-results/
+blob-report/
 
 # Environment and local data
 .env

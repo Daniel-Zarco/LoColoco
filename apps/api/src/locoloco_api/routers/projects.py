@@ -13,7 +13,9 @@ router = APIRouter(prefix="/projects", tags=["projects"])
 
 @router.post("", response_model=ProjectEntity, status_code=status.HTTP_201_CREATED)
 def create_project(payload: ProjectCreate, session: SessionDep) -> ProjectEntity:
-    return ProjectRepository(session).create(payload.name, payload.description)
+    project = ProjectRepository(session).create(payload.name, payload.description)
+    session.commit()
+    return project
 
 
 @router.get("", response_model=list[ProjectEntity])
