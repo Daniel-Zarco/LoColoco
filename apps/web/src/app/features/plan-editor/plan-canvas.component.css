@@ -1,0 +1,375 @@
+:host {
+  display: block;
+  min-height: 0;
+  height: 100%;
+}
+
+.canvas-shell {
+  position: relative;
+  height: 100%;
+  min-height: 560px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--sm-canvas);
+  box-shadow: inset 0 0 0 1px rgba(12, 44, 61, 0.06);
+}
+
+.plan-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.pan-mode .plan-canvas {
+  cursor: grab;
+}
+
+.canvas-background {
+  fill: var(--sm-canvas);
+}
+
+.grid-line {
+  fill: none;
+  stroke: #d8e6ea;
+  stroke-width: 8;
+  opacity: 0.62;
+}
+
+.room-shape {
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 35;
+  cursor: pointer;
+  transition:
+    filter 140ms ease,
+    stroke 140ms ease;
+}
+
+.room-shape:hover {
+  filter: brightness(1.025);
+}
+
+.room-shape:focus-visible {
+  outline: none;
+  stroke: var(--sm-accent);
+  stroke-width: 100;
+}
+
+.room-group.selected .room-shape {
+  stroke: var(--sm-accent);
+  stroke-width: 110;
+  filter: drop-shadow(0 0 35px rgba(13, 148, 136, 0.24));
+}
+
+.room-living_room {
+  fill: #e9f3ee;
+}
+.room-bedroom {
+  fill: #e9eef8;
+}
+.room-kitchen {
+  fill: #f8f0e4;
+}
+.room-bathroom {
+  fill: #e5f2f6;
+}
+.room-hallway {
+  fill: #eef0f3;
+}
+.room-office {
+  fill: #eef0f8;
+}
+.room-dining {
+  fill: #f7eee8;
+}
+.room-storage {
+  fill: #f1eef4;
+}
+.room-other {
+  fill: #eef2f3;
+}
+
+.room-label,
+.room-meta {
+  pointer-events: none;
+  text-anchor: middle;
+}
+
+.room-label {
+  fill: #17313f;
+  font-size: 230px;
+  font-weight: 700;
+  letter-spacing: 2;
+}
+
+.room-meta {
+  fill: #5b7280;
+  font-size: 150px;
+  font-weight: 600;
+}
+
+.room-group.selected .room-label {
+  fill: #0f766e;
+}
+
+.wall {
+  stroke: #233d4d;
+  stroke-linecap: butt;
+}
+
+.wall.load-bearing {
+  stroke: #162c39;
+}
+
+.opening {
+  stroke-width: 18;
+}
+
+.opening-door {
+  fill: #f8fbfc;
+  stroke: #8fa2ad;
+}
+
+.opening-window {
+  fill: #c9e7f4;
+  stroke: #2a7b9a;
+}
+
+.opening-passage {
+  fill: #f8fbfc;
+}
+
+.door-leaf {
+  fill: none;
+  stroke: #7d929f;
+  stroke-width: 25;
+}
+
+.furniture {
+  cursor: grab;
+  outline: none;
+}
+
+.furniture:active {
+  cursor: grabbing;
+}
+
+.furniture-body {
+  stroke: rgba(16, 48, 64, 0.14);
+  stroke-width: 18;
+}
+
+.furniture-inner {
+  fill: rgba(255, 255, 255, 0.22);
+  stroke: rgba(255, 255, 255, 0.32);
+  stroke-width: 10;
+  pointer-events: none;
+}
+
+.furniture[data-category='bed'] .furniture-body {
+  fill: #5f88c7;
+}
+.furniture[data-category='seating'] .furniture-body {
+  fill: #d08a4c;
+}
+.furniture[data-category='table'] .furniture-body {
+  fill: #5aa39a;
+}
+.furniture[data-category='storage'] .furniture-body {
+  fill: #8c78ad;
+}
+.furniture[data-category='appliance'] .furniture-body {
+  fill: #708496;
+}
+.furniture[data-category='bath'] .furniture-body {
+  fill: #55a8bd;
+}
+.furniture[data-category='other'] .furniture-body {
+  fill: #7b8f9a;
+}
+
+.furniture-label {
+  fill: #ffffff;
+  font-size: 155px;
+  font-weight: 700;
+  paint-order: stroke;
+  pointer-events: none;
+  stroke: rgba(16, 48, 64, 0.3);
+  stroke-width: 12;
+  stroke-linejoin: round;
+}
+
+.furniture.selected .furniture-body {
+  stroke: #ffffff;
+  stroke-width: 60;
+  filter: drop-shadow(0 0 45px rgba(13, 148, 136, 0.62));
+}
+
+.furniture.warning .furniture-body {
+  stroke: #e49a20;
+  stroke-width: 55;
+}
+
+.furniture:focus-visible .furniture-body {
+  stroke: #fbbf24;
+  stroke-width: 65;
+}
+
+.furniture.locked {
+  cursor: not-allowed;
+}
+
+.furniture.locked .furniture-body {
+  opacity: 0.72;
+  stroke: #425866;
+  stroke-dasharray: 34 18;
+}
+
+.lock-badge circle {
+  fill: rgba(22, 42, 54, 0.82);
+}
+
+.lock-badge rect,
+.lock-badge path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.canvas-tools {
+  position: absolute;
+  right: 16px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid rgba(22, 52, 68, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 30px rgba(16, 42, 56, 0.12);
+  backdrop-filter: blur(12px);
+}
+
+.canvas-tools button {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #234151;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.canvas-tools button:hover {
+  background: #edf5f6;
+}
+
+.canvas-tools button.active {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.canvas-tools button:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 1px;
+}
+
+.zoom-cluster {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 9px;
+  background: #f1f6f7;
+}
+
+.zoom-cluster button {
+  min-width: 34px;
+  padding: 0;
+  font-size: 1.15rem;
+}
+
+.zoom-value {
+  min-width: 52px;
+  color: #435d6a;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.canvas-status {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border: 1px solid rgba(22, 52, 68, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #47606d;
+  font-size: 0.76rem;
+  font-weight: 650;
+  box-shadow: 0 8px 24px rgba(16, 42, 56, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+.status-divider {
+  width: 1px;
+  height: 13px;
+  background: #d1dee3;
+}
+
+.canvas-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 18px;
+  max-width: 330px;
+  margin: 0;
+  color: #6c818c;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .canvas-shell {
+    min-height: 430px;
+    border-radius: 18px;
+  }
+
+  .canvas-tools {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    justify-content: center;
+  }
+
+  .canvas-status {
+    top: 10px;
+    left: 10px;
+    font-size: 0.7rem;
+  }
+
+  .canvas-hint {
+    display: none;
+  }
+
+  .room-label {
+    font-size: 280px;
+  }
+
+  .room-meta {
+    font-size: 180px;
+  }
+}

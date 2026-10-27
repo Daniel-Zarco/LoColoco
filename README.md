@@ -2,7 +2,7 @@
 
 Monorepositorio de SpaceMind, una aplicación para redistribuir mobiliario sobre planos de viviendas existentes.
 
-Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación) y **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado). La IA y el editor visual quedan fuera de esta fase.
+Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación), **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado) y **P5 editor visual implementado** (SVG, edición local de mobiliario, undo/redo, zoom/pan y responsive). La IA y la integración de generación/comparación desde la UI quedan pendientes.
 
 ## Stack
 
@@ -20,7 +20,7 @@ Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálog
 apps/
   api/                  FastAPI, routers P0/P1/P4 y validación de errores
   worker/               cola asíncrona, subproceso del solver y heartbeat
-  web/                  aplicación Angular
+  web/                  editor visual SVG en Angular 21
 libs/
   python/               dominio, importadores, persistencia y futuras fases
   ts/                   reservado para librerías TypeScript
@@ -36,6 +36,7 @@ docs/
   P2-STATUS.md
   P3-STATUS.md
   P4-STATUS.md
+  P5-STATUS.md
   adr/                  decisiones de arquitectura
 infra/docker/           Dockerfiles y configuración de nginx
 tests/                  pruebas unitarias, de contrato e integración
@@ -81,13 +82,13 @@ docker compose up --build
 
 El servicio `migrate` aplica las migraciones Alembic antes de arrancar API y worker.
 
-| Servicio    | URL local             | Comprobación                            |
-| ----------- | --------------------- | --------------------------------------- |
-| Web (nginx) | http://localhost:8080 | Interfaz Angular de P0                  |
-| API         | http://localhost:8000 | `/health`, `/ready`, `/docs`            |
-| PostgreSQL  | `127.0.0.1:5432`      | `pg_isready` dentro del contenedor `db` |
+| Servicio    | URL local             | Comprobación                             |
+| ----------- | --------------------- | ---------------------------------------- |
+| Web (nginx) | http://localhost:8080 | Interfaz Angular de P0                   |
+| API         | http://localhost:8000 | `/health`, `/ready`, `/docs`             |
+| PostgreSQL  | `127.0.0.1:5432`      | `pg_isready` dentro del contenedor `db`  |
 | Worker      | sin puerto            | reclama jobs, heartbeat y ejecuta solver |
-| Migrate     | one-shot              | termina tras `alembic upgrade head`     |
+| Migrate     | one-shot              | termina tras `alembic upgrade head`      |
 
 Endpoints de salud (sin cambios respecto a P0):
 
@@ -211,28 +212,28 @@ Protección de datos: las pruebas destructivas exigen una URL explícita, Postgr
 
 ## Variables de entorno
 
-| Variable                           | Uso                                     | Default local                                                           |
-| ---------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
-| `SPACEMIND_ENVIRONMENT`            | Entorno de ejecución                    | `development`                                                           |
-| `POSTGRES_DB`                      | Base de datos                           | `spacemind`                                                             |
-| `POSTGRES_USER`                    | Usuario de PostgreSQL                   | `spacemind`                                                             |
-| `POSTGRES_PASSWORD`                | Contraseña de desarrollo                | `spacemind_dev`                                                         |
-| `POSTGRES_PORT`                    | Puerto local publicado por PostgreSQL   | `5432`                                                                  |
-| `SPACEMIND_DATABASE_URL`           | URL SQLAlchemy/psycopg                  | `postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind` |
-| `SPACEMIND_CORS_ORIGINS`           | Orígenes permitidos, separados por coma | `http://localhost:4200,http://localhost:8080`                           |
-| `SPACEMIND_CATALOG_PATH`           | Ruta del catálogo JSON                  | `data/catalog/furniture-catalog.json`                                   |
-| `SPACEMIND_MAX_ROOMS_PER_PLAN`     | Límite de habitaciones por plano        | `10`                                                                    |
-| `SPACEMIND_MAX_FURNITURE_PER_PLAN` | Límite de muebles por plano             | `50`                                                                    |
-| `SPACEMIND_MIN_DIVERSITY_MM`       | Umbral por defecto de diversidad        | `300`                                                                   |
-| `SPACEMIND_DEFAULT_SOLVE_SECONDS`  | Tiempo de resolución por defecto        | `90`                                                                    |
-| `SPACEMIND_MAX_SOLVE_SECONDS`      | Tiempo máximo aceptado por petición     | `120`                                                                   |
-| `SPACEMIND_POLL_AFTER_MS`          | Intervalo sugerido de polling           | `1000`                                                                  |
-| `SPACEMIND_WORKER_POLL_SECONDS`    | Intervalo de espera del worker          | `5`                                                                     |
-| `SPACEMIND_WORKER_LOCK_TIMEOUT_SECONDS` | Recuperación de jobs sin heartbeat | `30`                                                                    |
-| `SPACEMIND_WORKER_HEARTBEAT_SECONDS` | Heartbeat del worker                  | `5`                                                                     |
-| `SPACEMIND_WORKER_BACKOFF_SECONDS` | Backoff de reintentos                   | `5`                                                                     |
-| `SPACEMIND_WORKER_MAX_ATTEMPTS`    | Intentos máximos                        | `2`                                                                     |
-| `SPACEMIND_WORKER_HARD_TIMEOUT_MARGIN_SECONDS` | Margen del tope duro del subproceso | `30`                                                        |
+| Variable                                       | Uso                                     | Default local                                                           |
+| ---------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
+| `SPACEMIND_ENVIRONMENT`                        | Entorno de ejecución                    | `development`                                                           |
+| `POSTGRES_DB`                                  | Base de datos                           | `spacemind`                                                             |
+| `POSTGRES_USER`                                | Usuario de PostgreSQL                   | `spacemind`                                                             |
+| `POSTGRES_PASSWORD`                            | Contraseña de desarrollo                | `spacemind_dev`                                                         |
+| `POSTGRES_PORT`                                | Puerto local publicado por PostgreSQL   | `5432`                                                                  |
+| `SPACEMIND_DATABASE_URL`                       | URL SQLAlchemy/psycopg                  | `postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind` |
+| `SPACEMIND_CORS_ORIGINS`                       | Orígenes permitidos, separados por coma | `http://localhost:4200,http://localhost:8080`                           |
+| `SPACEMIND_CATALOG_PATH`                       | Ruta del catálogo JSON                  | `data/catalog/furniture-catalog.json`                                   |
+| `SPACEMIND_MAX_ROOMS_PER_PLAN`                 | Límite de habitaciones por plano        | `10`                                                                    |
+| `SPACEMIND_MAX_FURNITURE_PER_PLAN`             | Límite de muebles por plano             | `50`                                                                    |
+| `SPACEMIND_MIN_DIVERSITY_MM`                   | Umbral por defecto de diversidad        | `300`                                                                   |
+| `SPACEMIND_DEFAULT_SOLVE_SECONDS`              | Tiempo de resolución por defecto        | `90`                                                                    |
+| `SPACEMIND_MAX_SOLVE_SECONDS`                  | Tiempo máximo aceptado por petición     | `120`                                                                   |
+| `SPACEMIND_POLL_AFTER_MS`                      | Intervalo sugerido de polling           | `1000`                                                                  |
+| `SPACEMIND_WORKER_POLL_SECONDS`                | Intervalo de espera del worker          | `5`                                                                     |
+| `SPACEMIND_WORKER_LOCK_TIMEOUT_SECONDS`        | Recuperación de jobs sin heartbeat      | `30`                                                                    |
+| `SPACEMIND_WORKER_HEARTBEAT_SECONDS`           | Heartbeat del worker                    | `5`                                                                     |
+| `SPACEMIND_WORKER_BACKOFF_SECONDS`             | Backoff de reintentos                   | `5`                                                                     |
+| `SPACEMIND_WORKER_MAX_ATTEMPTS`                | Intentos máximos                        | `2`                                                                     |
+| `SPACEMIND_WORKER_HARD_TIMEOUT_MARGIN_SECONDS` | Margen del tope duro del subproceso     | `30`                                                                    |
 
 No se usan secretos reales en el repositorio. `.env` está excluido por `.gitignore`.
 
@@ -263,10 +264,26 @@ Incluido:
 - Persistencia de diagnósticos, snapshots, movimientos y validación.
 - Revalidación geométrica y creación de versión hija inmutable al aceptar.
 
-Fuera de alcance:
+Fuera del alcance de P4:
 
-- Editor SVG, comparación visual y cliente Angular (P5).
+- Flujo de generación, comparación y aceptación desde la UI (P5/API).
 - Importación automática, IA y valoración aprendida (P8).
+
+## Alcance P5
+
+Incluido:
+
+- Editor visual SVG responsive sobre Angular 21.
+- Render de habitaciones, muros, puertas, ventanas y mobiliario desde el JSON canónico.
+- Selección, arrastre con snap, rotación, bloqueos, medidas y undo/redo.
+- Zoom, pan, ajuste a pantalla, capas y selección de una o dos habitaciones.
+- Inspector de propiedades, avisos locales, estados vacíos y accesibilidad básica.
+
+Pendiente de integración:
+
+- Guardado como versión hija desde la UI.
+- Creación de jobs, progreso, cancelación, alternativas, comparación y aceptación.
+- Importación de archivos y e2e en navegador real.
 
 ## Solución de problemas
 
@@ -284,3 +301,4 @@ Fuera de alcance:
 - P2: [`docs/P2-STATUS.md`](docs/P2-STATUS.md).
 - P3: [`docs/P3-STATUS.md`](docs/P3-STATUS.md).
 - P4: [`docs/P4-STATUS.md`](docs/P4-STATUS.md).
+- P5: [`docs/P5-STATUS.md`](docs/P5-STATUS.md).

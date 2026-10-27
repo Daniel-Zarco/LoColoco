@@ -1,0 +1,201 @@
+<div class="canvas-shell" [class.pan-mode]="store.panMode()">
+  <svg
+    #canvas
+    class="plan-canvas"
+    role="application"
+    aria-label="Plano editable de mobiliario. Usa Tab para recorrer habitaciones y muebles."
+    [attr.viewBox]="viewBox()"
+    (wheel)="onWheel($event)"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerCancel($event)"
+    (click)="onCanvasClick($event)"
+  >
+    <defs>
+      <pattern id="plan-grid" width="500" height="500" patternUnits="userSpaceOnUse">
+        <path class="grid-line" d="M 500 0 L 0 0 0 500" />
+      </pattern>
+      <filter id="furniture-shadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="20" stdDeviation="22" flood-opacity="0.16" />
+      </filter>
+    </defs>
+
+    <rect
+      class="canvas-background"
+      [attr.x]="viewBoxValues().x"
+      [attr.y]="viewBoxValues().y"
+      [attr.width]="viewBoxValues().width"
+      [attr.height]="viewBoxValues().height"
+      [attr.fill]="store.layers().grid ? 'url(#plan-grid)' : null"
+    />
+
+    <g class="rooms-layer">
+      @for (view of roomViews(); track view.room.id) {
+        <g class="room-group" [class.selected]="view.selected">
+          <polygon
+            [class]="'room-shape ' + roomClass(view.room.type)"
+            [attr.points]="view.points"
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="
+              view.room.name + ', ' + view.areaM2 + ' metros cuadrados. Seleccionar habitación'
+            "
+            [attr.aria-pressed]="view.selected"
+            (click)="onRoomClick($event, view.room)"
+            (keydown)="onRoomKeydown($event, view.room)"
+          />
+          <text class="room-label" [attr.x]="view.labelX" [attr.y]="view.labelY - 60">
+            {{ view.room.name }}
+          </text>
+          <text class="room-meta" [attr.x]="view.labelX" [attr.y]="view.labelY + 130">
+            {{ view.areaM2 }} m²
+          </text>
+        </g>
+      }
+    </g>
+
+    @if (store.layers().walls) {
+      <g class="walls-layer">
+        @for (view of wallViews(); track view.wall.id) {
+          <line
+            class="wall"
+            [class.load-bearing]="view.wall.loadBearing"
+            [attr.x1]="view.x1"
+            [attr.y1]="view.y1"
+            [attr.x2]="view.x2"
+            [attr.y2]="view.y2"
+            [attr.stroke-width]="view.wall.thicknessMm"
+          />
+        }
+      </g>
+    }
+
+    @if (store.layers().walls && store.layers().openings) {
+      <g class="openings-layer">
+        @for (view of openingViews(); track view.opening.id) {
+          <g
+            [attr.transform]="
+              'translate(' + view.x + ' ' + view.y + ') rotate(' + view.angleDeg + ')'
+            "
+          >
+            <rect
+              [attr.x]="view.opening.offsetMm"
+              [attr.y]="-view.thicknessMm / 2"
+              [attr.width]="view.opening.widthMm"
+              [attr.height]="view.thicknessMm"
+              [attr.class]="'opening ' + openingClass(view.opening.kind)"
+            />
+            @if (view.opening.kind === 'door') {
+              <line
+                class="door-leaf"
+                [attr.x1]="view.leafX"
+                y1="0"
+                [attr.x2]="view.leafX"
+                [attr.y2]="-view.opening.widthMm * view.leafDirection"
+              />
+            }
+          </g>
+        }
+      </g>
+    }
+
+    @if (store.layers().furniture) {
+      <g class="furniture-layer">
+        @for (view of furnitureViews(); track view.furniture.id) {
+          <g
+            class="furniture"
+            [attr.data-category]="view.category"
+            [class.selected]="view.selected"
+            [class.locked]="view.furniture.locked"
+            [class.warning]="view.warning"
+            [attr.transform]="
+              'translate(' + view.x + ' ' + view.y + ') rotate(' + view.rotation + ')'
+            "
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="furnitureAria(view)"
+            [attr.aria-pressed]="view.selected"
+            (pointerdown)="onFurniturePointerDown($event, view.furniture)"
+            (click)="onFurnitureClick($event, view.furniture)"
+            (keydown)="onFurnitureKeydown($event, view.furniture)"
+          >
+            <rect
+              class="furniture-body"
+              [attr.x]="-view.width / 2"
+              [attr.y]="-view.depth / 2"
+              [attr.width]="view.width"
+              [attr.height]="view.depth"
+              rx="60"
+              ry="60"
+              filter="url(#furniture-shadow)"
+            />
+            <rect
+              class="furniture-inner"
+              [attr.x]="-view.width / 2 + 55"
+              [attr.y]="-view.depth / 2 + 55"
+              [attr.width]="insetDimension(view.width, 55)"
+              [attr.height]="insetDimension(view.depth, 55)"
+              rx="42"
+              ry="42"
+            />
+            @if (view.showLabel) {
+              <text
+                class="furniture-label"
+                [attr.transform]="'rotate(' + counterRotation(view) + ')'"
+                text-anchor="middle"
+                dominant-baseline="middle"
+              >
+                {{ view.furniture.label }}
+              </text>
+            }
+            @if (view.furniture.locked) {
+              <g
+                class="lock-badge"
+                [attr.transform]="
+                  'translate(' + (view.width / 2 - 90) + ' ' + (-view.depth / 2 + 90) + ')'
+                "
+              >
+                <circle r="62" />
+                <rect x="-22" y="-4" width="44" height="34" rx="7" />
+                <path d="M -13 -6 V -17 A 13 13 0 0 1 13 -17 V -6" />
+              </g>
+            }
+          </g>
+        }
+      </g>
+    }
+  </svg>
+
+  <div class="canvas-tools" aria-label="Controles del visor">
+    <button
+      type="button"
+      class="tool-button pan-button"
+      [class.active]="store.panMode()"
+      [attr.aria-pressed]="store.panMode()"
+      aria-label="Mover la vista"
+      title="Mover la vista"
+      (click)="store.togglePanMode()"
+    >
+      Mover
+    </button>
+    <div class="zoom-cluster">
+      <button type="button" aria-label="Alejar" title="Alejar" (click)="zoomOut()">−</button>
+      <span class="zoom-value" aria-live="polite">{{ zoomPercent() }}</span>
+      <button type="button" aria-label="Acercar" title="Acercar" (click)="zoomIn()">+</button>
+    </div>
+    <button type="button" class="tool-button" aria-label="Ajustar a pantalla" (click)="fit()">
+      Ajustar
+    </button>
+  </div>
+
+  <div class="canvas-status" aria-live="polite">
+    <span>{{ planSizeLabel() }}</span>
+    <span class="status-divider"></span>
+    <span>{{ roomCount() }} hab. seleccionadas</span>
+  </div>
+
+  <p class="canvas-hint">
+    Arrastra los muebles · Rueda o pellizco para zoom · «Mover» para desplazar el plano
+  </p>
+</div>

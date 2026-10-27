@@ -5,7 +5,7 @@
 | Fecha | 2026-10-27 |
 | Estado | Completado para el alcance P4 |
 | Alcance | FastAPI, PostgreSQL/JSONB, jobs asíncronos, worker, cancelación, reintentos y aceptación versionada |
-| P5 | No iniciado |
+| P5 | Editor visual posterior; ver `P5-STATUS.md` |
 
 ## 1. Frontera P3 / P4 / P5
 
@@ -114,9 +114,9 @@ Los tests de integración cubren ciclo completo, idempotencia con distinto orden
 - `GET /redistributions/{id}/alternatives` devuelve `409` mientras el job sigue en curso.
 - Los bloqueos adicionales de la petición se aplican al snapshot propuesto y al snapshot de movimientos.
 - Sin SSE/WebSocket: la consulta es por polling, como define el MVP.
-- Sin editor, visor ni cliente Angular; pertenecen a P5.
+- El editor visual se implementó posteriormente en P5; la integración de generación y aceptación desde la UI queda pendiente.
 - El benchmark p95 con el plano de 50 móviles queda para P7.
 
 ## 9. Estado
 
-P4 queda **completado para el alcance de API, persistencia, worker y aceptación**. No se implementó P5 ni se añadieron funcionalidades de IA o editor.
+P4 queda **completado para el alcance de API, persistencia, worker y aceptación**. El editor visual se implementó posteriormente en P5; no se añadieron funcionalidades de IA.

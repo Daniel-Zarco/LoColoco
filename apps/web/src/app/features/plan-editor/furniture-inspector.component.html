@@ -1,0 +1,171 @@
+<aside class="inspector" aria-labelledby="properties-title">
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">Detalle</p>
+      <h2 id="properties-title">Propiedades</h2>
+    </div>
+  </div>
+
+  @if (store.selectedFurniture(); as furniture) {
+    <div class="selection-summary">
+      <div>
+        <h3>{{ furniture.label }}</h3>
+        <p>{{ selectedRoomName() }} · {{ furniture.catalogId }}</p>
+      </div>
+      <span class="state-badge" [class.locked]="furniture.locked">
+        {{ furniture.locked ? 'Bloqueado' : 'Editable' }}
+      </span>
+    </div>
+
+    <dl class="position-grid">
+      <div>
+        <dt>Posición X</dt>
+        <dd>{{ mm(furniture.pose.centerMm[0]) }}</dd>
+      </div>
+      <div>
+        <dt>Posición Y</dt>
+        <dd>{{ mm(furniture.pose.centerMm[1]) }}</dd>
+      </div>
+    </dl>
+
+    <div class="action-row">
+      <button type="button" class="secondary-button" (click)="rotate(-1)">Girar −90°</button>
+      <button type="button" class="secondary-button" (click)="rotate(1)">Girar +90°</button>
+    </div>
+
+    <button
+      type="button"
+      class="lock-button"
+      [class.is-locked]="furniture.locked"
+      (click)="toggleLock()"
+    >
+      {{ furniture.locked ? 'Desbloquear mueble' : 'Bloquear mueble' }}
+    </button>
+
+    <div class="nudge-block">
+      <span class="field-label">Ajuste fino</span>
+      <div class="nudge-pad" aria-label="Mover el mueble">
+        <button
+          type="button"
+          class="nudge up"
+          aria-label="Mover arriba 50 milímetros"
+          [disabled]="furniture.locked"
+          (click)="nudge(0, -50)"
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          class="nudge left"
+          aria-label="Mover a la izquierda 50 milímetros"
+          [disabled]="furniture.locked"
+          (click)="nudge(-50, 0)"
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          class="nudge right"
+          aria-label="Mover a la derecha 50 milímetros"
+          [disabled]="furniture.locked"
+          (click)="nudge(50, 0)"
+        >
+          →
+        </button>
+        <button
+          type="button"
+          class="nudge down"
+          aria-label="Mover abajo 50 milímetros"
+          [disabled]="furniture.locked"
+          (click)="nudge(0, 50)"
+        >
+          ↓
+        </button>
+      </div>
+    </div>
+
+    <fieldset class="dimension-fields">
+      <legend>Medidas del mueble</legend>
+      <label>
+        <span>Ancho</span>
+        <span class="input-with-unit">
+          <input
+            type="number"
+            inputmode="numeric"
+            min="100"
+            max="10000"
+            step="10"
+            [value]="dimensionValue('widthMm')"
+            [disabled]="furniture.locked"
+            (change)="onDimensionChange('widthMm', $event)"
+          />
+          <em>mm</em>
+        </span>
+      </label>
+      <label>
+        <span>Profundidad</span>
+        <span class="input-with-unit">
+          <input
+            type="number"
+            inputmode="numeric"
+            min="100"
+            max="10000"
+            step="10"
+            [value]="dimensionValue('depthMm')"
+            [disabled]="furniture.locked"
+            (change)="onDimensionChange('depthMm', $event)"
+          />
+          <em>mm</em>
+        </span>
+      </label>
+      <label>
+        <span>Altura</span>
+        <span class="input-with-unit">
+          <input
+            type="number"
+            inputmode="numeric"
+            min="100"
+            [attr.max]="ceilingHeight()"
+            step="10"
+            [value]="dimensionValue('heightMm')"
+            [disabled]="furniture.locked"
+            (change)="onDimensionChange('heightMm', $event)"
+          />
+          <em>mm</em>
+        </span>
+      </label>
+      <p class="field-hint">Altura máxima de la estancia: {{ mm(ceilingHeight()) }}.</p>
+    </fieldset>
+
+    @if (furniture.locked) {
+      <p class="locked-note">Desbloquea el mueble para moverlo, rotarlo o cambiar sus medidas.</p>
+    }
+
+    <div class="preview-note" role="note">
+      <strong>Vista previa local</strong>
+      <span>
+        Las comprobaciones geométricas de este panel son orientativas. La validación definitiva se
+        ejecuta en el servidor al guardar.
+      </span>
+    </div>
+
+    @if (store.selectedFurnitureIssues().length > 0) {
+      <ul class="issues" aria-label="Avisos orientativos del mueble seleccionado">
+        @for (issue of store.selectedFurnitureIssues(); track issue.code + issue.message) {
+          <li [class]="issueTone(issue)">
+            <strong>Aviso orientativo</strong>
+            {{ issue.message }}
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="ok-note">La vista previa local no detecta incidencias en este mueble.</p>
+    }
+  } @else {
+    <div class="empty-inspector">
+      <span class="empty-icon" aria-hidden="true"></span>
+      <h3>Selecciona un mueble</h3>
+      <p>Haz clic o toca un mueble del plano para editar su posición, orientación y medidas.</p>
+    </div>
+  }
+</aside>

@@ -1,0 +1,110 @@
+@if (store.plan(); as plan) {
+  <div class="editor-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <div>
+          <strong>SpaceMind</strong>
+          <span>Editor de mobiliario</span>
+        </div>
+      </div>
+
+      <div class="plan-heading">
+        <p class="eyebrow">Plano de trabajo</p>
+        <h1>{{ plan.name }}</h1>
+        <p class="plan-meta">
+          {{ plan.rooms.length }} habitaciones · {{ plan.furniture.length }} muebles · esquema
+          {{ plan.schemaVersion }}
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <span class="local-badge">Borrador local · sin guardar</span>
+        @if (store.hasChanges()) {
+          <span class="changes-badge">Cambios sin guardar</span>
+        }
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="!store.hasChanges()"
+          (click)="resetPlan()"
+        >
+          Restablecer
+        </button>
+      </div>
+    </header>
+
+    <div class="toolbar" role="toolbar" aria-label="Herramientas del editor">
+      <div class="toolbar-group">
+        <button
+          type="button"
+          class="icon-text-button"
+          [disabled]="!store.canUndo()"
+          [attr.title]="store.undoLabel()"
+          aria-label="Deshacer"
+          aria-keyshortcuts="Control+Z"
+          (click)="store.undo()"
+        >
+          <span aria-hidden="true" class="tool-glyph">↶</span>
+          Deshacer
+        </button>
+        <button
+          type="button"
+          class="icon-text-button"
+          [disabled]="!store.canRedo()"
+          [attr.title]="store.redoLabel()"
+          aria-label="Rehacer"
+          aria-keyshortcuts="Control+Shift+Z"
+          (click)="store.redo()"
+        >
+          <span aria-hidden="true" class="tool-glyph">↷</span>
+          Rehacer
+        </button>
+      </div>
+
+      <p class="toolbar-caption">
+        Arrastra para mover · <kbd>R</kbd> rota · <kbd>L</kbd> bloquea · flechas ajustan
+      </p>
+
+      <span class="toolbar-status">
+        {{ store.selectedRoomLabel() }}
+        @if (store.selectedFurniture(); as furniture) {
+          · {{ furniture.label }} seleccionado
+        }
+      </span>
+    </div>
+
+    <main class="workspace">
+      <app-room-picker />
+
+      <section class="canvas-panel" aria-label="Lienzo del plano">
+        <app-plan-canvas />
+
+        @if (store.notice(); as notice) {
+          <div
+            class="editor-notice"
+            [attr.data-kind]="notice.kind"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="notice-indicator" aria-hidden="true"></span>
+            <span>{{ notice.message }}</span>
+            <button type="button" aria-label="Cerrar aviso" (click)="closeNotice()">×</button>
+          </div>
+        }
+      </section>
+
+      <app-furniture-inspector />
+    </main>
+
+    <footer class="editor-footer">
+      <span>Los muros, huecos y habitaciones no se pueden modificar.</span>
+      <span>Los cambios son locales; la validación definitiva se ejecuta en el servidor.</span>
+    </footer>
+  </div>
+} @else {
+  <div class="editor-empty">
+    <h1>No hay un plano cargado</h1>
+    <p>Vuelve a cargar el ejemplo para comenzar a editar.</p>
+  </div>
+}

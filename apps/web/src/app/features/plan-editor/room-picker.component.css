@@ -1,0 +1,243 @@
+:host {
+  display: block;
+  min-height: 0;
+}
+
+.rooms-panel {
+  height: 100%;
+  min-height: 0;
+  padding: 18px;
+  overflow: auto;
+  border: 1px solid var(--sm-line);
+  border-radius: var(--sm-radius);
+  background: var(--sm-surface);
+  box-shadow: var(--sm-shadow);
+}
+
+.panel-heading {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.panel-heading h2 {
+  margin: 3px 0 0;
+  font-size: 1.06rem;
+  letter-spacing: -0.025em;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #5d7581;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.panel-copy {
+  margin: 12px 0 14px;
+  color: var(--sm-ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.selection-counter {
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: var(--sm-accent);
+  background: var(--sm-accent-soft);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.room-list {
+  display: grid;
+  gap: 6px;
+}
+
+.room-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--sm-ink);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.room-card:hover {
+  background: var(--sm-surface-soft);
+}
+
+.room-card.selected {
+  border-color: #9dd8ca;
+  background: #edfaf6;
+}
+
+.room-card:focus-visible,
+.text-button:focus-visible {
+  outline: 3px solid #f2b84b;
+  outline-offset: 2px;
+}
+
+.room-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: #9fb2bb;
+}
+
+.room-dot[data-room-type='living_room'] {
+  background: #8bc7b4;
+}
+.room-dot[data-room-type='bedroom'] {
+  background: #9cb4dc;
+}
+.room-dot[data-room-type='kitchen'] {
+  background: #ddb586;
+}
+.room-dot[data-room-type='bathroom'] {
+  background: #8ac7db;
+}
+.room-dot[data-room-type='hallway'] {
+  background: #b4c0c7;
+}
+
+.room-card-copy {
+  min-width: 0;
+}
+
+.room-card-copy strong,
+.room-card-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-card-copy strong {
+  font-size: 0.78rem;
+}
+
+.room-card-copy small {
+  margin-top: 1px;
+  color: var(--sm-ink-soft);
+  font-size: 0.66rem;
+}
+
+.room-check {
+  color: var(--sm-accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.text-button {
+  padding: 5px 0;
+  border: 0;
+  color: var(--sm-accent);
+  background: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.text-button:disabled {
+  color: #9fb1b9;
+  cursor: default;
+}
+
+.clear-rooms {
+  margin-top: 8px;
+}
+
+.layers {
+  display: grid;
+  gap: 7px;
+  margin: 18px 0 0;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--sm-line);
+}
+
+.layers legend {
+  padding: 0;
+  color: var(--sm-ink-soft);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.layers label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #3f5865;
+  font-size: 0.72rem;
+}
+
+.layers input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--sm-accent);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  margin-top: 18px;
+  padding-top: 13px;
+  border-top: 1px solid var(--sm-line);
+  color: var(--sm-ink-soft);
+  font-size: 0.64rem;
+}
+
+.legend span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.legend-line {
+  display: inline-block;
+  width: 16px;
+  height: 4px;
+  border-radius: 99px;
+}
+
+.wall-legend {
+  background: #233d4d;
+}
+
+.door-legend {
+  background: #8fa2ad;
+}
+
+.window-legend {
+  background: #2a7b9a;
+}
+
+@media (max-width: 960px) {
+  .rooms-panel {
+    height: auto;
+    overflow: visible;
+  }
+
+  .room-list {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .room-list {
+    grid-template-columns: 1fr;
+  }
+}
