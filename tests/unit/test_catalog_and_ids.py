@@ -3,10 +3,10 @@ import uuid
 from pathlib import Path
 
 import pytest
-from spacemind_domain.errors import CatalogError
-from spacemind_domain.ids import uuid7
+from locoloco_domain.errors import CatalogError
+from locoloco_domain.ids import uuid7
 
-from spacemind_importers import load_catalog
+from locoloco_importers import load_catalog
 
 
 def test_catalog_is_versioned_and_unique(catalog_path: Path) -> None:

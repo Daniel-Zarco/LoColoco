@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "locoloco-importers"
+version = "0.1.0"
+description = "LoColoco canonical JSON importers"
+requires-python = ">=3.11"
+dependencies = ["locoloco-domain"]
+
+[project.optional-dependencies]
+dxf = ["ezdxf>=1.3,<2"]
+
+[tool.uv.sources]
+locoloco-domain = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/locoloco_importers"]

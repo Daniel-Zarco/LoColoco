@@ -9,13 +9,13 @@ from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
-from spacemind_api.config import Settings
-from spacemind_api.main import create_app
-from spacemind_persistence.jobs import JobQueueRepository
-from spacemind_persistence.models import Alternative, Job, Redistribution
-from spacemind_worker import main as worker_main
-from spacemind_worker.config import WorkerSettings
-from spacemind_worker.main import (
+from locoloco_api.config import Settings
+from locoloco_api.main import create_app
+from locoloco_persistence.jobs import JobQueueRepository
+from locoloco_persistence.models import Alternative, Job, Redistribution
+from locoloco_worker import main as worker_main
+from locoloco_worker.config import WorkerSettings
+from locoloco_worker.main import (
     process_claimed_job,
     process_next_job,
     utcnow,

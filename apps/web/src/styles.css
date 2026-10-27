@@ -1,18 +1,18 @@
 :root {
-  --sm-bg: #eef3f5;
-  --sm-surface: #ffffff;
-  --sm-surface-soft: #f7fafb;
-  --sm-ink: #17313f;
-  --sm-ink-soft: #5b7280;
-  --sm-line: #d9e4e8;
-  --sm-accent: #0f766e;
-  --sm-accent-soft: #dff4ef;
-  --sm-warning: #b45309;
-  --sm-danger: #b42318;
-  --sm-navy: #102c39;
-  --sm-canvas: #f9fbfc;
-  --sm-radius: 16px;
-  --sm-shadow: 0 18px 50px rgba(18, 49, 63, 0.08);
+  --lc-bg: #eef3f5;
+  --lc-surface: #ffffff;
+  --lc-surface-soft: #f7fafb;
+  --lc-ink: #17313f;
+  --lc-ink-soft: #5b7280;
+  --lc-line: #d9e4e8;
+  --lc-accent: #0f766e;
+  --lc-accent-soft: #dff4ef;
+  --lc-warning: #b45309;
+  --lc-danger: #b42318;
+  --lc-navy: #102c39;
+  --lc-canvas: #f9fbfc;
+  --lc-radius: 16px;
+  --lc-shadow: 0 18px 50px rgba(18, 49, 63, 0.08);
 }
 
 * {
@@ -27,8 +27,8 @@ body {
 }
 
 body {
-  color: var(--sm-ink);
-  background: var(--sm-bg);
+  color: var(--lc-ink);
+  background: var(--lc-bg);
   font-family:
     Inter,
     ui-sans-serif,

@@ -2,12 +2,12 @@ import math
 from typing import Any
 
 import pytest
+from locoloco_domain.canonical import structure_hash
+from locoloco_domain.catalog import Catalog
+from locoloco_domain.plan import PlanDocument
 from pydantic import ValidationError
-from spacemind_domain.canonical import structure_hash
-from spacemind_domain.catalog import Catalog
-from spacemind_domain.plan import PlanDocument
 
-from spacemind_solver import (
+from locoloco_solver import (
     SCORING_WEIGHTS,
     CandidateLimits,
     CandidateOptions,

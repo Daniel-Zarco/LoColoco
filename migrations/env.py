@@ -2,7 +2,7 @@ import os
 from logging.config import fileConfig
 
 from alembic import context
-from spacemind_persistence.models import Base
+from locoloco_persistence.models import Base
 from sqlalchemy import create_engine, pool
 
 config = context.config
@@ -17,9 +17,9 @@ def database_url() -> str:
     configured = config.get_main_option("sqlalchemy.url")
     if configured:
         return configured
-    url = os.getenv("SPACEMIND_DATABASE_URL")
+    url = os.getenv("LOCOLOCO_DATABASE_URL")
     if not url:
-        raise RuntimeError("SPACEMIND_DATABASE_URL is not configured")
+        raise RuntimeError("LOCOLOCO_DATABASE_URL is not configured")
     return url
 
 

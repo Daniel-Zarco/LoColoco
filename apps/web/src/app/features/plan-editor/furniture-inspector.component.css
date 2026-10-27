@@ -8,10 +8,10 @@
   min-height: 0;
   padding: 18px;
   overflow: auto;
-  border: 1px solid var(--sm-line);
-  border-radius: var(--sm-radius);
-  background: var(--sm-surface);
-  box-shadow: var(--sm-shadow);
+  border: 1px solid var(--lc-line);
+  border-radius: var(--lc-radius);
+  background: var(--lc-surface);
+  box-shadow: var(--lc-shadow);
 }
 
 .panel-heading {
@@ -44,7 +44,7 @@
   margin-top: 16px;
   padding: 12px;
   border-radius: 12px;
-  background: var(--sm-surface-soft);
+  background: var(--lc-surface-soft);
 }
 
 .selection-summary h3 {
@@ -55,7 +55,7 @@
 
 .selection-summary p {
   margin: 3px 0 0;
-  color: var(--sm-ink-soft);
+  color: var(--lc-ink-soft);
   font-size: 0.68rem;
 }
 
@@ -83,12 +83,12 @@
 
 .position-grid div {
   padding: 9px;
-  border: 1px solid var(--sm-line);
+  border: 1px solid var(--lc-line);
   border-radius: 9px;
 }
 
 .position-grid dt {
-  color: var(--sm-ink-soft);
+  color: var(--lc-ink-soft);
   font-size: 0.62rem;
   font-weight: 700;
 }
@@ -115,7 +115,7 @@
 
 .secondary-button {
   padding: 8px 10px;
-  border: 1px solid var(--sm-line);
+  border: 1px solid var(--lc-line);
   color: #35505d;
   background: #ffffff;
 }
@@ -155,7 +155,7 @@
 .dimension-fields legend {
   display: block;
   padding: 0;
-  color: var(--sm-ink-soft);
+  color: var(--lc-ink-soft);
   font-size: 0.64rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -176,7 +176,7 @@
 }
 
 .nudge {
-  border: 1px solid var(--sm-line);
+  border: 1px solid var(--lc-line);
   border-radius: 8px;
   color: #35505d;
   background: #ffffff;
@@ -211,7 +211,7 @@
   margin: 16px 0 0;
   padding: 14px 0 0;
   border: 0;
-  border-top: 1px solid var(--sm-line);
+  border-top: 1px solid var(--lc-line);
 }
 
 .dimension-fields label {
@@ -227,7 +227,7 @@
 .input-with-unit {
   display: flex;
   overflow: hidden;
-  border: 1px solid var(--sm-line);
+  border: 1px solid var(--lc-line);
   border-radius: 8px;
   background: #ffffff;
 }
@@ -242,7 +242,7 @@
   min-width: 0;
   padding: 7px 8px;
   border: 0;
-  color: var(--sm-ink);
+  color: var(--lc-ink);
   background: transparent;
   font-size: 0.74rem;
   outline: none;
@@ -250,7 +250,7 @@
 
 .input-with-unit em {
   padding: 7px 8px;
-  color: var(--sm-ink-soft);
+  color: var(--lc-ink-soft);
   background: #f5f9fa;
   font-size: 0.64rem;
   font-style: normal;
@@ -260,7 +260,7 @@
 .locked-note,
 .ok-note {
   margin: 2px 0 0;
-  color: var(--sm-ink-soft);
+  color: var(--lc-ink-soft);
   font-size: 0.66rem;
   line-height: 1.45;
 }
@@ -291,7 +291,7 @@
 }
 
 .preview-note strong {
-  color: var(--sm-accent);
+  color: var(--lc-accent);
   font-size: 0.62rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -356,7 +356,7 @@
 .empty-inspector p {
   max-width: 230px;
   margin: 7px 0 0;
-  color: var(--sm-ink-soft);
+  color: var(--lc-ink-soft);
   font-size: 0.72rem;
   line-height: 1.55;
 }

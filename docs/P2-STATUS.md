@@ -9,7 +9,7 @@
 
 ## 1. Implementado
 
-- Módulo independiente `spacemind_geometry` con Shapely 2 y coordenadas canónicas en milímetros.
+- Módulo independiente `locoloco_geometry` con Shapely 2 y coordenadas canónicas en milímetros.
 - Huellas rectangulares de muebles con rotaciones 0/90/180/270.
 - Área de habitación, área ocupada, área libre y ratio libre.
 - Contención con tolerancia de pared configurable.
@@ -59,7 +59,7 @@ Métricas de calidad: área libre, ratio libre, área transitable y ratio transi
 | `uv run mypy` | OK |
 | `uv run pytest` | **72 passed** |
 | Cobertura Python | **92 %** |
-| `spacemind_geometry` | circulación 96 %, formas 88 %, validador 87 % |
+| `locoloco_geometry` | circulación 96 %, formas 88 %, validador 87 % |
 | Docker build/up | OK; API/worker/migrate reconstruidos |
 | Nuevo plano de referencia | Válido; **0 violaciones duras**, 29 avisos de calidad |
 | Fixture P1 de regresión | Inválido; 22 violaciones duras y 51 de calidad detectadas |

@@ -57,8 +57,8 @@
 Las pruebas de integración usan una base separada:
 
 ```powershell
-docker compose exec db createdb -U spacemind spacemind_test
-$env:SPACEMIND_TEST_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5433/spacemind_test"
+docker compose exec db createdb -U spacemind locoloco_test
+$env:LOCOLOCO_TEST_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5433/locoloco_test"
 uv run pytest -m integration
 ```
 

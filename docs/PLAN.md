@@ -1,4 +1,4 @@
-# SpaceMind — Plan de proyecto
+# LoColoco — Plan de proyecto
 
 | Campo | Valor |
 |---|---|
@@ -9,13 +9,13 @@
 | Alcance | Requisitos, fases, dependencias, riesgos y criterios de aceptación |
 | Implementación | Ninguna. Este documento no incluye código ni instala dependencias |
 
-> SpaceMind redistribuye mobiliario sobre planos de viviendas existentes mediante geometría y optimización. La "inteligencia" del MVP es determinista y explicable (Shapely + OR-Tools CP-SAT); la entrada inicial es JSON canónico con editor visual SVG. La importación automática de DXF/PDF y la IA entrenada —reconocimiento de planos y valoración de distribuciones— quedan fuera del MVP y se planifican en P8.
+> LoColoco redistribuye mobiliario sobre planos de viviendas existentes mediante geometría y optimización. La "inteligencia" del MVP es determinista y explicable (Shapely + OR-Tools CP-SAT); la entrada inicial es JSON canónico con editor visual SVG. La importación automática de DXF/PDF y la IA entrenada —reconocimiento de planos y valoración de distribuciones— quedan fuera del MVP y se planifican en P8.
 
 ---
 
 ## 1. Resumen ejecutivo
 
-SpaceMind importa un plano amueblado, permite ajustar el mobiliario con un editor visual, seleccionar una o dos habitaciones y genera hasta 3 propuestas distintas de redistribución (3 por defecto) sin modificar paredes, habitaciones ni muebles bloqueados durante la generación. Cada alternativa debe ser geométricamente válida, estar puntuada y explicada, y poder aceptarse como una nueva versión del plano.
+LoColoco importa un plano amueblado, permite ajustar el mobiliario con un editor visual, seleccionar una o dos habitaciones y genera hasta 3 propuestas distintas de redistribución (3 por defecto) sin modificar paredes, habitaciones ni muebles bloqueados durante la generación. Cada alternativa debe ser geométricamente válida, estar puntuada y explicada, y poder aceptarse como una nueva versión del plano.
 
 La arquitectura propuesta es un monorepositorio modular con:
 
@@ -48,7 +48,7 @@ Decisiones clave del MVP:
 
 Redistribuir muebles en una vivienda existente exige medir, probar y descartar combinaciones que no caben, bloquean puertas o dejan pasillos inutilizables. Las herramientas actuales suelen ser manuales (CAD) o generativas sin garantías geométricas.
 
-SpaceMind aporta:
+LoColoco aporta:
 
 - **Garantías**: toda propuesta cumple restricciones duras verificadas de forma independiente.
 - **Control**: el usuario bloquea lo que no quiere mover y limita el alcance a una o dos habitaciones.

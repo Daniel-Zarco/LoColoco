@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "locoloco-solver"
+version = "0.1.0"
+description = "LoColoco independent optimization solver"
+requires-python = ">=3.11"
+dependencies = [
+  "ortools>=9.11,<10",
+  "pydantic>=2.10,<3",
+  "shapely>=2.0,<3",
+  "locoloco-domain",
+  "locoloco-geometry",
+]
+
+[tool.uv.sources]
+locoloco-domain = { workspace = true }
+locoloco-geometry = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/locoloco_solver"]

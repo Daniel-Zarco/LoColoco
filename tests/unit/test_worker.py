@@ -3,10 +3,11 @@ import threading
 import time
 
 import pytest
-from spacemind_worker import main as worker
+from locoloco_worker import main as worker
+from locoloco_worker.config import WorkerSettings
 from sqlalchemy.exc import SQLAlchemyError
 
-from spacemind_persistence import create_database_engine
+from locoloco_persistence import create_database_engine
 
 
 @pytest.fixture
@@ -93,9 +94,26 @@ def test_solver_subprocess_cancellation_and_stop() -> None:
     assert stopped.outcome == "stopped"
 
 
+def test_worker_accepts_legacy_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LOCOLOCO_WORKER_POLL_SECONDS", raising=False)
+    monkeypatch.delenv("LOCOLOCO_DATABASE_URL", raising=False)
+    monkeypatch.delenv("LOCOLOCO_CATALOG_PATH", raising=False)
+    monkeypatch.setenv("SPACEMIND_WORKER_POLL_SECONDS", "9")
+    monkeypatch.setenv(
+        "SPACEMIND_DATABASE_URL", "postgresql+psycopg://legacy:legacy@localhost/legacy"
+    )
+    monkeypatch.setenv("SPACEMIND_CATALOG_PATH", "legacy/catalog.json")
+
+    settings = WorkerSettings.from_env()
+
+    assert settings.poll_seconds == 9
+    assert "legacy" in settings.database_url
+    assert settings.catalog_path == "legacy/catalog.json"
+
+
 def test_main_builds_engine_and_runs(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SPACEMIND_DATABASE_URL", "postgresql+psycopg://user:pass@db:5432/db")
-    monkeypatch.setenv("SPACEMIND_WORKER_POLL_SECONDS", "1")
+    monkeypatch.setenv("LOCOLOCO_DATABASE_URL", "postgresql+psycopg://user:pass@db:5432/db")
+    monkeypatch.setenv("LOCOLOCO_WORKER_POLL_SECONDS", "1")
     monkeypatch.setattr(worker, "create_database_engine", lambda _: object())
     monkeypatch.setattr(worker, "run_worker", lambda *_, **__: 0)
     monkeypatch.setattr(worker.signal, "signal", lambda *_, **__: None)

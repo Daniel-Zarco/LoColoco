@@ -8,10 +8,10 @@
   min-height: 0;
   padding: 18px;
   overflow: auto;
-  border: 1px solid var(--sm-line);
-  border-radius: var(--sm-radius);
-  background: var(--sm-surface);
-  box-shadow: var(--sm-shadow);
+  border: 1px solid var(--lc-line);
+  border-radius: var(--lc-radius);
+  background: var(--lc-surface);
+  box-shadow: var(--lc-shadow);
 }
 
 .panel-heading {
@@ -38,7 +38,7 @@
 
 .panel-copy {
   margin: 12px 0 14px;
-  color: var(--sm-ink-soft);
+  color: var(--lc-ink-soft);
   font-size: 0.76rem;
   line-height: 1.5;
 }
@@ -46,8 +46,8 @@
 .selection-counter {
   padding: 4px 8px;
   border-radius: 999px;
-  color: var(--sm-accent);
-  background: var(--sm-accent-soft);
+  color: var(--lc-accent);
+  background: var(--lc-accent-soft);
   font-size: 0.66rem;
   font-weight: 800;
 }
@@ -66,14 +66,14 @@
   padding: 9px;
   border: 1px solid transparent;
   border-radius: 10px;
-  color: var(--sm-ink);
+  color: var(--lc-ink);
   background: transparent;
   text-align: left;
   cursor: pointer;
 }
 
 .room-card:hover {
-  background: var(--sm-surface-soft);
+  background: var(--lc-surface-soft);
 }
 
 .room-card.selected {
@@ -128,12 +128,12 @@
 
 .room-card-copy small {
   margin-top: 1px;
-  color: var(--sm-ink-soft);
+  color: var(--lc-ink-soft);
   font-size: 0.66rem;
 }
 
 .room-check {
-  color: var(--sm-accent);
+  color: var(--lc-accent);
   font-size: 0.8rem;
   font-weight: 800;
 }
@@ -141,7 +141,7 @@
 .text-button {
   padding: 5px 0;
   border: 0;
-  color: var(--sm-accent);
+  color: var(--lc-accent);
   background: none;
   font-size: 0.7rem;
   font-weight: 700;
@@ -163,12 +163,12 @@
   margin: 18px 0 0;
   padding: 14px 0 0;
   border: 0;
-  border-top: 1px solid var(--sm-line);
+  border-top: 1px solid var(--lc-line);
 }
 
 .layers legend {
   padding: 0;
-  color: var(--sm-ink-soft);
+  color: var(--lc-ink-soft);
   font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.09em;
@@ -186,7 +186,7 @@
 .layers input {
   width: 15px;
   height: 15px;
-  accent-color: var(--sm-accent);
+  accent-color: var(--lc-accent);
 }
 
 .legend {
@@ -195,8 +195,8 @@
   gap: 7px 12px;
   margin-top: 18px;
   padding-top: 13px;
-  border-top: 1px solid var(--sm-line);
-  color: var(--sm-ink-soft);
+  border-top: 1px solid var(--lc-line);
+  color: var(--lc-ink-soft);
   font-size: 0.64rem;
 }
 

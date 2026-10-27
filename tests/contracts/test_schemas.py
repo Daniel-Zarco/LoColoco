@@ -1,6 +1,6 @@
+from locoloco_api.config import Settings
+from locoloco_api.main import create_app
 from scripts.generate_contracts import generate
-from spacemind_api.config import Settings
-from spacemind_api.main import create_app
 
 
 def test_committed_schemas_are_generated_from_models() -> None:

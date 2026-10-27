@@ -3,22 +3,22 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "spacemind-worker"
+name = "locoloco-worker"
 version = "0.1.0"
-description = "SpaceMind asynchronous worker skeleton"
+description = "LoColoco asynchronous worker skeleton"
 requires-python = ">=3.11"
 dependencies = [
-  "spacemind-domain",
-  "spacemind-geometry",
-  "spacemind-persistence",
-  "spacemind-solver",
+  "locoloco-domain",
+  "locoloco-geometry",
+  "locoloco-persistence",
+  "locoloco-solver",
 ]
 
 [tool.uv.sources]
-spacemind-domain = { workspace = true }
-spacemind-geometry = { workspace = true }
-spacemind-persistence = { workspace = true }
-spacemind-solver = { workspace = true }
+locoloco-domain = { workspace = true }
+locoloco-geometry = { workspace = true }
+locoloco-persistence = { workspace = true }
+locoloco-solver = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/spacemind_worker"]
+packages = ["src/locoloco_worker"]

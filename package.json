@@ -1,15 +1,15 @@
 {
-  "name": "spacemind",
+  "name": "locoloco",
   "version": "0.1.0",
   "private": true,
-  "description": "SpaceMind monorepo",
+  "description": "LoColoco monorepo",
   "workspaces": [
     "apps/web"
   ],
   "scripts": {
-    "web:start": "npm run start --workspace @spacemind/web",
-    "web:build": "npm run build --workspace @spacemind/web",
-    "web:test": "npm run test:ci --workspace @spacemind/web",
+    "web:start": "npm run start --workspace @locoloco/web",
+    "web:build": "npm run build --workspace @locoloco/web",
+    "web:test": "npm run test:ci --workspace @locoloco/web",
     "lint:js": "eslint \"apps/web/**/*.ts\" --max-warnings=0",
     "format:js": "prettier --write \"apps/web/**/*.{ts,html,css,json,md}\" \"*.{json,md,yml,yaml}\"",
     "format:js:check": "prettier --check \"apps/web/**/*.{ts,html,css,json,md}\" \"*.{json,md,yml,yaml}\"",

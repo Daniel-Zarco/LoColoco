@@ -3,16 +3,16 @@ import json
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
-from spacemind_domain.canonical import (
+from locoloco_domain.canonical import (
     canonical_json,
     content_hash,
     structure_hash,
 )
-from spacemind_domain.catalog import Catalog
-from spacemind_domain.errors import CatalogError, ScopeExceededError
-from spacemind_domain.plan import PlanDocument
-from spacemind_domain.validation import PlanLimits, validate_plan
+from locoloco_domain.catalog import Catalog
+from locoloco_domain.errors import CatalogError, ScopeExceededError
+from locoloco_domain.plan import PlanDocument
+from locoloco_domain.validation import PlanLimits, validate_plan
+from pydantic import ValidationError
 
 
 def test_sample_plan_is_valid(sample_plan: PlanDocument, catalog: Catalog) -> None:

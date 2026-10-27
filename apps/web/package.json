@@ -1,7 +1,7 @@
 {
-  "name": "@spacemind/web",
+  "name": "@locoloco/web",
   "version": "0.1.0",
-  "description": "SpaceMind Angular web application",
+  "description": "LoColoco Angular web application",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

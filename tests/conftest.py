@@ -3,8 +3,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from spacemind_domain.catalog import Catalog
-from spacemind_domain.plan import PlanDocument
+from locoloco_domain.catalog import Catalog
+from locoloco_domain.plan import PlanDocument
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_PLAN = ROOT / "data/examples/apartment_3_bedrooms.json"

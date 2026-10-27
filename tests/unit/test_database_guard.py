@@ -4,7 +4,7 @@ from scripts.test_database_guard import (
     validate_test_database_url,
 )
 
-SAFE = "postgresql+psycopg://user:pass@127.0.0.1:5432/spacemind_test"
+SAFE = "postgresql+psycopg://user:pass@127.0.0.1:5432/locoloco_test"
 
 
 def test_safe_test_database_is_accepted() -> None:
@@ -19,11 +19,11 @@ def test_missing_test_database_is_rejected() -> None:
 @pytest.mark.parametrize(
     "url",
     [
-        "postgresql+psycopg://user:pass@127.0.0.1:5432/spacemind",
+        "postgresql+psycopg://user:pass@127.0.0.1:5432/locoloco",
         "postgresql+psycopg://user:pass@127.0.0.1:5432/postgres",
-        "postgresql+psycopg://user:pass@127.0.0.1:5432/spacemind_prod",
+        "postgresql+psycopg://user:pass@127.0.0.1:5432/locoloco_prod",
         "postgresql+psycopg://user:pass@127.0.0.1:5432/production",
-        "postgresql+psycopg://user:pass@db.example.com:5432/spacemind_test",
+        "postgresql+psycopg://user:pass@db.example.com:5432/locoloco_test",
         "sqlite+pysqlite:///:memory:",
         "not-a-url",
     ],
@@ -34,14 +34,14 @@ def test_unsafe_test_database_is_rejected(url: str) -> None:
 
 
 def test_test_database_equal_to_development_is_rejected() -> None:
-    development = "postgresql+psycopg://user:pass@127.0.0.1:5432/spacemind_test"
+    development = "postgresql+psycopg://user:pass@127.0.0.1:5432/locoloco_test"
 
     with pytest.raises(UnsafeTestDatabaseError):
         validate_test_database_url(SAFE, development_url=development)
 
 
 def test_different_development_database_is_allowed() -> None:
-    development = "postgresql+psycopg://user:pass@127.0.0.1:5432/spacemind"
+    development = "postgresql+psycopg://user:pass@127.0.0.1:5432/locoloco"
 
     assert validate_test_database_url(SAFE, development_url=development) == SAFE
 

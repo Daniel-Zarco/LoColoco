@@ -1,4 +1,4 @@
-# SpaceMind — Arquitectura
+# LoColoco — Arquitectura
 
 | Campo | Valor |
 |---|---|
@@ -45,7 +45,7 @@
 
 ## 2. Contexto del sistema
 
-SpaceMind es una aplicación local de un solo usuario (MVP) que transforma un plano estructurado en alternativas de mobiliario.
+LoColoco es una aplicación local de un solo usuario (MVP) que transforma un plano estructurado en alternativas de mobiliario.
 
 ```mermaid
 flowchart LR
@@ -127,19 +127,19 @@ Decisiones de despliegue:
 ### 4.1 Estructura propuesta
 
 ```text
-SpaceMind/
+LoColoco/
 ├─ apps/
 │  ├─ web/                          # Angular (standalone components)
 │  ├─ api/                          # FastAPI, routers, composición
 │  └─ worker/                       # bucle de jobs
 ├─ libs/
 │  ├─ python/
-│  │  ├─ spacemind_domain/          # entidades, valores, invariantes, errores
-│  │  ├─ spacemind_geometry/        # Shapely, poses, colisiones, validador
-│  │  ├─ spacemind_solver/         # candidatos, CP-SAT, scoring, propuestas
-│  │  ├─ spacemind_importers/       # JSON canónico y catálogo JSON (DXF/PDF FUTURO)
-│  │  ├─ spacemind_persistence/     # SQLAlchemy, repositorios, migraciones
-│  │  └─ spacemind_vision/          # FUTURO: visión y valoración, aislado
+│  │  ├─ locoloco_domain/          # entidades, valores, invariantes, errores
+│  │  ├─ locoloco_geometry/        # Shapely, poses, colisiones, validador
+│  │  ├─ locoloco_solver/         # candidatos, CP-SAT, scoring, propuestas
+│  │  ├─ locoloco_importers/       # JSON canónico y catálogo JSON (DXF/PDF FUTURO)
+│  │  ├─ locoloco_persistence/     # SQLAlchemy, repositorios, migraciones
+│  │  └─ locoloco_vision/          # FUTURO: visión y valoración, aislado
 │  └─ ts/
 │     ├─ contracts/                 # tipos generados desde OpenAPI/JSON Schema
 │     ├─ geometry-view/             # visor y primitivas SVG reutilizables
@@ -187,14 +187,14 @@ SpaceMind/
 
 | Paquete | Responsabilidad | Depende de |
 |---|---|---|
-| `spacemind_domain` | Entidades, IDs, poses, invariantes, errores, contrato canónico | stdlib (+ Pydantic para modelos) |
-| `spacemind_geometry` | Polígonos, offsets, colisiones OBB, clearances, conectividad, validador | domain, Shapely |
-| `spacemind_solver` | Candidatos, conflictos, CP-SAT, scoring fijo, diversidad geométrica, diagnósticos | domain, geometry, OR-Tools |
-| `spacemind_importers` | Lectura/validación del plano JSON y del catálogo JSON; DXF/PDF en fase futura | domain |
-| `spacemind_persistence` | Modelos SQLAlchemy, repositorios, migraciones, cola | domain, SQLAlchemy, Alembic |
+| `locoloco_domain` | Entidades, IDs, poses, invariantes, errores, contrato canónico | stdlib (+ Pydantic para modelos) |
+| `locoloco_geometry` | Polígonos, offsets, colisiones OBB, clearances, conectividad, validador | domain, Shapely |
+| `locoloco_solver` | Candidatos, conflictos, CP-SAT, scoring fijo, diversidad geométrica, diagnósticos | domain, geometry, OR-Tools |
+| `locoloco_importers` | Lectura/validación del plano JSON y del catálogo JSON; DXF/PDF en fase futura | domain |
+| `locoloco_persistence` | Modelos SQLAlchemy, repositorios, migraciones, cola | domain, SQLAlchemy, Alembic |
 | `apps/api` | Routers, casos de uso, DTOs HTTP, composición; no invoca el solver | domain, geometry, persistence, importers, FastAPI |
 | `apps/worker` | Claim de jobs, ejecución, cancelación, persistencia de resultados | domain, solver, persistence |
-| `spacemind_vision` | Futuro: DXF/PDF/imagen → JSON canónico y valoración sugerida | domain (solo contrato) |
+| `locoloco_vision` | Futuro: DXF/PDF/imagen → JSON canónico y valoración sugerida | domain (solo contrato) |
 
 **Reglas de importación** (verificadas en CI):
 
@@ -222,7 +222,7 @@ Las librerías no importan `apps/web`. El cliente HTTP se genera; no se escriben
 flowchart LR
   PY["Modelos Pydantic<br/>domain"] --> JS["plan.schema.json"]
   PY --> OA["openapi.json"]
-  OA --> TS["@spacemind/contracts"]
+  OA --> TS["@locoloco/contracts"]
   TS --> WEB["Angular"]
   JS --> IMP["Importador JSON"]
   JS --> CI["Verificación de deriva"]
@@ -1096,7 +1096,7 @@ Los valores de clearances, pasillo, puerta, ventana y tolerancias son **provisio
 
 El validador:
 
-- No importa `spacemind_solver`.
+- No importa `locoloco_solver`.
 - Se usa en importación, generación, aceptación y exportación.
 - Tiene su propia suite de fixtures válidos/inválidos.
 - Se ejecuta siempre en el worker tras el solver y en la API al aceptar.
@@ -1205,7 +1205,7 @@ Restricciones:
 - Límites de CPU/memoria para el worker en el perfil de producción local.
 - Healthchecks y `depends_on` con condición.
 - La generación es asíncrona: la API encola jobs en PostgreSQL y el worker los ejecuta; no hay Redis ni ejecución síncrona.
-- Configuración por entorno: `SPACEMIND_MAX_ROOMS=10`, `SPACEMIND_MAX_FURNITURE=50`, `SPACEMIND_MIN_DIVERSITY_MM=300` y valores ergonómicos provisionales.
+- Configuración por entorno: `LOCOLOCO_MAX_ROOMS=10`, `LOCOLOCO_MAX_FURNITURE=50`, `LOCOLOCO_MIN_DIVERSITY_MM=300` y valores ergonómicos provisionales.
 - Sin Redis, sin servicios cloud.
 
 ### 12.2 Dockerfiles

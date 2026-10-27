@@ -1,12 +1,12 @@
 import pytest
+from locoloco_domain.canonical import structure_hash
+from locoloco_domain.catalog import Catalog
+from locoloco_domain.plan import PlanDocument
 from pydantic import ValidationError
 from shapely.geometry import box
-from spacemind_domain.canonical import structure_hash
-from spacemind_domain.catalog import Catalog
-from spacemind_domain.plan import PlanDocument
 
-from spacemind_geometry import FixedObstacle, furniture_footprint, room_polygon
-from spacemind_solver import (
+from locoloco_geometry import FixedObstacle, furniture_footprint, room_polygon
+from locoloco_solver import (
     CandidateLimits,
     CandidateOptions,
     CandidateSet,

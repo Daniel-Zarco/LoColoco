@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "locoloco-persistence"
+version = "0.1.0"
+description = "LoColoco PostgreSQL persistence layer"
+requires-python = ">=3.11"
+dependencies = [
+  "alembic>=1.14,<2",
+  "psycopg[binary]>=3.2,<4",
+  "sqlalchemy>=2.0,<3",
+  "locoloco-domain",
+]
+
+[tool.uv.sources]
+locoloco-domain = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/locoloco_persistence"]

@@ -1,4 +1,4 @@
-name: spacemind
+name: locoloco
 
 services:
   db:
@@ -24,8 +24,8 @@ services:
       dockerfile: infra/docker/python.Dockerfile
     command: ['/app/.venv/bin/alembic', 'upgrade', 'head']
     environment:
-      SPACEMIND_ENVIRONMENT: ${SPACEMIND_ENVIRONMENT:-development}
-      SPACEMIND_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-spacemind}:${POSTGRES_PASSWORD:-spacemind_dev}@db:5432/${POSTGRES_DB:-spacemind}
+      LOCOLOCO_ENVIRONMENT: ${LOCOLOCO_ENVIRONMENT:-development}
+      LOCOLOCO_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-spacemind}:${POSTGRES_PASSWORD:-spacemind_dev}@db:5432/${POSTGRES_DB:-spacemind}
     depends_on:
       db:
         condition: service_healthy
@@ -36,16 +36,16 @@ services:
       context: .
       dockerfile: infra/docker/python.Dockerfile
     environment:
-      SPACEMIND_ENVIRONMENT: ${SPACEMIND_ENVIRONMENT:-development}
-      SPACEMIND_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-spacemind}:${POSTGRES_PASSWORD:-spacemind_dev}@db:5432/${POSTGRES_DB:-spacemind}
-      SPACEMIND_CORS_ORIGINS: ${SPACEMIND_CORS_ORIGINS:-http://localhost:4200,http://localhost:8080}
-      SPACEMIND_CATALOG_PATH: ${SPACEMIND_CATALOG_PATH:-data/catalog/furniture-catalog.json}
-      SPACEMIND_MAX_ROOMS_PER_PLAN: ${SPACEMIND_MAX_ROOMS_PER_PLAN:-10}
-      SPACEMIND_MAX_FURNITURE_PER_PLAN: ${SPACEMIND_MAX_FURNITURE_PER_PLAN:-50}
-      SPACEMIND_MIN_DIVERSITY_MM: ${SPACEMIND_MIN_DIVERSITY_MM:-300}
-      SPACEMIND_DEFAULT_SOLVE_SECONDS: ${SPACEMIND_DEFAULT_SOLVE_SECONDS:-90}
-      SPACEMIND_MAX_SOLVE_SECONDS: ${SPACEMIND_MAX_SOLVE_SECONDS:-120}
-      SPACEMIND_POLL_AFTER_MS: ${SPACEMIND_POLL_AFTER_MS:-1000}
+      LOCOLOCO_ENVIRONMENT: ${LOCOLOCO_ENVIRONMENT:-development}
+      LOCOLOCO_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-spacemind}:${POSTGRES_PASSWORD:-spacemind_dev}@db:5432/${POSTGRES_DB:-spacemind}
+      LOCOLOCO_CORS_ORIGINS: ${LOCOLOCO_CORS_ORIGINS:-http://localhost:4200,http://localhost:8080}
+      LOCOLOCO_CATALOG_PATH: ${LOCOLOCO_CATALOG_PATH:-data/catalog/furniture-catalog.json}
+      LOCOLOCO_MAX_ROOMS_PER_PLAN: ${LOCOLOCO_MAX_ROOMS_PER_PLAN:-10}
+      LOCOLOCO_MAX_FURNITURE_PER_PLAN: ${LOCOLOCO_MAX_FURNITURE_PER_PLAN:-50}
+      LOCOLOCO_MIN_DIVERSITY_MM: ${LOCOLOCO_MIN_DIVERSITY_MM:-300}
+      LOCOLOCO_DEFAULT_SOLVE_SECONDS: ${LOCOLOCO_DEFAULT_SOLVE_SECONDS:-90}
+      LOCOLOCO_MAX_SOLVE_SECONDS: ${LOCOLOCO_MAX_SOLVE_SECONDS:-120}
+      LOCOLOCO_POLL_AFTER_MS: ${LOCOLOCO_POLL_AFTER_MS:-1000}
     ports:
       - '127.0.0.1:8000:8000'
     depends_on:
@@ -69,17 +69,17 @@ services:
     build:
       context: .
       dockerfile: infra/docker/python.Dockerfile
-    command: ['/app/.venv/bin/python', '-m', 'spacemind_worker.main']
+    command: ['/app/.venv/bin/python', '-m', 'locoloco_worker.main']
     environment:
-      SPACEMIND_ENVIRONMENT: ${SPACEMIND_ENVIRONMENT:-development}
-      SPACEMIND_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-spacemind}:${POSTGRES_PASSWORD:-spacemind_dev}@db:5432/${POSTGRES_DB:-spacemind}
-      SPACEMIND_CATALOG_PATH: ${SPACEMIND_CATALOG_PATH:-data/catalog/furniture-catalog.json}
-      SPACEMIND_WORKER_POLL_SECONDS: ${SPACEMIND_WORKER_POLL_SECONDS:-5}
-      SPACEMIND_WORKER_LOCK_TIMEOUT_SECONDS: ${SPACEMIND_WORKER_LOCK_TIMEOUT_SECONDS:-30}
-      SPACEMIND_WORKER_HEARTBEAT_SECONDS: ${SPACEMIND_WORKER_HEARTBEAT_SECONDS:-5}
-      SPACEMIND_WORKER_BACKOFF_SECONDS: ${SPACEMIND_WORKER_BACKOFF_SECONDS:-5}
-      SPACEMIND_WORKER_MAX_ATTEMPTS: ${SPACEMIND_WORKER_MAX_ATTEMPTS:-2}
-      SPACEMIND_WORKER_HARD_TIMEOUT_MARGIN_SECONDS: ${SPACEMIND_WORKER_HARD_TIMEOUT_MARGIN_SECONDS:-30}
+      LOCOLOCO_ENVIRONMENT: ${LOCOLOCO_ENVIRONMENT:-development}
+      LOCOLOCO_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-spacemind}:${POSTGRES_PASSWORD:-spacemind_dev}@db:5432/${POSTGRES_DB:-spacemind}
+      LOCOLOCO_CATALOG_PATH: ${LOCOLOCO_CATALOG_PATH:-data/catalog/furniture-catalog.json}
+      LOCOLOCO_WORKER_POLL_SECONDS: ${LOCOLOCO_WORKER_POLL_SECONDS:-5}
+      LOCOLOCO_WORKER_LOCK_TIMEOUT_SECONDS: ${LOCOLOCO_WORKER_LOCK_TIMEOUT_SECONDS:-30}
+      LOCOLOCO_WORKER_HEARTBEAT_SECONDS: ${LOCOLOCO_WORKER_HEARTBEAT_SECONDS:-5}
+      LOCOLOCO_WORKER_BACKOFF_SECONDS: ${LOCOLOCO_WORKER_BACKOFF_SECONDS:-5}
+      LOCOLOCO_WORKER_MAX_ATTEMPTS: ${LOCOLOCO_WORKER_MAX_ATTEMPTS:-2}
+      LOCOLOCO_WORKER_HARD_TIMEOUT_MARGIN_SECONDS: ${LOCOLOCO_WORKER_HARD_TIMEOUT_MARGIN_SECONDS:-30}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -98,3 +98,4 @@ services:
 
 volumes:
   postgres_data:
+    name: spacemind_postgres_data

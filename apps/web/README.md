@@ -1,4 +1,4 @@
-# SpaceMind web
+# LoColoco web
 
 Aplicación Angular 21 del monorepositorio. En P5 aloja el editor visual SVG de mobiliario y carga el fixture `apartment_8_rooms_reference.json` como plano de demostración.
 

@@ -27,7 +27,7 @@
 - `apps/api`: FastAPI con `/health`, `/health/live`, `/ready` y `/health/ready`.
 - `apps/worker`: worker asíncrono esqueleto, comprobación de PostgreSQL e idle loop.
 - `apps/web`: Angular 21 con página P0, Vitest y build de producción.
-- `libs/python`: `spacemind_domain`, `spacemind_geometry`, `spacemind_solver`, `spacemind_importers`, `spacemind_persistence` y `spacemind_vision`.
+- `libs/python`: `locoloco_domain`, `locoloco_geometry`, `locoloco_solver`, `locoloco_importers`, `locoloco_persistence` y `locoloco_vision`.
 - `infra/docker`: imagen Python compartida por API y worker, imagen web con nginx y proxy `/api`.
 - `docker-compose.yml`: PostgreSQL, API, worker y web.
 - `tests`: salud de API, integración con PostgreSQL y paquetes/worker.
@@ -53,24 +53,24 @@
 | `npm run web:test` | 2 tests passed |
 | `npm run web:build` | OK; build en `apps/web/dist/web/browser` |
 | `docker compose config` | OK |
-| `docker compose build` | OK; imágenes `spacemind-api`, `spacemind-worker`, `spacemind-web` |
+| `docker compose build` | OK; imágenes `locoloco-api`, `locoloco-worker`, `locoloco-web` |
 | `docker compose up` | OK; `db`, `api` y `web` healthy; worker ejecutándose |
 | `GET /health` | 200 `{"status":"ok",...}` |
 | `GET /health/live` | 200 |
 | `GET /ready` | 200 `{"status":"ready","checks":{"database":"ok"}}` |
 | `GET /health/ready` | 200 |
 | `GET /docs` | 200 |
-| Web `http://localhost:8080` | 200; título SpaceMind |
+| Web `http://localhost:8080` | 200; título LoColoco |
 | Proxy web → API `http://localhost:8080/api/health` | 200; `{"status":"ok",...}` |
 | Comunicación API → PostgreSQL | Verificada con `SELECT 1` desde `/ready` |
-| Arranque del worker | Log: `SpaceMind worker P0 ready (solver=0.1.0); no jobs are processed yet` |
+| Arranque del worker | Log: `LoColoco worker P0 ready (solver=0.1.0); no jobs are processed yet` |
 
 Al finalizar la validación, los contenedores se dejaron en ejecución (`db`, `api`, `web` y `worker`).
 
 La integración se ejecutó con PostgreSQL publicado en `127.0.0.1:5433`:
 
 ```powershell
-$env:SPACEMIND_TEST_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5433/spacemind"
+$env:LOCOLOCO_TEST_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5433/locoloco_test"
 uv run pytest -m integration
 ```
 
@@ -98,7 +98,7 @@ uv run pytest -m integration
 - Playwright/E2E: fuera de P0; se planifica para P5.
 - Benchmarks de solver y pruebas de carga: requieren P3/P7.
 - Pruebas de negocio P1+: contrato de plano, importación, geometría, solver y versionado.
-- Dependencias pesadas de P3 (`OR-Tools`, `Shapely`) no se instalan en P0; quedan como extras del paquete `spacemind-solver`.
+- Dependencias pesadas de P3 (`OR-Tools`, `Shapely`) no se instalan en P0; quedan como extras del paquete `locoloco-solver`.
 - Validación visual del editor SVG: requiere P5.
 - Autenticación y despliegue remoto: fuera de alcance.
 

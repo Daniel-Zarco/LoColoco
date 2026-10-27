@@ -1,8 +1,10 @@
-# SpaceMind
+# LoColoco
 
-Monorepositorio de SpaceMind, una aplicación para redistribuir mobiliario sobre planos de viviendas existentes.
+Monorepositorio de LoColoco, una aplicación para redistribuir mobiliario sobre planos de viviendas existentes.
 
 Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación), **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado) y **P5 editor visual implementado** (SVG, edición local de mobiliario, undo/redo, zoom/pan y responsive). La IA y la integración de generación/comparación desde la UI quedan pendientes.
+
+> Nota de compatibilidad: la base de datos, el rol, la contraseña y el volumen PostgreSQL conservan el nombre técnico `spacemind` para no perder datos. Consulta [`docs/RENAMING.md`](docs/RENAMING.md).
 
 ## Stack
 
@@ -37,6 +39,7 @@ docs/
   P3-STATUS.md
   P4-STATUS.md
   P5-STATUS.md
+  RENAMING.md
   adr/                  decisiones de arquitectura
 infra/docker/           Dockerfiles y configuración de nginx
 tests/                  pruebas unitarias, de contrato e integración
@@ -131,7 +134,7 @@ docker compose down -v
 Con la API arrancada desde Compose, las migraciones se aplican automáticamente. Para ejecutarlas manualmente:
 
 ```powershell
-$env:SPACEMIND_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind"
+$env:LOCOLOCO_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind"
 uv run alembic upgrade head
 ```
 
@@ -159,20 +162,20 @@ curl.exe -s -X POST `
 
    ```powershell
    docker compose up db
-   $env:SPACEMIND_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind"
+   $env:LOCOLOCO_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind"
    uv run alembic upgrade head
    ```
 
 2. API:
 
    ```powershell
-   uv run uvicorn spacemind_api.main:app --reload --host 0.0.0.0 --port 8000
+   uv run uvicorn locoloco_api.main:app --reload --host 0.0.0.0 --port 8000
    ```
 
 3. Worker:
 
    ```powershell
-   uv run python -m spacemind_worker.main
+   uv run python -m locoloco_worker.main
    ```
 
 4. Web:
@@ -201,39 +204,39 @@ npm run web:build
 Las pruebas de integración necesitan una base de pruebas separada para poder truncar datos:
 
 ```powershell
-docker compose exec db createdb -U spacemind spacemind_test
-$env:SPACEMIND_TEST_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind_test"
+docker compose exec db createdb -U spacemind locoloco_test
+$env:LOCOLOCO_TEST_DATABASE_URL = "postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/locoloco_test"
 uv run pytest -m integration
 ```
 
-La prueba se omite si `SPACEMIND_TEST_DATABASE_URL` no está definida. Las migraciones se aplican automáticamente al iniciar la sesión de pruebas de integración.
+La prueba se omite si `LOCOLOCO_TEST_DATABASE_URL` no está definida. Las migraciones se aplican automáticamente al iniciar la sesión de pruebas de integración.
 
-Protección de datos: las pruebas destructivas exigen una URL explícita, PostgreSQL en localhost, nombre de base terminado en `_test`, sin `prod` y distinto de `SPACEMIND_DATABASE_URL`. Si alguna comprobación falla, la sesión aborta **antes** de migrar o truncar datos.
+Protección de datos: las pruebas destructivas exigen una URL explícita, PostgreSQL en localhost, nombre de base terminado en `_test`, sin `prod` y distinto de `LOCOLOCO_DATABASE_URL`. Si alguna comprobación falla, la sesión aborta **antes** de migrar o truncar datos.
 
 ## Variables de entorno
 
-| Variable                                       | Uso                                     | Default local                                                           |
-| ---------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
-| `SPACEMIND_ENVIRONMENT`                        | Entorno de ejecución                    | `development`                                                           |
-| `POSTGRES_DB`                                  | Base de datos                           | `spacemind`                                                             |
-| `POSTGRES_USER`                                | Usuario de PostgreSQL                   | `spacemind`                                                             |
-| `POSTGRES_PASSWORD`                            | Contraseña de desarrollo                | `spacemind_dev`                                                         |
-| `POSTGRES_PORT`                                | Puerto local publicado por PostgreSQL   | `5432`                                                                  |
-| `SPACEMIND_DATABASE_URL`                       | URL SQLAlchemy/psycopg                  | `postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind` |
-| `SPACEMIND_CORS_ORIGINS`                       | Orígenes permitidos, separados por coma | `http://localhost:4200,http://localhost:8080`                           |
-| `SPACEMIND_CATALOG_PATH`                       | Ruta del catálogo JSON                  | `data/catalog/furniture-catalog.json`                                   |
-| `SPACEMIND_MAX_ROOMS_PER_PLAN`                 | Límite de habitaciones por plano        | `10`                                                                    |
-| `SPACEMIND_MAX_FURNITURE_PER_PLAN`             | Límite de muebles por plano             | `50`                                                                    |
-| `SPACEMIND_MIN_DIVERSITY_MM`                   | Umbral por defecto de diversidad        | `300`                                                                   |
-| `SPACEMIND_DEFAULT_SOLVE_SECONDS`              | Tiempo de resolución por defecto        | `90`                                                                    |
-| `SPACEMIND_MAX_SOLVE_SECONDS`                  | Tiempo máximo aceptado por petición     | `120`                                                                   |
-| `SPACEMIND_POLL_AFTER_MS`                      | Intervalo sugerido de polling           | `1000`                                                                  |
-| `SPACEMIND_WORKER_POLL_SECONDS`                | Intervalo de espera del worker          | `5`                                                                     |
-| `SPACEMIND_WORKER_LOCK_TIMEOUT_SECONDS`        | Recuperación de jobs sin heartbeat      | `30`                                                                    |
-| `SPACEMIND_WORKER_HEARTBEAT_SECONDS`           | Heartbeat del worker                    | `5`                                                                     |
-| `SPACEMIND_WORKER_BACKOFF_SECONDS`             | Backoff de reintentos                   | `5`                                                                     |
-| `SPACEMIND_WORKER_MAX_ATTEMPTS`                | Intentos máximos                        | `2`                                                                     |
-| `SPACEMIND_WORKER_HARD_TIMEOUT_MARGIN_SECONDS` | Margen del tope duro del subproceso     | `30`                                                                    |
+| Variable                                      | Uso                                     | Default local                                                           |
+| --------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
+| `LOCOLOCO_ENVIRONMENT`                        | Entorno de ejecución                    | `development`                                                           |
+| `POSTGRES_DB`                                 | Base de datos                           | `spacemind`                                                             |
+| `POSTGRES_USER`                               | Usuario de PostgreSQL                   | `spacemind`                                                             |
+| `POSTGRES_PASSWORD`                           | Contraseña de desarrollo                | `spacemind_dev`                                                         |
+| `POSTGRES_PORT`                               | Puerto local publicado por PostgreSQL   | `5432`                                                                  |
+| `LOCOLOCO_DATABASE_URL`                       | URL SQLAlchemy/psycopg                  | `postgresql+psycopg://spacemind:spacemind_dev@127.0.0.1:5432/spacemind` |
+| `LOCOLOCO_CORS_ORIGINS`                       | Orígenes permitidos, separados por coma | `http://localhost:4200,http://localhost:8080`                           |
+| `LOCOLOCO_CATALOG_PATH`                       | Ruta del catálogo JSON                  | `data/catalog/furniture-catalog.json`                                   |
+| `LOCOLOCO_MAX_ROOMS_PER_PLAN`                 | Límite de habitaciones por plano        | `10`                                                                    |
+| `LOCOLOCO_MAX_FURNITURE_PER_PLAN`             | Límite de muebles por plano             | `50`                                                                    |
+| `LOCOLOCO_MIN_DIVERSITY_MM`                   | Umbral por defecto de diversidad        | `300`                                                                   |
+| `LOCOLOCO_DEFAULT_SOLVE_SECONDS`              | Tiempo de resolución por defecto        | `90`                                                                    |
+| `LOCOLOCO_MAX_SOLVE_SECONDS`                  | Tiempo máximo aceptado por petición     | `120`                                                                   |
+| `LOCOLOCO_POLL_AFTER_MS`                      | Intervalo sugerido de polling           | `1000`                                                                  |
+| `LOCOLOCO_WORKER_POLL_SECONDS`                | Intervalo de espera del worker          | `5`                                                                     |
+| `LOCOLOCO_WORKER_LOCK_TIMEOUT_SECONDS`        | Recuperación de jobs sin heartbeat      | `30`                                                                    |
+| `LOCOLOCO_WORKER_HEARTBEAT_SECONDS`           | Heartbeat del worker                    | `5`                                                                     |
+| `LOCOLOCO_WORKER_BACKOFF_SECONDS`             | Backoff de reintentos                   | `5`                                                                     |
+| `LOCOLOCO_WORKER_MAX_ATTEMPTS`                | Intentos máximos                        | `2`                                                                     |
+| `LOCOLOCO_WORKER_HARD_TIMEOUT_MARGIN_SECONDS` | Margen del tope duro del subproceso     | `30`                                                                    |
 
 No se usan secretos reales en el repositorio. `.env` está excluido por `.gitignore`.
 
@@ -288,10 +291,10 @@ Pendiente de integración:
 ## Solución de problemas
 
 - **`docker compose` no conecta**: inicia Docker Desktop y espera a que el motor esté disponible (`docker info`).
-- **Puerto ocupado**: cambia `8000` o `8080` en `docker-compose.yml`, o define `POSTGRES_PORT` (por ejemplo, `5433`) si ya tienes PostgreSQL local en `5432`. Si ejecutas API/worker fuera de Docker, actualiza también `SPACEMIND_DATABASE_URL` con ese puerto.
+- **Puerto ocupado**: cambia `8000` o `8080` en `docker-compose.yml`, o define `POSTGRES_PORT` (por ejemplo, `5433`) si ya tienes PostgreSQL local en `5432`. Si ejecutas API/worker fuera de Docker, actualiza también `LOCOLOCO_DATABASE_URL` con ese puerto.
 - **`/ready` devuelve 503**: revisa el contenedor `db` con `docker compose ps` y `docker compose logs db`.
 - **Error de contraseña de PostgreSQL**: si cambiaste `.env` después de crear el volumen, ejecuta `docker compose down -v` y vuelve a arrancar.
-- **Integración omitida**: define `SPACEMIND_TEST_DATABASE_URL` como se indica arriba.
+- **Integración omitida**: define `LOCOLOCO_TEST_DATABASE_URL` como se indica arriba.
 - **Migración fallida**: revisa `docker compose logs migrate` y ejecuta de nuevo `docker compose up -d migrate`.
 
 ## Estado

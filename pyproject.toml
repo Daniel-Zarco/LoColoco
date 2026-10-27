@@ -32,18 +32,18 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra"
 markers = [
-  "integration: requires a running PostgreSQL instance via SPACEMIND_TEST_DATABASE_URL",
+  "integration: requires a running PostgreSQL instance via LOCOLOCO_TEST_DATABASE_URL",
 ]
 
 [tool.coverage.run]
 source = [
-  "spacemind_api",
-  "spacemind_worker",
-  "spacemind_domain",
-  "spacemind_geometry",
-  "spacemind_solver",
-  "spacemind_importers",
-  "spacemind_persistence",
+  "locoloco_api",
+  "locoloco_worker",
+  "locoloco_domain",
+  "locoloco_geometry",
+  "locoloco_solver",
+  "locoloco_importers",
+  "locoloco_persistence",
 ]
 branch = true
 

@@ -2,17 +2,24 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from spacemind_api.config import Settings
-from spacemind_api.main import create_app
+from locoloco_api.config import Settings
+from locoloco_api.main import create_app
 from sqlalchemy.exc import SQLAlchemyError
 
 
 @pytest.fixture
 def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
-    monkeypatch.setattr("spacemind_api.main.check_database", lambda _: None)
+    monkeypatch.setattr("locoloco_api.main.check_database", lambda _: None)
     app = create_app(settings=Settings(database_url="sqlite+pysqlite:///:memory:"))
     with TestClient(app) as test_client:
         yield test_client
+
+
+def test_legacy_spacemind_environment_is_supported(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LOCOLOCO_CORS_ORIGINS", raising=False)
+    monkeypatch.setenv("SPACEMIND_CORS_ORIGINS", "http://legacy.local")
+
+    assert Settings().cors_origins == "http://legacy.local"
 
 
 @pytest.mark.parametrize("path", ["/health", "/health/live"])
@@ -37,7 +44,7 @@ def test_ready_returns_503_when_database_fails(monkeypatch: pytest.MonkeyPatch) 
     def fail(_: object) -> None:
         raise SQLAlchemyError("database unavailable")
 
-    monkeypatch.setattr("spacemind_api.main.check_database", fail)
+    monkeypatch.setattr("locoloco_api.main.check_database", fail)
     app = create_app(settings=Settings(database_url="sqlite+pysqlite:///:memory:"))
 
     with TestClient(app) as client:

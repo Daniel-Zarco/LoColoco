@@ -3,25 +3,25 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "spacemind-api"
+name = "locoloco-api"
 version = "0.1.0"
-description = "SpaceMind FastAPI application"
+description = "LoColoco FastAPI application"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115,<1",
   "pydantic-settings>=2.6,<3",
-  "spacemind-domain",
-  "spacemind-geometry",
-  "spacemind-importers",
-  "spacemind-persistence",
+  "locoloco-domain",
+  "locoloco-geometry",
+  "locoloco-importers",
+  "locoloco-persistence",
   "uvicorn[standard]>=0.30,<1",
 ]
 
 [tool.uv.sources]
-spacemind-domain = { workspace = true }
-spacemind-geometry = { workspace = true }
-spacemind-importers = { workspace = true }
-spacemind-persistence = { workspace = true }
+locoloco-domain = { workspace = true }
+locoloco-geometry = { workspace = true }
+locoloco-importers = { workspace = true }
+locoloco-persistence = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/spacemind_api"]
+packages = ["src/locoloco_api"]

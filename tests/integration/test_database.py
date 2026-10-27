@@ -2,19 +2,19 @@ import os
 
 import pytest
 from fastapi.testclient import TestClient
-from spacemind_api.config import Settings
-from spacemind_api.main import create_app
+from locoloco_api.config import Settings
+from locoloco_api.main import create_app
 from sqlalchemy import text
 
-from spacemind_persistence import create_database_engine
+from locoloco_persistence import create_database_engine
 
 pytestmark = pytest.mark.integration
 
 
 def database_url() -> str:
-    url = os.getenv("SPACEMIND_TEST_DATABASE_URL")
+    url = os.getenv("LOCOLOCO_TEST_DATABASE_URL") or os.getenv("SPACEMIND_TEST_DATABASE_URL")
     if not url:
-        pytest.skip("SPACEMIND_TEST_DATABASE_URL is not configured")
+        pytest.skip("LOCOLOCO_TEST_DATABASE_URL is not configured")
     return url
 
 

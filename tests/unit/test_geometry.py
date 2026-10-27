@@ -1,12 +1,12 @@
 from typing import Any
 
 import pytest
+from locoloco_domain.catalog import Catalog
+from locoloco_domain.plan import Furniture, PlanDocument
 from pydantic import ValidationError
 from shapely.geometry import box
-from spacemind_domain.catalog import Catalog
-from spacemind_domain.plan import Furniture, PlanDocument
 
-from spacemind_geometry import (
+from locoloco_geometry import (
     FixedObstacle,
     GeometryConfig,
     furniture_footprint,

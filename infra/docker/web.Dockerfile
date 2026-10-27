@@ -9,7 +9,7 @@ RUN npm ci
 
 COPY apps/web apps/web
 
-RUN npm run build --workspace @spacemind/web
+RUN npm run build --workspace @locoloco/web
 
 FROM nginx:1.27-alpine
 

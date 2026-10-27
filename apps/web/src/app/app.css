@@ -12,14 +12,14 @@
   padding: 28px;
   background:
     radial-gradient(circle at 20% 10%, rgba(15, 118, 110, 0.14), transparent 28%),
-    radial-gradient(circle at 85% 10%, rgba(56, 132, 160, 0.12), transparent 30%), var(--sm-bg);
+    radial-gradient(circle at 85% 10%, rgba(56, 132, 160, 0.12), transparent 30%), var(--lc-bg);
 }
 
 .state-brand {
   display: flex;
   gap: 12px;
   align-items: center;
-  color: var(--sm-ink);
+  color: var(--lc-ink);
 }
 
 .state-brand strong,
@@ -32,7 +32,7 @@
 }
 
 .state-brand span {
-  color: var(--sm-ink-soft);
+  color: var(--lc-ink-soft);
   font-size: 0.72rem;
 }
 
@@ -55,10 +55,10 @@
   align-items: center;
   width: min(560px, 100%);
   padding: 26px;
-  border: 1px solid var(--sm-line);
+  border: 1px solid var(--lc-line);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.94);
-  box-shadow: var(--sm-shadow);
+  box-shadow: var(--lc-shadow);
 }
 
 .loading-card h1,
@@ -71,7 +71,7 @@
 .loading-card p,
 .error-card p {
   margin: 5px 0 0;
-  color: var(--sm-ink-soft);
+  color: var(--lc-ink-soft);
   font-size: 0.8rem;
   line-height: 1.5;
 }
@@ -88,7 +88,7 @@
   border: 0;
   border-radius: 9px;
   color: #ffffff;
-  background: var(--sm-accent);
+  background: var(--lc-accent);
   font-size: 0.78rem;
   font-weight: 750;
   cursor: pointer;
@@ -115,7 +115,7 @@
   width: 34px;
   height: 34px;
   border: 3px solid #d9e9ea;
-  border-top-color: var(--sm-accent);
+  border-top-color: var(--lc-accent);
   border-radius: 50%;
   animation: spin 900ms linear infinite;
 }

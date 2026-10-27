@@ -5,10 +5,10 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from spacemind_api.config import Settings
-from spacemind_api.main import create_app
-from spacemind_domain.canonical import content_hash
-from spacemind_domain.plan import PlanDocument
+from locoloco_api.config import Settings
+from locoloco_api.main import create_app
+from locoloco_domain.canonical import content_hash
+from locoloco_domain.plan import PlanDocument
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError

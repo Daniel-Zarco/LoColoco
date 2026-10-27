@@ -13,7 +13,7 @@ P0 debe dejar una base reproducible de lint, formato, tipado y pruebas para Pyth
 - Python: Ruff para lint y formato, mypy en modo estricto, pytest y pytest-cov.
 - Web: ESLint, Prettier, TypeScript estricto y Vitest (runner incluido por Angular 21).
 - CI de GitHub Actions con trabajos separados para Python y web.
-- Pruebas de integración marcadas y omitidas si no existe `SPACEMIND_TEST_DATABASE_URL`.
+- Pruebas de integración marcadas y omitidas si no existe `LOCOLOCO_TEST_DATABASE_URL`.
 - No se añaden Playwright ni pruebas E2E en P0; se incorporarán en P5.
 
 ## Consecuencias

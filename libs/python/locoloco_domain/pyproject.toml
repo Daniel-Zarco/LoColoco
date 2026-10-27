@@ -1,0 +1,13 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "locoloco-domain"
+version = "0.1.0"
+description = "LoColoco domain contracts and invariants"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.10,<3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/locoloco_domain"]

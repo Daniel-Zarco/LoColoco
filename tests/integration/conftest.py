@@ -6,12 +6,12 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from locoloco_api.config import Settings
+from locoloco_api.main import create_app
 from scripts.test_database_guard import (
     UnsafeTestDatabaseError,
     validate_test_database_url,
 )
-from spacemind_api.config import Settings
-from spacemind_api.main import create_app
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 
@@ -21,13 +21,15 @@ CATALOG = ROOT / "data/catalog/furniture-catalog.json"
 
 @pytest.fixture(scope="session")
 def test_database_url() -> str:
-    url = os.getenv("SPACEMIND_TEST_DATABASE_URL")
+    url = os.getenv("LOCOLOCO_TEST_DATABASE_URL") or os.getenv("SPACEMIND_TEST_DATABASE_URL")
     if not url:
-        pytest.skip("SPACEMIND_TEST_DATABASE_URL is not configured")
+        pytest.skip("LOCOLOCO_TEST_DATABASE_URL is not configured")
     try:
         return validate_test_database_url(
             url,
-            development_url=os.getenv("SPACEMIND_DATABASE_URL"),
+            development_url=(
+                os.getenv("LOCOLOCO_DATABASE_URL") or os.getenv("SPACEMIND_DATABASE_URL")
+            ),
         )
     except UnsafeTestDatabaseError as exc:
         pytest.fail(str(exc))

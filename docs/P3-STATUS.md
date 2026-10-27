@@ -80,7 +80,7 @@ El test de conflicto conjunto usa dos muebles que caben individualmente, confirm
 | `uv run ruff format --check .` | OK |
 | `uv run mypy` | OK, 39 archivos |
 | `uv run pytest --cov` | **95 passed**, 92 % total |
-| Cobertura `spacemind_solver` | solver 80 %, candidatos 95 %, scoring 94 %, modelos 98 % |
+| Cobertura `locoloco_solver` | solver 80 %, candidatos 95 %, scoring 94 %, modelos 98 % |
 | `scripts/generate_contracts.py --check` | OK |
 | Docker build de API, worker y migrate | OK con OR-Tools 9.15.6755 |
 | API `/health`, `/ready` y proxy web `/api/health` | 200 |
