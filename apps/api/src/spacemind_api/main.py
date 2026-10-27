@@ -9,7 +9,14 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from spacemind_api.config import Settings, get_settings
 from spacemind_api.errors import install_error_handlers
-from spacemind_api.routers import catalog, meta, plans, projects
+from spacemind_api.routers import (
+    alternatives,
+    catalog,
+    meta,
+    plans,
+    projects,
+    redistributions,
+)
 from spacemind_persistence import check_database, create_database_engine
 
 logger = logging.getLogger("spacemind.api")
@@ -41,6 +48,8 @@ def create_app(settings: Settings | None = None, database_engine: Engine | None 
     app.include_router(meta.router, prefix=API_PREFIX)
     app.include_router(projects.router, prefix=API_PREFIX)
     app.include_router(plans.router, prefix=API_PREFIX)
+    app.include_router(redistributions.router, prefix=API_PREFIX)
+    app.include_router(alternatives.router, prefix=API_PREFIX)
     app.include_router(catalog.router, prefix=API_PREFIX)
     install_error_handlers(app)
 

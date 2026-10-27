@@ -2117,6 +2117,7 @@ version = "0.1.0"
 source = { editable = "apps/worker" }
 dependencies = [
     { name = "spacemind-domain" },
+    { name = "spacemind-geometry" },
     { name = "spacemind-persistence" },
     { name = "spacemind-solver" },
 ]
@@ -2124,6 +2125,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "spacemind-domain", editable = "libs/python/spacemind_domain" },
+    { name = "spacemind-geometry", editable = "libs/python/spacemind_geometry" },
     { name = "spacemind-persistence", editable = "libs/python/spacemind_persistence" },
     { name = "spacemind-solver", editable = "libs/python/spacemind_solver" },
 ]

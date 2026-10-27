@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     max_rooms_per_plan: int = Field(default=10, gt=0)
     max_furniture_per_plan: int = Field(default=50, gt=0)
     min_diversity_mm: int = Field(default=300, gt=0)
+    default_solve_seconds: int = Field(default=90, gt=0, le=120)
+    max_solve_seconds: int = Field(default=120, gt=0, le=120)
+    poll_after_ms: int = Field(default=1000, ge=100)
 
     @property
     def allowed_origins(self) -> list[str]:

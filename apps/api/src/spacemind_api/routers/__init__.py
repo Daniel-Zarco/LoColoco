@@ -1,3 +1,3 @@
-from spacemind_api.routers import catalog, meta, plans, projects
+from spacemind_api.routers import alternatives, catalog, meta, plans, projects, redistributions
 
-__all__ = ["catalog", "meta", "plans", "projects"]
+__all__ = ["alternatives", "catalog", "meta", "plans", "projects", "redistributions"]

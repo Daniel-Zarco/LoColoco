@@ -56,7 +56,8 @@ def clean_database(test_engine: Engine) -> Iterator[None]:
     with test_engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE TABLE plan_versions, plans, projects, "
+                "TRUNCATE TABLE alternative_moves, alternatives, jobs, "
+                "redistributions, plan_versions, plans, projects, "
                 "furniture_instances, openings, walls, rooms, furniture_catalog "
                 "RESTART IDENTITY CASCADE"
             )

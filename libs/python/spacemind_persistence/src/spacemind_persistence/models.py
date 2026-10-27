@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -11,10 +12,13 @@ from sqlalchemy import (
     Index,
     Integer,
     MetaData,
+    Numeric,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
     Uuid,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -274,6 +278,161 @@ class FurnitureInstance(Base):
     plan_version: Mapped[PlanVersion] = relationship(back_populates="furniture")
     room: Mapped[Room] = relationship()
     catalog: Mapped[FurnitureCatalog | None] = relationship()
+
+
+class Redistribution(Base):
+    __tablename__ = "redistributions"
+    __table_args__ = (
+        CheckConstraint(
+            "mode IN ('redistribute', 'swap')",
+            name="mode_valid",
+        ),
+        CheckConstraint(
+            "cardinality(room_ids) BETWEEN 1 AND 2",
+            name="room_ids_cardinality",
+        ),
+        CheckConstraint(
+            "result_status IS NULL OR result_status IN ('complete', 'partial', 'infeasible')",
+            name="result_status_valid",
+        ),
+        CheckConstraint(
+            "request_hash IS NULL OR length(request_hash) = 64",
+            name="request_hash_length",
+        ),
+        Index(
+            "ix_redistributions_plan_version_created",
+            "plan_version_id",
+            "created_at",
+        ),
+        Index(
+            "uq_redistributions_idempotency_key",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text("idempotency_key IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    plan_version_id: Mapped[UUID] = mapped_column(
+        ForeignKey("plan_versions.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    room_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid), nullable=False)
+    options: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    result_status: Mapped[str | None] = mapped_column(String(16))
+    error_code: Mapped[str | None] = mapped_column(String(64))
+    error_detail: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    idempotency_key: Mapped[str | None] = mapped_column(String(128))
+    request_hash: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow
+    )
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Job(Base):
+    __tablename__ = "jobs"
+    __table_args__ = (
+        CheckConstraint("type IN ('redistribution')", name="type_valid"),
+        CheckConstraint(
+            "status IN ('queued', 'running', 'succeeded', 'failed', 'cancelled')",
+            name="status_valid",
+        ),
+        CheckConstraint("progress BETWEEN 0 AND 100", name="progress_range"),
+        CheckConstraint("attempts BETWEEN 0 AND 2", name="attempts_range"),
+        Index(
+            "ix_jobs_queued_available",
+            "available_at",
+            postgresql_where=text("status = 'queued'"),
+        ),
+        Index("ix_jobs_ref_id", "ref_id"),
+        Index("ix_jobs_status", "status"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    type: Mapped[str] = mapped_column(String(32), nullable=False)
+    ref_id: Mapped[UUID] = mapped_column(
+        ForeignKey("redistributions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    progress: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=0)
+    attempts: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=0)
+    available_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow
+    )
+    locked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    locked_by: Mapped[str | None] = mapped_column(String(128))
+    last_error: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
+    )
+
+
+class Alternative(Base):
+    __tablename__ = "alternatives"
+    __table_args__ = (
+        UniqueConstraint("redistribution_id", "rank"),
+        CheckConstraint("rank >= 1", name="rank_positive"),
+        CheckConstraint("score >= 0 AND score <= 100", name="score_range"),
+        CheckConstraint(
+            "status IN ('proposed', 'accepted', 'rejected')",
+            name="status_valid",
+        ),
+        Index("ix_alternatives_redistribution_rank", "redistribution_id", "rank"),
+        Index("ix_alternatives_status", "status"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    redistribution_id: Mapped[UUID] = mapped_column(
+        ForeignKey("redistributions.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    rank: Mapped[int] = mapped_column(Integer, nullable=False)
+    score: Mapped[Decimal] = mapped_column(Numeric(5, 1), nullable=False)
+    score_breakdown: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="proposed")
+    proposed_snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    validation_report: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    solver_stats: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow
+    )
+
+
+class AlternativeMove(Base):
+    __tablename__ = "alternative_moves"
+    __table_args__ = (
+        UniqueConstraint("alternative_id", "furniture_instance_id"),
+        CheckConstraint(
+            "move_type IN ('stay', 'move', 'swap')",
+            name="move_type_valid",
+        ),
+        Index("ix_alternative_moves_alternative", "alternative_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    alternative_id: Mapped[UUID] = mapped_column(
+        ForeignKey("alternatives.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    furniture_instance_id: Mapped[UUID] = mapped_column(
+        ForeignKey("furniture_instances.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    move_type: Mapped[str] = mapped_column(String(16), nullable=False)
+    from_room_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    to_room_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    from_pose: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    to_pose: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    locked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
 Index("ix_plan_versions_plan_version", PlanVersion.plan_id, PlanVersion.version_no)

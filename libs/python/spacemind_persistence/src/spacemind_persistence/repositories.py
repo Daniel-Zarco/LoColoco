@@ -288,6 +288,74 @@ class PlanRepository:
             )
         self.session.add_all(furniture)
 
+    def lock_plan(self, plan_id: UUID) -> PlanEntity:
+        plan = self.session.execute(
+            select(Plan).where(Plan.id == plan_id).with_for_update()
+        ).scalar_one_or_none()
+        if plan is None:
+            raise NotFoundError(f"no existe el plano {plan_id}")
+        return PlanEntity.model_validate(plan)
+
+    def room_id_map(self, version_id: UUID) -> dict[str, UUID]:
+        rooms = self.session.execute(
+            select(Room).where(Room.plan_version_id == version_id)
+        ).scalars()
+        return {room.canonical_id: room.id for room in rooms}
+
+    def furniture_id_map(self, version_id: UUID) -> dict[str, UUID]:
+        furniture = self.session.execute(
+            select(FurnitureInstance).where(FurnitureInstance.plan_version_id == version_id)
+        ).scalars()
+        return {item.canonical_id: item.id for item in furniture}
+
+    def furniture_lock_map(self, version_id: UUID) -> dict[str, bool]:
+        furniture = self.session.execute(
+            select(FurnitureInstance).where(FurnitureInstance.plan_version_id == version_id)
+        ).scalars()
+        return {item.canonical_id: item.locked for item in furniture}
+
+    def resolve_room_ids(
+        self,
+        version_id: UUID,
+        identifiers: list[str],
+    ) -> tuple[dict[str, UUID], list[str]]:
+        rooms = list(
+            self.session.execute(select(Room).where(Room.plan_version_id == version_id)).scalars()
+        )
+        by_canonical = {room.canonical_id: room.id for room in rooms}
+        by_uuid = {str(room.id): room.id for room in rooms}
+        resolved: dict[str, UUID] = {}
+        missing: list[str] = []
+        for identifier in identifiers:
+            room_id = by_canonical.get(identifier) or by_uuid.get(identifier)
+            if room_id is None:
+                missing.append(identifier)
+            else:
+                resolved[identifier] = room_id
+        return resolved, missing
+
+    def resolve_furniture_ids(
+        self,
+        version_id: UUID,
+        identifiers: list[str],
+    ) -> tuple[dict[str, UUID], list[str]]:
+        furniture = list(
+            self.session.execute(
+                select(FurnitureInstance).where(FurnitureInstance.plan_version_id == version_id)
+            ).scalars()
+        )
+        by_canonical = {item.canonical_id: item.id for item in furniture}
+        by_uuid = {str(item.id): item.id for item in furniture}
+        resolved: dict[str, UUID] = {}
+        missing: list[str] = []
+        for identifier in identifiers:
+            furniture_id = by_canonical.get(identifier) or by_uuid.get(identifier)
+            if furniture_id is None:
+                missing.append(identifier)
+            else:
+                resolved[identifier] = furniture_id
+        return resolved, missing
+
     def get_plan(self, plan_id: UUID) -> PlanEntity:
         return PlanEntity.model_validate(self._plan_or_error(plan_id))
 

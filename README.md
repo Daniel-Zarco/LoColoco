@@ -2,7 +2,7 @@
 
 Monorepositorio de SpaceMind, una aplicación para redistribuir mobiliario sobre planos de viviendas existentes.
 
-Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación) y **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación). La API de jobs, la persistencia de alternativas, la aceptación/versionado, la IA y el editor visual quedan fuera de esta fase.
+Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación) y **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado). La IA y el editor visual quedan fuera de esta fase.
 
 ## Stack
 
@@ -18,8 +18,8 @@ Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálog
 
 ```text
 apps/
-  api/                  FastAPI, routers P0/P1 y validación de errores
-  worker/               esqueleto del worker asíncrono
+  api/                  FastAPI, routers P0/P1/P4 y validación de errores
+  worker/               cola asíncrona, subproceso del solver y heartbeat
   web/                  aplicación Angular
 libs/
   python/               dominio, importadores, persistencia y futuras fases
@@ -35,6 +35,7 @@ docs/
   P0-STATUS.md
   P2-STATUS.md
   P3-STATUS.md
+  P4-STATUS.md
   adr/                  decisiones de arquitectura
 infra/docker/           Dockerfiles y configuración de nginx
 tests/                  pruebas unitarias, de contrato e integración
@@ -85,7 +86,7 @@ El servicio `migrate` aplica las migraciones Alembic antes de arrancar API y wor
 | Web (nginx) | http://localhost:8080 | Interfaz Angular de P0                  |
 | API         | http://localhost:8000 | `/health`, `/ready`, `/docs`            |
 | PostgreSQL  | `127.0.0.1:5432`      | `pg_isready` dentro del contenedor `db` |
-| Worker      | sin puerto            | logs de arranque y heartbeat            |
+| Worker      | sin puerto            | reclama jobs, heartbeat y ejecuta solver |
 | Migrate     | one-shot              | termina tras `alembic upgrade head`     |
 
 Endpoints de salud (sin cambios respecto a P0):
@@ -103,6 +104,15 @@ Endpoints P1 bajo `/api/v1`:
 - `GET /plan-versions/{versionId}`, `POST /plan-versions/{versionId}/validate`
 - `GET /plan-versions/{versionId}/export`
 - `GET /furniture-catalog`
+
+Endpoints P4 bajo `/api/v1`:
+
+- `POST /redistributions` → `202` con `jobId` y `redistributionId`.
+- `GET /redistributions/{id}` → estado, progreso y diagnóstico.
+- `POST /redistributions/{id}/cancel` → cancelación `202`.
+- `GET /redistributions/{id}/alternatives` → alternativas terminadas.
+- `GET /alternatives/{id}` → detalle, movimientos, score y validación.
+- `POST /alternatives/{id}/accept` → versión hija `201` tras revalidar.
 
 La web proxya `/api/*` hacia la API: `http://localhost:8080/api/health`.
 
@@ -126,7 +136,7 @@ uv run alembic upgrade head
 
 ## Datos de ejemplo
 
-El plano sintético de ejemplo está en `data/examples/apartment_3_bedrooms.json`: 3 dormitorios, 2 baños, cocina, distribuidor y salón, con 36 muebles. Referencia el catálogo `2026.10`.
+El plano de referencia válido para P2–P4 está en `data/examples/apartment_8_rooms_reference.json`: 8 habitaciones y 28 muebles. `apartment_3_bedrooms.json` se conserva como fixture de regresión geométrica de P1.
 
 Importación manual:
 
@@ -213,8 +223,16 @@ Protección de datos: las pruebas destructivas exigen una URL explícita, Postgr
 | `SPACEMIND_CATALOG_PATH`           | Ruta del catálogo JSON                  | `data/catalog/furniture-catalog.json`                                   |
 | `SPACEMIND_MAX_ROOMS_PER_PLAN`     | Límite de habitaciones por plano        | `10`                                                                    |
 | `SPACEMIND_MAX_FURNITURE_PER_PLAN` | Límite de muebles por plano             | `50`                                                                    |
-| `SPACEMIND_MIN_DIVERSITY_MM`       | Umbral futuro de diversidad             | `300`                                                                   |
+| `SPACEMIND_MIN_DIVERSITY_MM`       | Umbral por defecto de diversidad        | `300`                                                                   |
+| `SPACEMIND_DEFAULT_SOLVE_SECONDS`  | Tiempo de resolución por defecto        | `90`                                                                    |
+| `SPACEMIND_MAX_SOLVE_SECONDS`      | Tiempo máximo aceptado por petición     | `120`                                                                   |
+| `SPACEMIND_POLL_AFTER_MS`          | Intervalo sugerido de polling           | `1000`                                                                  |
 | `SPACEMIND_WORKER_POLL_SECONDS`    | Intervalo de espera del worker          | `5`                                                                     |
+| `SPACEMIND_WORKER_LOCK_TIMEOUT_SECONDS` | Recuperación de jobs sin heartbeat | `30`                                                                    |
+| `SPACEMIND_WORKER_HEARTBEAT_SECONDS` | Heartbeat del worker                  | `5`                                                                     |
+| `SPACEMIND_WORKER_BACKOFF_SECONDS` | Backoff de reintentos                   | `5`                                                                     |
+| `SPACEMIND_WORKER_MAX_ATTEMPTS`    | Intentos máximos                        | `2`                                                                     |
+| `SPACEMIND_WORKER_HARD_TIMEOUT_MARGIN_SECONDS` | Margen del tope duro del subproceso | `30`                                                        |
 
 No se usan secretos reales en el repositorio. `.env` está excluido por `.gitignore`.
 
@@ -230,10 +248,25 @@ Incluido:
 - API de proyectos, importación, consulta, validación, exportación e historial de versiones.
 - Datos de ejemplo y pruebas unitarias, de contrato e integración.
 
-Fuera de alcance:
+Fuera del alcance de P1:
 
 - Solver, optimización, propuestas, jobs de redistribución, IA y editor visual.
 - Autenticación y despliegue remoto.
+
+## Alcance P4
+
+Incluido:
+
+- Jobs asíncronos en PostgreSQL con reclamación atómica, heartbeat y reintentos.
+- Worker con subproceso del solver, cancelación, timeout duro y recuperación tras reinicio.
+- API de generación, estado, alternativas, cancelación y aceptación.
+- Persistencia de diagnósticos, snapshots, movimientos y validación.
+- Revalidación geométrica y creación de versión hija inmutable al aceptar.
+
+Fuera de alcance:
+
+- Editor SVG, comparación visual y cliente Angular (P5).
+- Importación automática, IA y valoración aprendida (P8).
 
 ## Solución de problemas
 
@@ -249,3 +282,5 @@ Fuera de alcance:
 - P0: [`docs/P0-STATUS.md`](docs/P0-STATUS.md).
 - P1: [`docs/P1-STATUS.md`](docs/P1-STATUS.md).
 - P2: [`docs/P2-STATUS.md`](docs/P2-STATUS.md).
+- P3: [`docs/P3-STATUS.md`](docs/P3-STATUS.md).
+- P4: [`docs/P4-STATUS.md`](docs/P4-STATUS.md).

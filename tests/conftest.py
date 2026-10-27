@@ -27,10 +27,14 @@ def sample_plan(sample_plan_data: dict[str, Any]) -> PlanDocument:
     return PlanDocument.model_validate(sample_plan_data)
 
 
+@pytest.fixture(scope="session")
+def reference_plan_data() -> dict[str, Any]:
+    return json.loads(REFERENCE_PLAN.read_text(encoding="utf-8"))
+
+
 @pytest.fixture
-def reference_plan() -> PlanDocument:
-    data = json.loads(REFERENCE_PLAN.read_text(encoding="utf-8"))
-    return PlanDocument.model_validate(data)
+def reference_plan(reference_plan_data: dict[str, Any]) -> PlanDocument:
+    return PlanDocument.model_validate(reference_plan_data)
 
 
 @pytest.fixture(scope="session")

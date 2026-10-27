@@ -1,4 +1,6 @@
+import sys
 import threading
+import time
 
 import pytest
 from spacemind_worker import main as worker
@@ -57,6 +59,38 @@ def test_run_worker_exits_when_stop_event_is_set(
     stop_event.set()
 
     assert worker.run_worker(engine, poll_seconds=1, stop_event=stop_event) == 0
+
+
+def test_solver_subprocess_hard_timeout() -> None:
+    started = time.monotonic()
+    result = worker.run_solver_process(
+        {},
+        hard_timeout_seconds=0.2,
+        status_callback=lambda: "running",
+        command=[sys.executable, "-c", "import time; time.sleep(5)"],
+    )
+
+    assert result.outcome == "timeout"
+    assert result.result is None
+    assert time.monotonic() - started < 3
+
+
+def test_solver_subprocess_cancellation_and_stop() -> None:
+    cancelled = worker.run_solver_process(
+        {},
+        hard_timeout_seconds=5,
+        status_callback=lambda: "cancelled",
+        command=[sys.executable, "-c", "import time; time.sleep(5)"],
+    )
+    stopped = worker.run_solver_process(
+        {},
+        hard_timeout_seconds=5,
+        status_callback=lambda: "stopping",
+        command=[sys.executable, "-c", "import time; time.sleep(5)"],
+    )
+
+    assert cancelled.outcome == "cancelled"
+    assert stopped.outcome == "stopped"
 
 
 def test_main_builds_engine_and_runs(monkeypatch: pytest.MonkeyPatch) -> None:

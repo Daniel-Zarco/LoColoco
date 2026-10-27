@@ -5,7 +5,7 @@
 | Fecha | 2026-10-26 |
 | Estado | Completado para el alcance P3 |
 | Alcance | Librería independiente: candidatos, CP-SAT, scoring fijo, alternativas, diversidad, validación y diagnósticos |
-| P4 | No iniciado |
+| P4 | Completado posteriormente; ver `P4-STATUS.md` |
 | P6 / P7 | Swap de producto/export y endurecimiento pendientes |
 
 ## 1. Frontera P3 / P4
@@ -101,4 +101,4 @@ El test de conflicto conjunto usa dos muebles que caben individualmente, confirm
 
 ## 6. Estado
 
-P3 queda **completado para el alcance de librería**. Los criterios de salida de PLAN se cumplen: fixtures con soluciones conocidas, bloqueados inamovibles, determinismo sin timeout, puntuaciones y diversidad. No se implementaron API, persistencia, jobs, cancelación, aceptación/versionado ni UI porque pertenecen a P4/P5.
+P3 queda **completado para el alcance de librería**. Los criterios de salida de PLAN se cumplen: fixtures con soluciones conocidas, bloqueados inamovibles, determinismo sin timeout, puntuaciones y diversidad. API, persistencia, jobs, cancelación y aceptación/versionado se implementaron posteriormente en P4; la UI pertenece a P5.
