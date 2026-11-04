@@ -101,6 +101,37 @@ export class OptimizationDialogComponent {
         return 'Procesando…';
     }
   });
+  protected readonly resultSummary = computed(() => {
+    const count = this.store.alternatives().length;
+    const alternatives = count === 1 ? '1 alternativa' : `${count} alternativas`;
+    const status = this.store.state()?.resultStatus;
+    const label =
+      status === 'complete'
+        ? 'completado'
+        : status === 'partial'
+          ? 'parcial'
+          : status === 'infeasible'
+            ? 'sin propuestas'
+            : 'sin resultado';
+    return `${alternatives} · ${label}`;
+  });
+  protected readonly jobSummary = computed(() => {
+    const state = this.store.state();
+    const label =
+      state?.status === 'queued'
+        ? 'En cola'
+        : state?.status === 'running'
+          ? 'En curso'
+          : state?.status === 'succeeded'
+            ? 'Completado'
+            : state?.status === 'cancelled'
+              ? 'Cancelado'
+              : state?.status === 'failed'
+                ? 'Fallido'
+                : 'Sin estado';
+    const mode = state?.mode === 'swap' ? 'intercambio' : 'redistribución';
+    return `${label} · ${mode} · ${state?.progress ?? 0}%`;
+  });
 
   constructor() {
     effect(() => {
@@ -148,6 +179,21 @@ export class OptimizationDialogComponent {
 
   protected accept(): void {
     this.store.acceptSelected();
+  }
+
+  protected acceptAlternative(alternative: AlternativeDto): void {
+    this.store.acceptAlternative(alternative.id);
+  }
+
+  protected warningCount(alternative: AlternativeDto): number {
+    return (
+      alternative.validation.quality_violations.length +
+      alternative.validation.hard_violations.length
+    );
+  }
+
+  protected isBest(alternative: AlternativeDto): boolean {
+    return alternative.rank === 1;
   }
 
   protected updateAlternatives(event: Event): void {

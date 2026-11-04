@@ -18,6 +18,24 @@ export class WorkspaceBarComponent {
   protected readonly canSave = computed(
     () => this.workspace.canSave() && this.editor.hasChanges() && !this.workspace.busy(),
   );
+  protected readonly saveState = computed<{ label: string; tone: string }>(() => {
+    if (this.workspace.mode() === 'demo') {
+      return { label: 'Demo local', tone: 'demo' };
+    }
+    if (this.editor.readOnly()) {
+      return { label: 'Solo lectura', tone: 'readonly' };
+    }
+    if (this.workspace.busy()) {
+      return { label: 'Procesando…', tone: 'busy' };
+    }
+    if (this.editor.hasChanges()) {
+      return { label: 'Cambios sin guardar', tone: 'dirty' };
+    }
+    return {
+      label: this.workspace.activeVersion() === null ? 'Sin versión' : 'Guardado',
+      tone: 'saved',
+    };
+  });
 
   protected changeProject(event: Event): void {
     const select = event.target as HTMLSelectElement;
@@ -79,6 +97,13 @@ export class WorkspaceBarComponent {
 
   protected loadDemo(): void {
     this.workspace.loadLocalDemo().subscribe();
+  }
+
+  protected resetPlan(): void {
+    if (this.editor.readOnly() || !this.editor.hasChanges()) {
+      return;
+    }
+    this.editor.reset();
   }
 
   protected clearError(): void {

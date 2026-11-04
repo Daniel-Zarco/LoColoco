@@ -42,7 +42,7 @@ export function toApiError(error: unknown): ApiError {
     return new ApiError(
       error.status === 0
         ? 'No se pudo conectar con la API de LoColoco.'
-        : `La API respondi? con el estado ${error.status}.`,
+        : `La API respondió con el estado ${error.status}.`,
       { status: error.status },
     );
   }

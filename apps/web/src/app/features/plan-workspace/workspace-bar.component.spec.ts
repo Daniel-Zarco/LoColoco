@@ -89,7 +89,8 @@ describe('WorkspaceBarComponent', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('API · PostgreSQL');
+    expect(root.querySelector('.version-badge')?.textContent).toContain('v2');
+    expect(root.querySelector('.save-state')?.textContent).toContain('Cambios sin guardar');
     expect(root.textContent).toContain('Historial · 2 versiones');
     const save = root.querySelector('.primary-action') as HTMLButtonElement;
     expect(save.textContent).toContain('Guardar versión');
@@ -191,7 +192,8 @@ describe('WorkspaceBarComponent', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
 
-    expect(root.textContent).toContain('Demo local · sin persistencia');
+    expect(root.textContent).toContain('Modo demo local');
+    expect(root.textContent).toContain('no se guardan');
     const publish = Array.from(root.querySelectorAll('button')).find((button) =>
       button.textContent?.includes('Publicar demo en API'),
     );

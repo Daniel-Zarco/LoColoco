@@ -39,6 +39,10 @@ export class FurnitureInspectorComponent {
     this.store.toggleLock();
   }
 
+  protected closePanel(): void {
+    this.store.selectFurniture(null);
+  }
+
   protected dimensionValue(field: EditorDimensionField): number {
     const furniture = this.store.selectedFurniture();
     if (furniture === null) {

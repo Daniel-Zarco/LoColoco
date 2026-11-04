@@ -2,7 +2,7 @@
 
 Monorepositorio de LoColoco, una aplicación para redistribuir mobiliario sobre planos de viviendas existentes.
 
-Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación), **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado), **P5 editor visual implementado** (SVG, edición local de mobiliario, undo/redo, zoom/pan y responsive), **P6 implementado** (carga API/demo, guardado versionado, jobs, comparación, aceptación, swap, export e historial) y **P7 implementado** (E2E, rendimiento, accesibilidad, seguridad, dependencias y arranque limpio). La IA de P8 queda fuera del MVP.
+Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación), **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado), **P5 editor visual implementado** (SVG, edición local de mobiliario, undo/redo, zoom/pan y responsive), **P6 implementado** (carga API/demo, guardado versionado, jobs, comparación, aceptación, swap, export e historial) y **P7 implementado** (E2E, rendimiento, accesibilidad, seguridad, dependencias y arranque limpio) y **3D Fases 1 y 2 implementadas** (visor de solo lectura con Three.js, mobiliario procedural realista, materiales, paredes inteligentes y carga diferida). La IA de P8 queda fuera del MVP.
 
 > Nota de compatibilidad: la base de datos, el rol, la contraseña y el volumen PostgreSQL conservan el nombre técnico `spacemind` para no perder datos. Consulta [`docs/RENAMING.md`](docs/RENAMING.md).
 
@@ -41,8 +41,13 @@ docs/
   P5-STATUS.md
   P6-STATUS.md
   P7-STATUS.md
+  UI-REDESIGN.md
+  3D-ROADMAP.md
+  3D-PHASE1.md
+  3D-PHASE2.md
   RENAMING.md
   adr/                  decisiones de arquitectura
+  evidence/             capturas de UI, 3D y rediseño
 infra/docker/           Dockerfiles y configuración de nginx
 tests/                  pruebas unitarias, de contrato e integración
 ```
@@ -360,3 +365,7 @@ Fuera del alcance de P7:
 - P5: [`docs/P5-STATUS.md`](docs/P5-STATUS.md).
 - P6: [`docs/P6-STATUS.md`](docs/P6-STATUS.md).
 - P7: [`docs/P7-STATUS.md`](docs/P7-STATUS.md).
+- Rediseño UI/UX: [`docs/UI-REDESIGN.md`](docs/UI-REDESIGN.md).
+- 3D Fase 1: [`docs/3D-PHASE1.md`](docs/3D-PHASE1.md).
+- 3D Fase 2: [`docs/3D-PHASE2.md`](docs/3D-PHASE2.md).
+- Roadmap 3D: [`docs/3D-ROADMAP.md`](docs/3D-ROADMAP.md).

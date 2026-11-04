@@ -61,7 +61,7 @@ export async function openSeededProject(page: Page, seeded: SeededProject): Prom
   await expect(page.locator('app-plan-editor')).toBeVisible();
   await page.locator('.workspace-bar select').first().selectOption(seeded.projectId);
   await expect(page.locator('.version-badge')).toHaveText(/v1/);
-  await expect(page.locator('.mode-badge')).toContainText('API');
+  await expect(page.locator('.connection-badge')).toContainText('API conectada');
 }
 
 export async function selectFurniture(page: Page): Promise<void> {
@@ -74,21 +74,23 @@ export async function selectFurniture(page: Page): Promise<void> {
 export async function toggleLockAndSave(page: Page): Promise<void> {
   await selectFurniture(page);
   await page.locator('.lock-button').click();
-  await expect(page.locator('.changes-badge')).toBeVisible();
+  await expect(page.locator('.save-state[data-tone="dirty"]')).toBeVisible();
   await page.getByRole('button', { name: 'Guardar versión' }).click();
   await expect(page.locator('.version-badge')).toHaveText(/v2/);
-  await expect(page.locator('.changes-badge')).toHaveCount(0);
+  await expect(page.locator('.save-state[data-tone="dirty"]')).toHaveCount(0);
 }
 
 export async function selectRooms(page: Page, names: string[]): Promise<void> {
   for (const name of names) {
     await page.locator('.room-card').filter({ hasText: name }).click();
   }
-  await expect(page.locator('.toolbar-status')).toContainText(`${names.length} de 2 habitaciones`);
+  await expect(page.locator('.selection-status')).toContainText(
+    `${names.length} de 2 espacios seleccionados`,
+  );
 }
 
 export async function openGeneration(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Generar alternativas' }).click();
+  await page.getByRole('button', { name: 'Generar distribuciones' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 }
 
@@ -104,7 +106,7 @@ export async function generate(page: Page): Promise<void> {
 
 export async function waitForAlternatives(page: Page): Promise<void> {
   await expect(page.locator('.alternative-card').first()).toBeVisible({ timeout: 180_000 });
-  await expect(page.locator('app-plan-preview')).toHaveCount(2);
+  await expect(page.locator('.comparison-grid app-plan-preview')).toHaveCount(2);
   await expect(page.locator('.diff-panel')).toBeVisible();
 }
 

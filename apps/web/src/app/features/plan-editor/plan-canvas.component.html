@@ -1,4 +1,4 @@
-<div class="canvas-shell" [class.pan-mode]="store.panMode()">
+<div #canvasShell class="canvas-shell" [class.pan-mode]="store.panMode()">
   <svg
     #canvas
     class="plan-canvas"
@@ -17,7 +17,7 @@
         <path class="grid-line" d="M 500 0 L 0 0 0 500" />
       </pattern>
       <filter id="furniture-shadow" x="-20%" y="-20%" width="140%" height="140%">
-        <feDropShadow dx="0" dy="20" stdDeviation="22" flood-opacity="0.16" />
+        <feDropShadow dx="0" dy="18" stdDeviation="24" flood-opacity="0.13" />
       </filter>
     </defs>
 
@@ -45,12 +45,6 @@
             (click)="onRoomClick($event, view.room)"
             (keydown)="onRoomKeydown($event, view.room)"
           />
-          <text class="room-label" [attr.x]="view.labelX" [attr.y]="view.labelY - 60">
-            {{ view.room.name }}
-          </text>
-          <text class="room-meta" [attr.x]="view.labelX" [attr.y]="view.labelY + 130">
-            {{ view.areaM2 }} m²
-          </text>
         </g>
       }
     </g>
@@ -126,8 +120,8 @@
               [attr.y]="-view.depth / 2"
               [attr.width]="view.width"
               [attr.height]="view.depth"
-              rx="60"
-              ry="60"
+              rx="58"
+              ry="58"
               filter="url(#furniture-shadow)"
             />
             <rect
@@ -136,9 +130,17 @@
               [attr.y]="-view.depth / 2 + 55"
               [attr.width]="insetDimension(view.width, 55)"
               [attr.height]="insetDimension(view.depth, 55)"
-              rx="42"
-              ry="42"
+              rx="40"
+              ry="40"
             />
+            @if (view.selected) {
+              <g class="selection-handles" aria-hidden="true">
+                <circle [attr.cx]="-view.width / 2" [attr.cy]="-view.depth / 2" r="42" />
+                <circle [attr.cx]="view.width / 2" [attr.cy]="-view.depth / 2" r="42" />
+                <circle [attr.cx]="-view.width / 2" [attr.cy]="view.depth / 2" r="42" />
+                <circle [attr.cx]="view.width / 2" [attr.cy]="view.depth / 2" r="42" />
+              </g>
+            }
             @if (view.showLabel) {
               <text
                 class="furniture-label"
@@ -165,37 +167,157 @@
         }
       </g>
     }
+
+    <g class="room-labels-layer" aria-hidden="true">
+      @for (view of roomViews(); track view.room.id) {
+        <g class="room-label-group" [class.selected]="view.selected">
+          <text class="room-label" [attr.x]="view.labelX" [attr.y]="view.labelY - 60">
+            {{ view.room.name }}
+          </text>
+          <text class="room-meta" [attr.x]="view.labelX" [attr.y]="view.labelY + 130">
+            {{ view.areaM2 }} m²
+          </text>
+        </g>
+      }
+    </g>
   </svg>
 
-  <div class="canvas-tools" aria-label="Controles del visor">
+  @if (!optimization.canStart()) {
+    <p class="dock-reason" role="status">{{ optimization.blockingReason() }}</p>
+  }
+
+  <div #canvasToolbar class="canvas-tools" role="toolbar" aria-label="Herramientas del plano">
+    <div class="tool-group">
+      <button
+        type="button"
+        class="tool-button"
+        [class.active]="store.panMode()"
+        [attr.aria-pressed]="store.panMode()"
+        aria-label="Mover la vista"
+        data-tooltip="Mover vista"
+        (click)="store.togglePanMode()"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M7 9V5.7a1.3 1.3 0 0 1 2.6 0V8m0-3.1a1.3 1.3 0 0 1 2.6 0V8m0-2.4a1.3 1.3 0 0 1 2.6 0v4.7c0 3.2-2 5.2-5 5.2-2.2 0-3.5-1.1-4.5-2.7l-1.6-2.6a1.3 1.3 0 0 1 2.2-1.4L7 10.2"
+          />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="tool-button"
+        [disabled]="!store.canUndo()"
+        [attr.title]="store.undoLabel()"
+        aria-label="Deshacer"
+        data-tooltip="Deshacer"
+        aria-keyshortcuts="Control+Z"
+        (click)="store.undo()"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M8 5.5L4.5 9 8 12.5M4.5 9H12a4 4 0 0 1 0 8h-2" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="tool-button"
+        [disabled]="!store.canRedo()"
+        [attr.title]="store.redoLabel()"
+        aria-label="Rehacer"
+        data-tooltip="Rehacer"
+        aria-keyshortcuts="Control+Shift+Z"
+        (click)="store.redo()"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M12 5.5L15.5 9 12 12.5M15.5 9H8a4 4 0 0 0 0 8h2" />
+        </svg>
+      </button>
+    </div>
+
+    @if (store.selectedFurniture(); as furniture) {
+      <div class="tool-group contextual">
+        <button
+          type="button"
+          class="tool-button"
+          [disabled]="furniture.locked"
+          aria-label="Girar mueble 90 grados"
+          data-tooltip="Girar 90°"
+          (click)="rotateSelected()"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M15.5 8.5A5.5 5.5 0 1 0 16 12M15.5 4.5v4h-4" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="tool-button"
+          [class.active]="furniture.locked"
+          [attr.aria-pressed]="furniture.locked"
+          [attr.aria-label]="furniture.locked ? 'Desbloquear mueble' : 'Bloquear mueble'"
+          [attr.data-tooltip]="furniture.locked ? 'Desbloquear' : 'Bloquear'"
+          (click)="toggleSelectedLock()"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="5" y="9" width="10" height="8" rx="2" />
+            @if (furniture.locked) {
+              <path d="M7 9V6.8a3 3 0 0 1 6 0V9" />
+            } @else {
+              <path d="M7 9V6.8a3 3 0 0 1 5.7-1.3" />
+            }
+          </svg>
+        </button>
+      </div>
+    }
+
+    <div class="tool-group zoom-group" aria-label="Nivel de zoom">
+      <button
+        type="button"
+        class="tool-button compact"
+        aria-label="Alejar"
+        data-tooltip="Alejar"
+        (click)="zoomOut()"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10" /></svg>
+      </button>
+      <span class="zoom-value" aria-live="polite">{{ zoomPercent() }}</span>
+      <button
+        type="button"
+        class="tool-button compact"
+        aria-label="Acercar"
+        data-tooltip="Acercar"
+        (click)="zoomIn()"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5v10M5 10h10" /></svg>
+      </button>
+      <button
+        type="button"
+        class="tool-button compact"
+        aria-label="Ajustar a pantalla"
+        data-tooltip="Ajustar plano"
+        (click)="fit()"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4" />
+        </svg>
+      </button>
+    </div>
+
+    <span class="tool-divider" aria-hidden="true"></span>
+
     <button
       type="button"
-      class="tool-button pan-button"
-      [class.active]="store.panMode()"
-      [attr.aria-pressed]="store.panMode()"
-      aria-label="Mover la vista"
-      title="Mover la vista"
-      (click)="store.togglePanMode()"
+      class="generate-action"
+      [disabled]="!optimization.canStart()"
+      aria-label="Generar distribuciones"
+      (click)="openOptimization()"
     >
-      Mover
-    </button>
-    <div class="zoom-cluster">
-      <button type="button" aria-label="Alejar" title="Alejar" (click)="zoomOut()">−</button>
-      <span class="zoom-value" aria-live="polite">{{ zoomPercent() }}</span>
-      <button type="button" aria-label="Acercar" title="Acercar" (click)="zoomIn()">+</button>
-    </div>
-    <button type="button" class="tool-button" aria-label="Ajustar a pantalla" (click)="fit()">
-      Ajustar
+      <span class="generate-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20">
+          <path
+            d="M10 2.5l1.6 4.2L16 8.3l-4.4 1.6L10 14l-1.6-4.1L4 8.3l4.4-1.6zM15.5 13l.7 1.7 1.8.7-1.8.7-.7 1.7-.7-1.7-1.8-.7 1.8-.7z"
+          />
+        </svg>
+      </span>
+      Generar distribuciones
     </button>
   </div>
-
-  <div class="canvas-status" aria-live="polite">
-    <span>{{ planSizeLabel() }}</span>
-    <span class="status-divider"></span>
-    <span>{{ roomCount() }} hab. seleccionadas</span>
-  </div>
-
-  <p class="canvas-hint">
-    Arrastra los muebles · Rueda o pellizco para zoom · «Mover» para desplazar el plano
-  </p>
 </div>

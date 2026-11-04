@@ -110,10 +110,10 @@ export class OptimizationStore {
     }
     const rooms = this.editor.selectedRoomIds().length;
     if (rooms === 0) {
-      return 'Selecciona una habitación; para swap, selecciona exactamente dos.';
+      return 'Selecciona un espacio; para intercambiar, selecciona exactamente dos.';
     }
     if (this.options().mode === 'swap' && rooms !== 2) {
-      return 'El modo swap requiere exactamente dos habitaciones.';
+      return 'El modo de intercambio requiere exactamente dos espacios.';
     }
     return null;
   });
@@ -255,10 +255,18 @@ export class OptimizationStore {
 
   acceptSelected(): void {
     const alternative = this.selectedAlternative();
+    if (alternative !== null) {
+      this.acceptAlternative(alternative.id);
+    }
+  }
+
+  acceptAlternative(alternativeId: string): void {
+    const alternative = this.alternatives().find((item) => item.id === alternativeId);
     const planId = this.workspace.selectedPlanId();
-    if (alternative === null || planId === null) {
+    if (alternative === undefined || planId === null) {
       return;
     }
+    this.selectAlternative(alternative.id);
     if (!this.workspace.confirmDiscard('aceptar la alternativa')) {
       return;
     }

@@ -164,8 +164,8 @@ describe('OptimizationDialogComponent', () => {
     const dialog = root.querySelector('[role="dialog"]');
     expect(dialog?.getAttribute('aria-modal')).toBe('true');
     expect(root.textContent).toContain('Generar alternativas');
-    expect(root.textContent).toContain('Redistribuir en las habitaciones seleccionadas');
-    expect(root.textContent).toContain('1 habitaciones');
+    expect(root.textContent).toContain('Redistribuir');
+    expect(root.textContent).toContain('1 de 2 espacios');
     expect(root.textContent).toContain('Generar con worker');
   });
 
@@ -182,7 +182,8 @@ describe('OptimizationDialogComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelectorAll('.alternative-card')).toHaveLength(1);
     expect(root.querySelector('.score')?.textContent).toContain('88.4');
-    expect(root.querySelectorAll('app-plan-preview')).toHaveLength(2);
+    expect(root.querySelectorAll('.alternative-card app-plan-preview')).toHaveLength(1);
+    expect(root.querySelectorAll('.comparison-grid app-plan-preview')).toHaveLength(2);
     expect(root.textContent).toContain('Sofá');
     expect(root.textContent).toContain('Cambia de posición');
     expect(root.textContent).toContain('Aceptar como nueva versión');
@@ -236,7 +237,7 @@ describe('OptimizationDialogComponent', () => {
     store.phase.set('failed');
     store.state.set({ ...state, status: 'running', progress: 30, resultStatus: null });
     store.redistributionId.set(state.id);
-    store.error.set(new ApiError('No hay conexi?n con la API.', { status: 0 }));
+    store.error.set(new ApiError('No hay conexión con la API.', { status: 0 }));
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     const retry = vi.spyOn(store, 'retryPolling');

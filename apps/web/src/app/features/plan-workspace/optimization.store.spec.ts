@@ -311,7 +311,7 @@ describe('OptimizationStore', () => {
         () =>
           new HttpErrorResponse({
             status: 409,
-            error: { code: 'CONFLICT', detail: 'La versi?n base ya no es la cabeza.' },
+            error: { code: 'CONFLICT', detail: 'La versión base ya no es la cabeza.' },
           }),
       ),
     );
@@ -402,7 +402,7 @@ describe('OptimizationStore', () => {
     store.setMode('swap');
 
     expect(store.canStart()).toBe(false);
-    expect(store.blockingReason()).toContain('swap');
+    expect(store.blockingReason()).toContain('intercambio');
     store.start();
     expect(api.createRedistribution).not.toHaveBeenCalled();
   });

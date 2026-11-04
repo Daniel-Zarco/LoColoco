@@ -1,107 +1,158 @@
 @if (store.plan(); as plan) {
   <div class="editor-shell">
-    <header class="app-header">
+    <header class="topbar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <div>
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <div class="brand-copy">
           <strong>LoColoco</strong>
-          <span>Editor de mobiliario</span>
+          <span>Interior planning</span>
         </div>
       </div>
 
-      <div class="plan-heading">
-        <p class="eyebrow">Plano de trabajo</p>
-        <h1>{{ plan.name }}</h1>
-        <p class="plan-meta">
-          {{ plan.rooms.length }} habitaciones · {{ plan.furniture.length }} muebles · esquema
-          {{ plan.schemaVersion }}
-        </p>
-      </div>
-
-      <div class="header-actions">
-        <span class="local-badge">
-          {{ workspace.mode() === 'demo' ? 'Demo local' : 'API · ' + workspace.versionLabel() }}
-        </span>
+      <div class="topbar-right">
+        <div class="view-switcher" role="group" aria-label="Vista del plano">
+          <button
+            type="button"
+            [class.active]="viewMode() === '2d'"
+            [attr.aria-pressed]="viewMode() === '2d'"
+            (click)="setViewMode('2d')"
+          >
+            2D
+          </button>
+          <button
+            type="button"
+            [class.active]="viewMode() === '3d'"
+            [attr.aria-pressed]="viewMode() === '3d'"
+            (click)="setViewMode('3d')"
+          >
+            3D
+          </button>
+        </div>
         @if (store.readOnly()) {
           <span class="readonly-badge">Solo lectura</span>
         }
-        @if (store.hasChanges()) {
-          <span class="changes-badge">Cambios sin guardar</span>
-        }
-        <button
-          type="button"
-          class="secondary-button"
-          [disabled]="!store.hasChanges() || store.readOnly()"
-          (click)="resetPlan()"
+        <span
+          class="connection-badge"
+          [class.demo]="workspace.mode() === 'demo'"
+          [class.offline]="!workspace.apiAvailable()"
         >
-          Restablecer
-        </button>
+          <i aria-hidden="true"></i>
+          {{
+            !workspace.apiAvailable()
+              ? 'Sin conexión'
+              : workspace.mode() === 'demo'
+                ? 'Demo local'
+                : 'API conectada'
+          }}
+        </span>
       </div>
     </header>
 
     <app-workspace-bar />
 
-    <div class="toolbar" role="toolbar" aria-label="Herramientas del editor">
-      <div class="toolbar-group">
+    <main
+      class="workspace-frame"
+      [class.spaces-collapsed]="!leftPanelOpen()"
+      [class.spaces-open]="leftPanelOpen()"
+    >
+      @if (compactViewport() && leftPanelOpen()) {
         <button
           type="button"
-          class="icon-text-button optimize-button"
-          aria-label="Generar alternativas"
-          (click)="openOptimization()"
-        >
-          <span aria-hidden="true" class="tool-glyph">✦</span>
-          Generar
-        </button>
-        <button
-          type="button"
-          class="icon-text-button"
-          [disabled]="!store.canUndo()"
-          [attr.title]="store.undoLabel()"
-          aria-label="Deshacer"
-          aria-keyshortcuts="Control+Z"
-          (click)="store.undo()"
-        >
-          <span aria-hidden="true" class="tool-glyph">↶</span>
-          Deshacer
-        </button>
-        <button
-          type="button"
-          class="icon-text-button"
-          [disabled]="!store.canRedo()"
-          [attr.title]="store.redoLabel()"
-          aria-label="Rehacer"
-          aria-keyshortcuts="Control+Shift+Z"
-          (click)="store.redo()"
-        >
-          <span aria-hidden="true" class="tool-glyph">↷</span>
-          Rehacer
-        </button>
+          class="drawer-scrim"
+          aria-label="Cerrar panel de espacios"
+          (click)="closeLeftPanel()"
+        ></button>
+      }
+
+      <div
+        #spacesDrawer
+        id="spaces-panel"
+        class="spaces-drawer"
+        [attr.aria-hidden]="leftPanelOpen() ? null : 'true'"
+        [attr.inert]="leftPanelOpen() ? null : ''"
+      >
+        <app-room-picker (collapse)="closeLeftPanel()" />
       </div>
 
-      <p class="toolbar-caption">
-        Arrastra para mover · <kbd>R</kbd> rota · <kbd>L</kbd> bloquea · flechas ajustan
-      </p>
+      <section
+        class="canvas-area"
+        [class.inspector-open]="store.selectedFurniture() !== null"
+        aria-label="Lienzo del plano"
+      >
+        <app-plan-canvas
+          [safeTop]="canvasSafeTop()"
+          [safeBottom]="canvasSafeBottom()"
+          [class.inspector-open]="store.selectedFurniture() !== null"
+          [class.view-hidden]="viewMode() === '3d'"
+        />
 
-      <span class="toolbar-status">
-        {{ store.selectedRoomLabel() }}
-        @if (store.selectedFurniture(); as furniture) {
-          · {{ furniture.label }} seleccionado
+        @if (viewMode() === '3d') {
+          @defer (on immediate) {
+            <app-plan-3d [plan]="plan" (exit2d)="setViewMode('2d')" />
+          } @placeholder {
+            <div class="viewer3d-placeholder" role="status">
+              <span class="viewer3d-placeholder-mark" aria-hidden="true"></span>
+              <span>Preparando la vista 3D…</span>
+            </div>
+          } @loading {
+            <div class="viewer3d-placeholder" role="status">
+              <span class="viewer3d-placeholder-mark" aria-hidden="true"></span>
+              <span>Cargando el visor 3D…</span>
+            </div>
+          } @error {
+            <div class="viewer3d-placeholder error" role="alert">
+              <span>No se pudo cargar la vista 3D. Vuelve a 2D para continuar.</span>
+              <button type="button" (click)="setViewMode('2d')">Volver a 2D</button>
+            </div>
+          }
         }
-      </span>
-    </div>
 
-    <main class="workspace">
-      <app-room-picker />
+        @if (viewMode() === '2d') {
+          @if (!leftPanelOpen()) {
+            <button
+              #spacesToggle
+              type="button"
+              class="spaces-toggle"
+              aria-label="Abrir panel de espacios"
+              aria-controls="spaces-panel"
+              aria-expanded="false"
+              (click)="openLeftPanel()"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3.5 5.5h13v9h-13zM8 5.5v9" />
+              </svg>
+              <span>Espacios</span>
+              <b>{{ store.selectedRoomIds().length }}/2</b>
+            </button>
+          }
 
-      <section class="canvas-panel" aria-label="Lienzo del plano">
-        <app-plan-canvas />
+          <div class="canvas-heading">
+            <span class="plan-indicator" aria-hidden="true"></span>
+            <h1 [title]="plan.name">{{ plan.name }}</h1>
+            <span class="canvas-meta">
+              {{ plan.rooms.length }} esp. · {{ plan.furniture.length }} piezas
+            </span>
+            <span class="selection-status" aria-live="polite">
+              <span aria-hidden="true">{{ store.selectedRoomIds().length }}/2</span>
+              <span class="sr-only">
+                {{ store.selectedRoomIds().length }} de 2 espacios seleccionados
+              </span>
+            </span>
+          </div>
+
+          @if (store.selectedFurniture()) {
+            <div class="inspector-float">
+              <app-furniture-inspector />
+            </div>
+          }
+        }
 
         @if (store.notice(); as notice) {
           <div
             class="editor-notice"
             [attr.data-kind]="notice.kind"
-            role="status"
-            aria-live="polite"
+            [attr.role]="notice.kind === 'error' ? 'alert' : 'status'"
+            [attr.aria-live]="notice.kind === 'error' ? 'assertive' : 'polite'"
           >
             <span class="notice-indicator" aria-hidden="true"></span>
             <span>{{ notice.message }}</span>
@@ -109,14 +160,7 @@
           </div>
         }
       </section>
-
-      <app-furniture-inspector />
     </main>
-
-    <footer class="editor-footer">
-      <span>Los muros, huecos y habitaciones no se pueden modificar.</span>
-      <span>Los cambios son locales; la validación definitiva se ejecuta en el servidor.</span>
-    </footer>
 
     <app-optimization-dialog />
   </div>

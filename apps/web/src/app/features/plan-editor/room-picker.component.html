@@ -2,13 +2,25 @@
   <div class="panel-heading">
     <div>
       <p class="eyebrow">Alcance</p>
-      <h2 id="rooms-title">Habitaciones</h2>
+      <h2 id="rooms-title">Espacios</h2>
     </div>
-    <span class="selection-counter">{{ store.selectedRoomIds().length }}/2</span>
+    <div class="heading-actions">
+      <span class="selection-counter">{{ store.selectedRoomIds().length }}/2</span>
+      <button
+        type="button"
+        class="panel-close"
+        aria-label="Cerrar panel de espacios"
+        (click)="closePanel()"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
+      </button>
+    </div>
   </div>
 
   <p class="panel-copy">
-    Selecciona una o dos estancias. La estructura, muros y huecos son de solo lectura.
+    Elige una o dos estancias para acotar la redistribución. La estructura del plano no se edita.
   </p>
 
   <div class="room-list">
@@ -25,7 +37,11 @@
           <strong>{{ card.room.name }}</strong>
           <small>{{ card.typeLabel }} · {{ card.areaM2 }} m²</small>
         </span>
-        <span class="room-check" aria-hidden="true">{{ card.selected ? '✓' : '' }}</span>
+        @if (card.selected) {
+          <span class="room-check" aria-hidden="true">
+            <svg viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 5.8" /></svg>
+          </span>
+        }
       </button>
     }
   </div>
@@ -39,41 +55,55 @@
     Limpiar selección
   </button>
 
-  <fieldset class="layers">
-    <legend>Capas visibles</legend>
-    <label>
-      <input
-        type="checkbox"
-        [checked]="store.layers().walls"
-        (change)="store.toggleLayer('walls')"
-      />
-      Muros
-    </label>
-    <label>
-      <input
-        type="checkbox"
-        [checked]="store.layers().openings"
-        (change)="store.toggleLayer('openings')"
-      />
-      Puertas y ventanas
-    </label>
-    <label>
-      <input
-        type="checkbox"
-        [checked]="store.layers().furniture"
-        (change)="store.toggleLayer('furniture')"
-      />
-      Mobiliario
-    </label>
-    <label>
-      <input type="checkbox" [checked]="store.layers().grid" (change)="store.toggleLayer('grid')" />
-      Rejilla de 500 mm
-    </label>
-    <label>
-      <input type="checkbox" [checked]="store.layers().snap" (change)="store.toggleLayer('snap')" />
-      Ajuste de 50 mm
-    </label>
-  </fieldset>
+  <details class="layers-drawer">
+    <summary>
+      <span>Capas del plano</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" /></svg>
+    </summary>
+    <fieldset class="layers">
+      <legend class="sr-only">Capas visibles</legend>
+      <label>
+        <input
+          type="checkbox"
+          [checked]="store.layers().walls"
+          (change)="store.toggleLayer('walls')"
+        />
+        Muros
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          [checked]="store.layers().openings"
+          (change)="store.toggleLayer('openings')"
+        />
+        Puertas y ventanas
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          [checked]="store.layers().furniture"
+          (change)="store.toggleLayer('furniture')"
+        />
+        Mobiliario
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          [checked]="store.layers().grid"
+          (change)="store.toggleLayer('grid')"
+        />
+        Rejilla
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          [checked]="store.layers().snap"
+          (change)="store.toggleLayer('snap')"
+        />
+        Ajuste a rejilla
+      </label>
+    </fieldset>
+  </details>
 
   <div class="legend">
     <span><i class="legend-line wall-legend"></i> Muro</span>

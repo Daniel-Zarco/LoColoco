@@ -13,6 +13,7 @@ export class PlanPreviewComponent {
   readonly plan = input.required<PlanDocument>();
   readonly highlightIds = input<ReadonlySet<string>>(new Set<string>());
   readonly label = input('Vista previa del plano');
+  readonly compact = input(false);
 
   protected readonly viewBox = computed(() => {
     const bounds = planBounds(this.plan());
@@ -43,6 +44,6 @@ export class PlanPreviewComponent {
 
   protected labelText(furniture: Furniture): string {
     const text = furniture.label;
-    return text.length > 22 ? `${text.slice(0, 21)}?` : text;
+    return text.length > 22 ? `${text.slice(0, 21)}…` : text;
   }
 }

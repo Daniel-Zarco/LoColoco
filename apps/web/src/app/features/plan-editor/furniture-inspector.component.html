@@ -1,9 +1,19 @@
 <aside class="inspector" aria-labelledby="properties-title">
   <div class="panel-heading">
     <div>
-      <p class="eyebrow">Detalle</p>
+      <p class="eyebrow">Selección</p>
       <h2 id="properties-title">Propiedades</h2>
     </div>
+    <button
+      type="button"
+      class="panel-close"
+      aria-label="Cerrar propiedades"
+      (click)="closePanel()"
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M5 5l10 10M15 5L5 15" />
+      </svg>
+    </button>
   </div>
 
   @if (store.selectedFurniture(); as furniture) {
@@ -17,7 +27,7 @@
       </span>
     </div>
 
-    <dl class="position-grid">
+    <div class="position-grid">
       <div>
         <dt>Posición X</dt>
         <dd>{{ mm(furniture.pose.centerMm[0]) }}</dd>
@@ -26,7 +36,11 @@
         <dt>Posición Y</dt>
         <dd>{{ mm(furniture.pose.centerMm[1]) }}</dd>
       </div>
-    </dl>
+      <div>
+        <dt>Rotación</dt>
+        <dd>{{ furniture.pose.rotationDeg }}&deg;</dd>
+      </div>
+    </div>
 
     <div class="action-row">
       <button type="button" class="secondary-button" (click)="rotate(-1)">Girar −90°</button>
@@ -52,7 +66,7 @@
           [disabled]="furniture.locked"
           (click)="nudge(0, -50)"
         >
-          ↑
+          &uarr;
         </button>
         <button
           type="button"
@@ -61,7 +75,7 @@
           [disabled]="furniture.locked"
           (click)="nudge(-50, 0)"
         >
-          ←
+          &larr;
         </button>
         <button
           type="button"
@@ -70,7 +84,7 @@
           [disabled]="furniture.locked"
           (click)="nudge(50, 0)"
         >
-          →
+          &rarr;
         </button>
         <button
           type="button"
@@ -79,13 +93,13 @@
           [disabled]="furniture.locked"
           (click)="nudge(0, 50)"
         >
-          ↓
+          &darr;
         </button>
       </div>
     </div>
 
     <fieldset class="dimension-fields">
-      <legend>Medidas del mueble</legend>
+      <legend>Medidas</legend>
       <label>
         <span>Ancho</span>
         <span class="input-with-unit">
@@ -142,10 +156,10 @@
     }
 
     <div class="preview-note" role="note">
-      <strong>Vista previa local</strong>
+      <strong>Validación del servidor</strong>
       <span>
-        Las comprobaciones geométricas de este panel son orientativas. La validación definitiva se
-        ejecuta en el servidor al guardar.
+        Las comprobaciones de este panel son orientativas. La validación definitiva se ejecuta al
+        guardar.
       </span>
     </div>
 
@@ -161,11 +175,5 @@
     } @else {
       <p class="ok-note">La vista previa local no detecta incidencias en este mueble.</p>
     }
-  } @else {
-    <div class="empty-inspector">
-      <span class="empty-icon" aria-hidden="true"></span>
-      <h3>Selecciona un mueble</h3>
-      <p>Haz clic o toca un mueble del plano para editar su posición, orientación y medidas.</p>
-    </div>
   }
 </aside>

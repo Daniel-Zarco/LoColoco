@@ -62,3 +62,13 @@ figcaption {
   font-size: 0.7rem;
   font-weight: 700;
 }
+
+.plan-preview.compact svg {
+  min-height: 118px;
+  max-height: 142px;
+  border-radius: 10px;
+}
+
+.plan-preview.compact figcaption {
+  font-size: 0.6rem;
+}

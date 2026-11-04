@@ -1,5 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
+import { OptimizationStore } from '../plan-workspace/optimization.store';
 import { PlanEditorComponent } from './plan-editor.component';
 import { PlanEditorStore } from './plan-editor.store';
 import { makeTestPlan } from './plan.test-fixture';
@@ -35,13 +36,23 @@ describe('PlanEditorComponent', () => {
     return button;
   }
 
-  it('renders the professional editor shell and empty inspector', () => {
+  it('renders the redesigned editor shell and contextual inspector', () => {
     expect(query('h1').textContent).toContain('Vivienda de prueba');
-    expect(query('.toolbar').getAttribute('role')).toBe('toolbar');
+    expect(query('.canvas-tools').getAttribute('role')).toBe('toolbar');
     expect(query('.plan-canvas')).toBeTruthy();
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('.room-card')).toHaveLength(3);
-    expect(query('.empty-inspector').textContent).toContain('Selecciona un mueble');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('app-furniture-inspector'),
+    ).toBeNull();
     expect(query('[aria-label="Deshacer"]')).toBeTruthy();
+    const viewButtons = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+        '.view-switcher button',
+      ),
+    );
+    expect(viewButtons.map((button) => button.textContent?.trim())).toEqual(['2D', '3D']);
+    expect(viewButtons[0]?.getAttribute('aria-pressed')).toBe('true');
+    expect(viewButtons[1]?.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('selects a room and rejects a third selection', () => {
@@ -108,7 +119,7 @@ describe('PlanEditorComponent', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll('button').length,
     ).toBeGreaterThan(0);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Los muros, huecos y habitaciones no se pueden modificar',
+      'La estructura del plano no se edita',
     );
     expect((fixture.nativeElement as HTMLElement).querySelector('input[type="file"]')).toBeNull();
   });
@@ -123,17 +134,16 @@ describe('PlanEditorComponent', () => {
   });
 
   it('states clearly that changes are local and unsaved', () => {
-    expect(query('.local-badge').textContent).toContain('Demo local');
-    expect((fixture.nativeElement as HTMLElement).querySelector('.changes-badge')).toBeNull();
-    expect(query('.editor-footer').textContent).toContain(
-      'validación definitiva se ejecuta en el servidor',
-    );
+    expect(query('.connection-badge').textContent).toContain('Demo local');
+    expect(query('.save-state').textContent).toContain('Demo local');
+    expect(query('.canvas-heading').textContent).toContain('Vivienda de prueba');
 
     store.selectFurniture('f_sofa');
     store.rotateSelected();
     fixture.detectChanges();
 
-    expect(query('.changes-badge').textContent).toContain('Cambios sin guardar');
+    expect(store.hasChanges()).toBe(true);
+    expect(query('.save-state').textContent).toContain('Demo local');
   });
 
   it('presents geometry warnings as local and orientative', () => {
@@ -148,8 +158,13 @@ describe('PlanEditorComponent', () => {
     expect(query('.issues').textContent).toContain('Aviso orientativo');
   });
 
-  it('opens the generation dialog from the toolbar', () => {
-    buttonByText('Generar').click();
+  it('keeps generation disabled in demo mode and opens the accessible dialog', () => {
+    store.selectRoom('room_living');
+    fixture.detectChanges();
+    const generate = buttonByText('Generar distribuciones');
+    expect(generate.disabled).toBe(true);
+
+    TestBed.inject(OptimizationStore).open();
     fixture.detectChanges();
 
     const dialog = query('[role="dialog"]');
@@ -176,7 +191,7 @@ describe('PlanEditorComponent', () => {
     fixture.detectChanges();
 
     expect(query('.readonly-badge').textContent).toContain('Solo lectura');
-    expect(buttonByText('Restablecer').disabled).toBe(true);
+    expect(buttonByText('Restablecer cambios').disabled).toBe(true);
   });
 
   it('shows an explicit empty state when no plan is loaded', () => {

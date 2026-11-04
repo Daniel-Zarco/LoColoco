@@ -1,8 +1,11 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -12,13 +15,15 @@ import {
   clamp,
   formatMeters,
   formatMm,
+  furnitureBounds,
   MAX_ZOOM,
   MIN_ZOOM,
   openingCenter,
   roomBounds,
 } from './plan-geometry';
-import type { Furniture, Opening, Room, RotationDeg, Wall } from './plan.models';
+import type { Bounds, Furniture, Opening, Room, RotationDeg, Wall } from './plan.models';
 import { PlanEditorStore } from './plan-editor.store';
+import { OptimizationStore } from '../plan-workspace/optimization.store';
 
 interface ViewBox {
   x: number;
@@ -34,6 +39,13 @@ interface RoomView {
   labelY: number;
   areaM2: string;
   selected: boolean;
+}
+
+interface LabelRect {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
 }
 
 interface WallView {
@@ -99,7 +111,15 @@ interface PinchState {
 })
 export class PlanCanvasComponent {
   protected readonly store = inject(PlanEditorStore);
+  protected readonly optimization = inject(OptimizationStore);
+  readonly safeTop = input(64);
+  readonly safeBottom = input(0);
   private readonly svgRef = viewChild.required<ElementRef<SVGSVGElement>>('canvas');
+  private readonly canvasShellRef = viewChild.required<ElementRef<HTMLElement>>('canvasShell');
+  private readonly toolbarRef = viewChild.required<ElementRef<HTMLElement>>('canvasToolbar');
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly canvasSize = signal({ width: 0, height: 0 });
+  private readonly toolbarReserve = signal(88);
   private readonly activePointers = new Map<number, { x: number; y: number }>();
   private panState: PanState | null = null;
   private dragState: DragState | null = null;
@@ -110,18 +130,37 @@ export class PlanCanvasComponent {
   readonly pan = signal({ x: 0, y: 0 });
   readonly zoomPercent = computed(() => `${Math.round(this.zoom() * 100)} %`);
 
+  constructor() {
+    afterNextRender(() => {
+      const shell = this.canvasShellRef().nativeElement;
+      const toolbar = this.toolbarRef().nativeElement;
+      const measure = (): void => this.measureCanvas(shell, toolbar);
+      measure();
+      if (typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      const observer = new ResizeObserver(measure);
+      observer.observe(shell);
+      observer.observe(toolbar);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
   protected readonly baseView = computed<ViewBox>(() => {
     const bounds = this.store.bounds();
     if (bounds === null) {
       return { x: 0, y: 0, width: 1000, height: 1000 };
     }
-    const padding = Math.max(550, Math.max(bounds.width, bounds.height) * 0.04);
-    return {
-      x: bounds.minX - padding,
-      y: bounds.minY - padding,
-      width: bounds.width + padding * 2,
-      height: bounds.height + padding * 2,
-    };
+    const size = this.canvasSize();
+    if (size.width <= 0 || size.height <= 0) {
+      return fallbackView(bounds);
+    }
+    return fittedView(
+      bounds,
+      size,
+      this.safeTop(),
+      Math.max(this.toolbarReserve() + (this.optimization.canStart() ? 0 : 54), this.safeBottom()),
+    );
   });
 
   protected readonly viewBoxValues = computed<ViewBox>(() => {
@@ -150,15 +189,17 @@ export class PlanCanvasComponent {
     }
     return plan.rooms.map((room) => {
       const bounds = roomBounds(room);
+      const areaM2 = ((bounds.width * bounds.height) / 1_000_000).toLocaleString('es-ES', {
+        maximumFractionDigits: 1,
+        minimumFractionDigits: 1,
+      });
+      const label = placeRoomLabel(room, bounds, areaM2, plan.furniture, plan.walls);
       return {
         room,
         points: room.polygonMm.map((point) => `${point[0]},${point[1]}`).join(' '),
-        labelX: bounds.minX + bounds.width / 2,
-        labelY: bounds.minY + bounds.height / 2,
-        areaM2: ((bounds.width * bounds.height) / 1_000_000).toLocaleString('es-ES', {
-          maximumFractionDigits: 1,
-          minimumFractionDigits: 1,
-        }),
+        labelX: label.x,
+        labelY: label.y,
+        areaM2,
         selected: this.store.isRoomSelected(room.id),
       };
     });
@@ -226,6 +267,18 @@ export class PlanCanvasComponent {
   });
 
   protected readonly roomCount = computed(() => this.store.selectedRoomIds().length);
+
+  protected rotateSelected(): void {
+    this.store.rotateSelected();
+  }
+
+  protected toggleSelectedLock(): void {
+    this.store.toggleLock();
+  }
+
+  protected openOptimization(): void {
+    this.optimization.open();
+  }
 
   zoomIn(): void {
     this.zoom.set(clamp(this.zoom() * 1.2, MIN_ZOOM, MAX_ZOOM));
@@ -538,6 +591,15 @@ export class PlanCanvasComponent {
     return this.svgRef().nativeElement.getBoundingClientRect();
   }
 
+  private measureCanvas(shell: HTMLElement, toolbar: HTMLElement): void {
+    const shellRect = shell.getBoundingClientRect();
+    const toolbarRect = toolbar.getBoundingClientRect();
+    this.canvasSize.set({ width: shellRect.width, height: shellRect.height });
+    if (shellRect.height > 0 && toolbarRect.height > 0) {
+      this.toolbarReserve.set(Math.max(64, Math.round(shellRect.bottom - toolbarRect.top + 18)));
+    }
+  }
+
   private capturePointer(pointerId: number): void {
     const svg = this.svgRef().nativeElement as SVGSVGElement & {
       setPointerCapture?: (id: number) => void;
@@ -560,4 +622,212 @@ export class PlanCanvasComponent {
       this.suppressClick = false;
     }, 0);
   }
+}
+
+function fallbackView(bounds: Bounds): ViewBox {
+  const padding = Math.max(550, Math.max(bounds.width, bounds.height) * 0.04);
+  return {
+    x: bounds.minX - padding,
+    y: bounds.minY - padding,
+    width: bounds.width + padding * 2,
+    height: bounds.height + padding * 2,
+  };
+}
+
+function fittedView(
+  bounds: Bounds,
+  size: { width: number; height: number },
+  safeTopPx: number,
+  safeBottomPx: number,
+): ViewBox {
+  const top = clamp(safeTopPx, 16, Math.max(16, size.height * 0.34));
+  const bottom = clamp(safeBottomPx, 56, Math.max(56, size.height * 0.38));
+  const horizontalInset = size.width <= 700 ? 20 : 34;
+  const availableWidth = Math.max(1, size.width - horizontalInset * 2);
+  const availableHeight = Math.max(1, size.height - top - bottom);
+  const padding = Math.max(300, Math.max(bounds.width, bounds.height) * 0.04);
+  const contentWidth = bounds.width + padding * 2;
+  const contentHeight = bounds.height + padding * 2;
+  const scale = Math.min(availableWidth / contentWidth, availableHeight / contentHeight);
+  const width = size.width / scale;
+  const height = size.height / scale;
+  const centerX = bounds.minX + bounds.width / 2;
+  const centerY = bounds.minY + bounds.height / 2;
+  const safeCenterX = horizontalInset + availableWidth / 2;
+  const safeCenterY = top + availableHeight / 2;
+  return {
+    x: centerX - (safeCenterX / size.width) * width,
+    y: centerY - (safeCenterY / size.height) * height,
+    width,
+    height,
+  };
+}
+
+function placeRoomLabel(
+  room: Room,
+  bounds: Bounds,
+  areaM2: string,
+  furniture: readonly Furniture[],
+  walls: readonly Wall[],
+): { x: number; y: number } {
+  const labelWidth = Math.max(room.name.length * 128, areaM2.length * 84) + 320;
+  const halfWidth = labelWidth / 2;
+  const halfHeight = 220;
+  const margin = 250;
+  const centerX = bounds.minX + bounds.width / 2;
+  const centerY = bounds.minY + bounds.height / 2;
+  const xPositions = uniquePositions([
+    bounds.minX + halfWidth + margin,
+    centerX,
+    bounds.maxX - halfWidth - margin,
+  ]);
+  const yPositions = uniquePositions([
+    bounds.minY + halfHeight + margin,
+    centerY,
+    bounds.maxY - halfHeight - margin,
+  ]);
+  const nearbyFurniture = furniture.filter((item) => {
+    const itemBounds = furnitureBounds(item);
+    return item.roomId === room.id || overlapArea(itemBounds, bounds) > 0;
+  });
+  let best: { x: number; y: number; score: number } | null = null;
+  let order = 0;
+
+  for (const y of yPositions) {
+    for (const x of xPositions) {
+      const rect: LabelRect = {
+        minX: x - halfWidth,
+        minY: y - halfHeight,
+        maxX: x + halfWidth,
+        maxY: y + halfHeight,
+      };
+      if (!labelInsideRoom(rect, room.polygonMm)) {
+        order += 1;
+        continue;
+      }
+      let score = order * 0.01;
+      for (const item of nearbyFurniture) {
+        score += overlapArea(rect, expandRect(furnitureBounds(item), 90)) * 10;
+      }
+      const expanded = expandRect(rect, 40);
+      for (const wall of walls) {
+        if (
+          segmentIntersectsRect(
+            wall.startMm[0],
+            wall.startMm[1],
+            wall.endMm[0],
+            wall.endMm[1],
+            expanded,
+          )
+        ) {
+          score += 1_000_000_000;
+        }
+      }
+      if (best === null || score < best.score) {
+        best = { x, y, score };
+      }
+      order += 1;
+    }
+  }
+
+  if (best === null) {
+    return { x: centerX, y: centerY + 40 };
+  }
+  return { x: best.x, y: best.y + 40 };
+}
+
+function uniquePositions(values: number[]): number[] {
+  const sorted = [...values].sort((first, second) => first - second);
+  const result: number[] = [];
+  for (const value of sorted) {
+    if (result.length === 0 || Math.abs(value - result.at(-1)!) > 1) {
+      result.push(value);
+    }
+  }
+  return result;
+}
+
+function labelInsideRoom(rect: LabelRect, polygon: Room['polygonMm']): boolean {
+  const points: Array<[number, number]> = [
+    [rect.minX, rect.minY],
+    [rect.maxX, rect.minY],
+    [rect.maxX, rect.maxY],
+    [rect.minX, rect.maxY],
+    [(rect.minX + rect.maxX) / 2, (rect.minY + rect.maxY) / 2],
+  ];
+  return points.every(([x, y]) => pointInPolygon(x, y, polygon));
+}
+
+function pointInPolygon(x: number, y: number, polygon: Room['polygonMm']): boolean {
+  let inside = false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index++) {
+    const currentPoint = polygon[index]!;
+    const previousPoint = polygon[previous]!;
+    const currentX = currentPoint[0];
+    const currentY = currentPoint[1];
+    const previousX = previousPoint[0];
+    const previousY = previousPoint[1];
+    if (
+      currentY > y !== previousY > y &&
+      x < ((previousX - currentX) * (y - currentY)) / (previousY - currentY) + currentX
+    ) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function overlapArea(first: LabelRect | Bounds, second: LabelRect | Bounds): number {
+  const width = Math.max(0, Math.min(first.maxX, second.maxX) - Math.max(first.minX, second.minX));
+  const height = Math.max(0, Math.min(first.maxY, second.maxY) - Math.max(first.minY, second.minY));
+  return width * height;
+}
+
+function expandRect(rect: LabelRect | Bounds, amount: number): LabelRect {
+  return {
+    minX: rect.minX - amount,
+    minY: rect.minY - amount,
+    maxX: rect.maxX + amount,
+    maxY: rect.maxY + amount,
+  };
+}
+
+function segmentIntersectsRect(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  rect: LabelRect,
+): boolean {
+  const deltaX = x2 - x1;
+  const deltaY = y2 - y1;
+  let near = 0;
+  let far = 1;
+  const checks: Array<[number, number]> = [
+    [-deltaX, x1 - rect.minX],
+    [deltaX, rect.maxX - x1],
+    [-deltaY, y1 - rect.minY],
+    [deltaY, rect.maxY - y1],
+  ];
+  for (const [direction, distance] of checks) {
+    if (direction === 0) {
+      if (distance < 0) {
+        return false;
+      }
+      continue;
+    }
+    const ratio = distance / direction;
+    if (direction < 0) {
+      if (ratio > far) {
+        return false;
+      }
+      near = Math.max(near, ratio);
+    } else {
+      if (ratio < near) {
+        return false;
+      }
+      far = Math.min(far, ratio);
+    }
+  }
+  return true;
 }

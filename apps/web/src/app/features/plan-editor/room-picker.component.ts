@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 
 import { roomBounds } from './plan-geometry';
 import type { Room, RoomType } from './plan.models';
@@ -31,6 +31,7 @@ const ROOM_TYPE_LABELS: Record<RoomType, string> = {
 })
 export class RoomPickerComponent {
   protected readonly store = inject(PlanEditorStore);
+  readonly collapse = output<void>();
 
   protected readonly roomCards = computed<RoomCard[]>(() =>
     this.store.rooms().map((room) => {
@@ -49,5 +50,9 @@ export class RoomPickerComponent {
 
   protected toggleRoom(roomId: string): void {
     this.store.selectRoom(roomId);
+  }
+
+  protected closePanel(): void {
+    this.collapse.emit();
   }
 }
