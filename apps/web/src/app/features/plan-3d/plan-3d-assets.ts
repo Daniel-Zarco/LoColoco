@@ -17,6 +17,7 @@ export interface FurnitureMaterials {
   dark: THREE.MeshStandardMaterial;
   glass: THREE.MeshPhysicalMaterial;
   lockOutline: THREE.LineBasicMaterial;
+  selectionOutline: THREE.LineBasicMaterial;
 }
 
 export class GeometryCache {
@@ -103,6 +104,13 @@ export function createFurnitureMaterials(): FurnitureMaterials {
       transparent: true,
       opacity: 0.56,
       depthTest: true,
+    }),
+    selectionOutline: new THREE.LineBasicMaterial({
+      color: 0x0f766e,
+      transparent: true,
+      opacity: 0.9,
+      depthTest: false,
+      depthWrite: false,
     }),
   };
 }

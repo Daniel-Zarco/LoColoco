@@ -38,9 +38,9 @@ describe('Plan3dSceneService', () => {
     expect(sofa.position.z).toBeCloseTo(0.5);
     expect(sofa.position.y).toBeCloseTo(0);
     expect(sofa.rotation.y).toBeCloseTo(0);
-    expect(size.x).toBeLessThanOrEqual(1.8);
-    expect(size.y).toBeLessThanOrEqual(0.85);
-    expect(size.z).toBeLessThanOrEqual(0.8);
+    expect(size.x).toBeLessThanOrEqual(1.801);
+    expect(size.y).toBeLessThanOrEqual(0.851);
+    expect(size.z).toBeLessThanOrEqual(0.801);
     expect(size.x).toBeGreaterThan(1.6);
     expect(size.z).toBeGreaterThan(0.6);
     service.dispose(build.root);

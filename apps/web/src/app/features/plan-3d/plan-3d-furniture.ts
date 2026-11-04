@@ -55,15 +55,29 @@ export function buildFurnitureModel(
     buildFallback(group, width, depth, height, materials, cache);
   }
 
-  if (item.locked) {
-    const outline = new THREE.LineSegments(
-      cache.boxEdges(width, height, depth),
-      materials.lockOutline,
-    );
-    outline.name = 'locked-outline';
-    outline.position.y = height / 2;
-    group.add(outline);
-  }
+  const lockOutline = new THREE.LineSegments(
+    cache.boxEdges(width, height, depth),
+    materials.lockOutline,
+  );
+  lockOutline.name = 'locked-outline';
+  lockOutline.position.y = height / 2;
+  lockOutline.visible = item.locked;
+  lockOutline.raycast = ignoreRaycast;
+  group.add(lockOutline);
+
+  const selectionOutline = new THREE.LineSegments(
+    cache.boxEdges(width, height, depth),
+    materials.selectionOutline,
+  );
+  selectionOutline.name = 'selected-outline';
+  selectionOutline.position.y = height / 2;
+  selectionOutline.renderOrder = 10;
+  selectionOutline.visible = false;
+  selectionOutline.raycast = ignoreRaycast;
+  group.add(selectionOutline);
+
+  group.userData['furnitureId'] = item.id;
+  group.userData['locked'] = item.locked;
   return group;
 }
 
@@ -345,19 +359,10 @@ function buildNightstand(
     y: height * 0.3,
     z: depth * 0.45,
   });
-  addCylinder(
-    group,
-    cache,
-    0.008,
-    0.008,
-    0.07,
-    materials.metal,
-    {
-      y: height * 0.3,
-      z: depth * 0.46,
-    },
-    Math.PI / 2,
-  );
+  addBox(group, cache, 0.07, 0.012, 0.015, materials.metal, {
+    y: height * 0.3,
+    z: depth * 0.46,
+  });
 }
 
 function buildFridge(
@@ -373,7 +378,7 @@ function buildFridge(
   });
   addBox(group, cache, width * 0.9, 0.018, 0.015, materials.metal, {
     y: height * 0.58,
-    z: depth / 2,
+    z: depth / 2 - 0.008,
   });
   for (const y of [height * 0.38, height * 0.75]) {
     addCylinder(group, cache, 0.008, 0.008, height * 0.2, materials.metal, {
@@ -612,6 +617,8 @@ function buildFallback(
     y: height * 0.92,
   });
 }
+
+function ignoreRaycast(): void {}
 
 function addRounded(
   group: THREE.Group,

@@ -263,6 +263,10 @@
   .viewer3d-toolbar .viewer3d-reset {
     flex: 0 0 auto;
   }
+
+  :host-context(.canvas-area.inspector-open) .viewer3d-toolbar {
+    bottom: calc(min(30dvh, 260px) + 16px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

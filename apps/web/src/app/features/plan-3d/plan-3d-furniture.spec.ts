@@ -63,10 +63,14 @@ describe('plan-3d procedural furniture', () => {
     item.locked = true;
     const result = buildFurnitureModel(item, materials, cache);
     const outline = result.getObjectByName('locked-outline');
+    const selection = result.getObjectByName('selected-outline');
     const bounds = new THREE.Box3().setFromObject(result);
     const size = bounds.getSize(new THREE.Vector3());
 
     expect(outline).toBeTruthy();
+    expect((outline as THREE.LineSegments).visible).toBe(true);
+    expect(selection).toBeTruthy();
+    expect((selection as THREE.LineSegments).visible).toBe(false);
     expect(size.x).toBeCloseTo(1.6);
     expect(size.y).toBeCloseTo(0.6);
     expect(size.z).toBeCloseTo(2);

@@ -14,7 +14,16 @@ import {
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-import type { PlanDocument } from '../plan-editor/plan.models';
+import type { Furniture, PlanDocument } from '../plan-editor/plan.models';
+import { PlanEditorStore } from '../plan-editor/plan-editor.store';
+import { planToWorld, rotationYFromPlanDegrees } from './plan-3d-geometry';
+import {
+  dragCenterMm,
+  furnitureIdFromObject,
+  pointerMoved,
+  structuralSignature,
+  worldToPlanMm,
+} from './plan-3d-interaction';
 import { Plan3dSceneService } from './plan-3d-scene.service';
 import type {
   Plan3dSceneStats,
@@ -31,6 +40,16 @@ interface Viewer3dStats extends Plan3dSceneStats {
   triangles: number;
   memoryGeometries: number;
   memoryTextures: number;
+}
+
+interface FurnitureDragState {
+  pointerId: number;
+  furnitureId: string;
+  offsetXMm: number;
+  offsetYMm: number;
+  startClientX: number;
+  startClientY: number;
+  moved: boolean;
 }
 
 const ISOMETRIC_DIRECTION = new THREE.Vector3(1, 1, 1).normalize();
@@ -53,8 +72,13 @@ export class Plan3dComponent {
   protected readonly viewMode = signal<CameraMode>('isometric');
   protected readonly wallMode = signal<WallMode>('smart');
   protected readonly stats = signal<Viewer3dStats | null>(null);
+  protected readonly dragging = signal(false);
+  protected readonly rebuildCount = signal(0);
+  protected readonly transformUpdateCount = signal(0);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly store = inject(PlanEditorStore);
+  protected readonly selectedFurnitureId = this.store.selectedFurnitureId;
   private readonly destroyRef = inject(DestroyRef);
   private readonly sceneService = inject(Plan3dSceneService);
   private readonly initialized = signal(false);
@@ -72,6 +96,22 @@ export class Plan3dComponent {
   private viewport = { width: 1, height: 1 };
   private wallGroups: WallGroupHandle[] = [];
   private readonly wallFactors = new Map<string, number>();
+  private furnitureRoot: THREE.Group | null = null;
+  private readonly furnitureGroups = new Map<string, THREE.Group>();
+  private structureSignature = '';
+  private controlsKeyboardEnabled = false;
+  private dragState: FurnitureDragState | null = null;
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly pointerNdc = new THREE.Vector2();
+  private readonly groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  private readonly dragPoint = new THREE.Vector3();
+  private readonly pointerDownHandler = (event: PointerEvent): void =>
+    this.onCanvasPointerDown(event);
+  private readonly pointerMoveHandler = (event: PointerEvent): void =>
+    this.onCanvasPointerMove(event);
+  private readonly pointerUpHandler = (event: PointerEvent): void => this.onCanvasPointerUp(event);
+  private readonly pointerCancelHandler = (event: PointerEvent): void =>
+    this.onCanvasPointerCancel(event);
   private readonly contextLostHandler = (event: Event): void => {
     event.preventDefault();
     this.unsupported.set(true);
@@ -83,7 +123,15 @@ export class Plan3dComponent {
     effect(() => {
       const plan = this.plan();
       if (this.initialized()) {
-        this.rebuild(plan);
+        this.syncPlan(plan);
+      }
+    });
+
+    effect(() => {
+      const selectedId = this.store.selectedFurnitureId();
+      if (this.initialized()) {
+        this.updateSelection(selectedId);
+        this.setControlKeyboard(selectedId === null);
       }
     });
 
@@ -102,6 +150,7 @@ export class Plan3dComponent {
         return;
       }
       this.initialized.set(true);
+      this.setControlKeyboard(this.store.selectedFurnitureId() === null);
       this.resize();
       this.startRenderLoop();
       this.destroyRef.onDestroy(() => this.destroy());
@@ -169,6 +218,11 @@ export class Plan3dComponent {
     camera.up.copy(ISOMETRIC_UP);
     camera.lookAt(0, 0, 0);
 
+    canvas.addEventListener('pointerdown', this.pointerDownHandler);
+    canvas.addEventListener('pointermove', this.pointerMoveHandler);
+    canvas.addEventListener('pointerup', this.pointerUpHandler);
+    canvas.addEventListener('pointercancel', this.pointerCancelHandler);
+
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
@@ -178,7 +232,6 @@ export class Plan3dComponent {
     controls.zoomSpeed = 0.9;
     controls.rotateSpeed = 0.65;
     controls.panSpeed = 0.8;
-    controls.listenToKeyEvents(canvas);
 
     this.renderer = renderer;
     this.scene = scene;
@@ -191,10 +244,20 @@ export class Plan3dComponent {
     }
   }
 
+  private syncPlan(plan: PlanDocument): void {
+    const signature = structuralSignature(plan);
+    if (signature !== this.structureSignature) {
+      this.rebuild(plan);
+      return;
+    }
+    this.updateFurnitureTransforms(plan);
+  }
+
   private rebuild(plan: PlanDocument): void {
     if (this.scene === null || this.renderer === null) {
       return;
     }
+    this.cancelActiveDrag();
     const startedAt = performance.now();
     if (this.modelRoot !== null) {
       this.scene.remove(this.modelRoot);
@@ -206,10 +269,21 @@ export class Plan3dComponent {
     this.modelBounds = build.bounds;
     this.wallGroups = build.wallGroups;
     this.wallFactors.clear();
+    const furnitureRoot = build.root.getObjectByName('furniture');
+    this.furnitureRoot = furnitureRoot instanceof THREE.Group ? furnitureRoot : null;
+    this.furnitureGroups.clear();
+    for (const item of plan.furniture) {
+      const group = build.root.getObjectByName(`furniture:${item.id}`);
+      if (group instanceof THREE.Group) {
+        this.furnitureGroups.set(item.id, group);
+      }
+    }
+    this.structureSignature = structuralSignature(plan);
     this.scene.add(build.root);
     this.configureLighting(build.bounds);
     this.metricsCaptured = false;
     this.renderedFrames = 0;
+    this.rebuildCount.update((count) => count + 1);
     if (this.renderer !== null) {
       this.renderer.shadowMap.needsUpdate = true;
     }
@@ -222,7 +296,192 @@ export class Plan3dComponent {
       memoryTextures: 0,
     });
     this.loading.set(false);
+    this.updateFurnitureTransforms(plan);
     this.setView(this.viewMode());
+  }
+
+  private updateFurnitureTransforms(plan: PlanDocument): void {
+    const selectedId = this.store.selectedFurnitureId();
+    for (const item of plan.furniture) {
+      const group = this.furnitureGroups.get(item.id);
+      if (group === undefined) {
+        continue;
+      }
+      const center = planToWorld(item.pose.centerMm[0], item.pose.centerMm[1], 0);
+      group.position.set(center.x, 0, center.z);
+      group.rotation.y = rotationYFromPlanDegrees(item.pose.rotationDeg);
+      group.userData['locked'] = item.locked;
+      const lockOutline = group.getObjectByName('locked-outline');
+      if (lockOutline !== undefined) {
+        lockOutline.visible = item.locked;
+      }
+      const selectionOutline = group.getObjectByName('selected-outline');
+      if (selectionOutline !== undefined) {
+        selectionOutline.visible = item.id === selectedId;
+      }
+    }
+    this.transformUpdateCount.update((count) => count + 1);
+    if (this.renderer !== null) {
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+  }
+
+  private updateSelection(selectedId: string | null): void {
+    for (const group of this.furnitureGroups.values()) {
+      const selectionOutline = group.getObjectByName('selected-outline');
+      if (selectionOutline !== undefined) {
+        selectionOutline.visible = group.userData['furnitureId'] === selectedId;
+      }
+    }
+  }
+
+  private setControlKeyboard(enabled: boolean): void {
+    if (this.controls === null) {
+      return;
+    }
+    if (enabled && !this.controlsKeyboardEnabled) {
+      this.controls.listenToKeyEvents(this.canvasRef().nativeElement);
+      this.controlsKeyboardEnabled = true;
+    } else if (!enabled && this.controlsKeyboardEnabled) {
+      this.controls.stopListenToKeyEvents();
+      this.controlsKeyboardEnabled = false;
+    }
+  }
+
+  private onCanvasPointerDown(event: PointerEvent): void {
+    if (event.button !== 0 || this.camera === null || this.furnitureRoot === null) {
+      return;
+    }
+    const furnitureId = this.pickFurniture(event);
+    if (furnitureId === null) {
+      return;
+    }
+    this.store.selectFurniture(furnitureId);
+    const item = this.currentFurniture(furnitureId);
+    if (item === null || item.locked || this.store.readOnly()) {
+      return;
+    }
+    const started = this.store.beginDrag(furnitureId);
+    if (!started.ok) {
+      return;
+    }
+    const ground = this.groundPoint(event);
+    if (ground === null) {
+      this.store.cancelDrag();
+      return;
+    }
+    const planPoint = worldToPlanMm(ground);
+    this.dragState = {
+      pointerId: event.pointerId,
+      furnitureId,
+      offsetXMm: item.pose.centerMm[0] - planPoint.x,
+      offsetYMm: item.pose.centerMm[1] - planPoint.y,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      moved: false,
+    };
+    this.dragging.set(true);
+    if (this.controls !== null) {
+      this.controls.enabled = false;
+    }
+    this.canvasRef().nativeElement.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  private onCanvasPointerMove(event: PointerEvent): void {
+    const drag = this.dragState;
+    if (drag === null || drag.pointerId !== event.pointerId) {
+      return;
+    }
+    if (
+      !drag.moved &&
+      !pointerMoved(drag.startClientX, drag.startClientY, event.clientX, event.clientY)
+    ) {
+      event.preventDefault();
+      return;
+    }
+    drag.moved = true;
+    const ground = this.groundPoint(event);
+    if (ground === null) {
+      return;
+    }
+    const center = dragCenterMm(ground, drag.offsetXMm, drag.offsetYMm);
+    this.store.dragTo(center[0], center[1]);
+    event.preventDefault();
+  }
+
+  private onCanvasPointerUp(event: PointerEvent): void {
+    if (this.dragState === null || this.dragState.pointerId !== event.pointerId) {
+      return;
+    }
+    this.store.endDrag();
+    this.finishDrag(event.pointerId);
+    event.preventDefault();
+  }
+
+  private onCanvasPointerCancel(event: PointerEvent): void {
+    if (this.dragState === null || this.dragState.pointerId !== event.pointerId) {
+      return;
+    }
+    this.store.cancelDrag();
+    this.finishDrag(event.pointerId);
+  }
+
+  private finishDrag(pointerId: number): void {
+    const canvas = this.canvasRef().nativeElement;
+    if (canvas.hasPointerCapture?.(pointerId) === true) {
+      canvas.releasePointerCapture(pointerId);
+    }
+    this.dragState = null;
+    this.dragging.set(false);
+    if (this.controls !== null) {
+      this.controls.enabled = true;
+    }
+  }
+
+  private pickFurniture(event: PointerEvent): string | null {
+    if (this.camera === null || this.furnitureRoot === null) {
+      return null;
+    }
+    const rect = this.canvasRef().nativeElement.getBoundingClientRect();
+    this.pointerNdc.set(
+      ((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+      -((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1,
+    );
+    this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+    const hits = this.raycaster.intersectObject(this.furnitureRoot, true);
+    for (const hit of hits) {
+      const furnitureId = furnitureIdFromObject(hit.object, this.furnitureRoot);
+      if (furnitureId !== null) {
+        return furnitureId;
+      }
+    }
+    return null;
+  }
+
+  private groundPoint(event: PointerEvent): THREE.Vector3 | null {
+    if (this.camera === null) {
+      return null;
+    }
+    const rect = this.canvasRef().nativeElement.getBoundingClientRect();
+    this.pointerNdc.set(
+      ((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+      -((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1,
+    );
+    this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+    return this.raycaster.ray.intersectPlane(this.groundPlane, this.dragPoint);
+  }
+
+  private currentFurniture(id: string): Furniture | null {
+    return this.store.plan()?.furniture.find((item) => item.id === id) ?? null;
+  }
+
+  private cancelActiveDrag(): void {
+    if (this.dragState !== null) {
+      this.store.cancelDrag();
+      this.finishDrag(this.dragState.pointerId);
+    }
   }
 
   private updateWallModes(step = 0.16): void {
@@ -402,10 +661,16 @@ export class Plan3dComponent {
   }
 
   private destroy(): void {
+    this.cancelActiveDrag();
     this.stopRenderLoop();
     this.resizeObserver?.disconnect();
     this.controls?.dispose();
-    this.renderer?.domElement.removeEventListener('webglcontextlost', this.contextLostHandler);
+    const canvas = this.renderer?.domElement;
+    canvas?.removeEventListener('webglcontextlost', this.contextLostHandler);
+    canvas?.removeEventListener('pointerdown', this.pointerDownHandler);
+    canvas?.removeEventListener('pointermove', this.pointerMoveHandler);
+    canvas?.removeEventListener('pointerup', this.pointerUpHandler);
+    canvas?.removeEventListener('pointercancel', this.pointerCancelHandler);
     if (this.modelRoot !== null) {
       this.sceneService.dispose(this.modelRoot);
       this.modelRoot = null;
@@ -418,6 +683,8 @@ export class Plan3dComponent {
     this.controls = null;
     this.wallGroups = [];
     this.wallFactors.clear();
+    this.furnitureGroups.clear();
+    this.furnitureRoot = null;
   }
 }
 

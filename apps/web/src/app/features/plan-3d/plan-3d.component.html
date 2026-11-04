@@ -1,6 +1,10 @@
 <div
   class="viewer3d"
   [attr.data-wall-mode]="wallMode()"
+  [attr.data-selected-furniture]="selectedFurnitureId()"
+  [attr.data-dragging]="dragging()"
+  [attr.data-rebuild-count]="rebuildCount()"
+  [attr.data-transform-update-count]="transformUpdateCount()"
   [attr.data-room-count]="stats()?.rooms ?? null"
   [attr.data-wall-count]="stats()?.walls ?? null"
   [attr.data-wall-box-count]="stats()?.wallBoxes ?? null"
@@ -22,7 +26,7 @@
     [class.is-hidden]="unsupported()"
     tabindex="0"
     role="application"
-    aria-label="Vista tridimensional de la vivienda. Arrastra para rotar, usa la rueda para zoom y las flechas para desplazar."
+    aria-label="Vista tridimensional de la vivienda. Selecciona y arrastra muebles. Arrastra el fondo para orbitar, usa la rueda para zoom y las flechas para desplazar."
     aria-describedby="viewer3d-help"
   ></canvas>
 
@@ -36,7 +40,7 @@
     }
 
     <p id="viewer3d-help" class="viewer3d-help">
-      Arrastra para rotar · Rueda para zoom · Botón derecho para desplazar
+      Selecciona y arrastra muebles · Arrastra el fondo para orbitar · Rueda para zoom
     </p>
 
     <div class="viewer3d-toolbar" role="toolbar" aria-label="Cámara y paredes 3D">

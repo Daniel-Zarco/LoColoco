@@ -27,7 +27,7 @@
       </span>
     </div>
 
-    <div class="position-grid">
+    <dl class="position-grid">
       <div>
         <dt>Posición X</dt>
         <dd>{{ mm(furniture.pose.centerMm[0]) }}</dd>
@@ -40,7 +40,7 @@
         <dt>Rotación</dt>
         <dd>{{ furniture.pose.rotationDeg }}&deg;</dd>
       </div>
-    </div>
+    </dl>
 
     <div class="action-row">
       <button type="button" class="secondary-button" (click)="rotate(-1)">Girar −90°</button>

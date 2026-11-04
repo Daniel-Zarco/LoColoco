@@ -2,14 +2,14 @@
 
 | Campo     | Valor                                                |
 | --------- | ---------------------------------------------------- |
-| Estado    | 3D-1 y 3D-2 completadas                              |
+| Estado    | 3D-1, 3D-2 y 3D-3 completadas                        |
 | Base      | Angular 21 + Three.js 0.180                          |
 | Principio | El snapshot canónico 2D es la única fuente de verdad |
 | Backend   | Sin cambios                                          |
 
 ## Objetivo
 
-Incorporar progresivamente una visualización tridimensional realista de la vivienda existente sin alterar el editor 2D, la API, el optimizador, los jobs, las versiones ni las validaciones.
+Incorporar progresivamente una visualización y edición tridimensional de la vivienda existente sin alterar el editor 2D, la API, el optimizador, los jobs, las versiones ni las validaciones.
 
 ## Fases
 
@@ -27,14 +27,26 @@ Completada.
 Completada.
 
 - Mobiliario procedural reconocible por tipología.
-- Materiales PBR de madera, cerámica, tela, metal y cristal.
-- Texturas procedurales de madera y cerámica sin recursos externos.
+- Materiales PBR y texturas procedurales sin recursos externos.
 - Modos de paredes: Inteligente, Completo y Sin paredes.
-- Puertas con marco y hoja; ventanas con marco, cristal y alféizar cuando existe.
-- Iluminación equilibrada, sombras suaves y outlines ámbar para muebles bloqueados.
-- Caché de geometrías y materiales, sombras estáticas y métricas de rendimiento.
+- Marcos, hojas, cristales y alféizares.
+- Iluminación equilibrada, sombras suaves y outlines de bloqueo.
+- Caché de geometrías y materiales, sombras estáticas y métricas.
 
-### 3D-3 — Catálogo GLB y materiales avanzados
+### 3D-3 — Edición interactiva del mobiliario
+
+Completada.
+
+- Selección por raycasting, incluyendo submeshes.
+- Inspector compartido entre 2D y 3D.
+- Arrastre sobre el suelo con conversión a milímetros canónicos.
+- Ajuste de 50 mm, límites y validaciones existentes.
+- Rotación en incrementos de 90° y bloqueo/desbloqueo.
+- Undo/redo, detección de cambios y guardado explícito.
+- Actualización incremental de poses sin reconstruir la escena.
+- Compatibilidad con ratón, teclado y selección táctil.
+
+### 3D-4 — Catálogo GLB y materiales avanzados
 
 Planificada.
 
@@ -44,27 +56,18 @@ Planificada.
 - Instancing y LOD para viviendas grandes.
 - Validación automática de huella y altura de mallas.
 
-### 3D-4 — Interacción y edición 3D
+### 3D-5 — Interacción avanzada y rendimiento
 
 Planificada.
 
-- Selección de mobiliario en 3D.
-- Edición controlada y sincronización con el editor 2D.
+- Gizmos de transformación y rotación libre.
 - Comparación visual de alternativas en 3D.
-- Accesibilidad ampliada para manipulación espacial.
+- Sincronización de cámara entre 2D y 3D.
+- Presupuesto de rendimiento en CI y pruebas de estrés.
 
-### 3D-5 — Rendimiento y entrega
+## Fuera de alcance de 3D-3
 
-Planificada.
-
-- Presupuesto de draw calls, triángulos y memoria en CI.
-- Carga progresiva por estancias.
-- Compresión de mallas y texturas.
-- Métricas desktop/móvil y pruebas de estrés.
-
-## Fuera de alcance de 3D-2
-
-- Edición de mobiliario en 3D.
+- Edición de muros, puertas, ventanas o suelos.
 - Importación de archivos.
 - Reconocimiento mediante IA.
 - Cambios en backend, contratos o solver.

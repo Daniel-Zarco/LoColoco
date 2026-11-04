@@ -139,12 +139,12 @@
               </span>
             </span>
           </div>
+        }
 
-          @if (store.selectedFurniture()) {
-            <div class="inspector-float">
-              <app-furniture-inspector />
-            </div>
-          }
+        @if (store.selectedFurniture()) {
+          <div class="inspector-float">
+            <app-furniture-inspector />
+          </div>
         }
 
         @if (store.notice(); as notice) {
