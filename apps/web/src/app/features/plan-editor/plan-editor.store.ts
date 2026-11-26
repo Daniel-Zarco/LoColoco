@@ -7,6 +7,7 @@ import {
   MAX_FURNITURE_MM,
   MIN_FURNITURE_MM,
   planBounds,
+  roomBounds,
   rotatedSize,
   sameFurnitureState,
   snapValue,
@@ -53,6 +54,7 @@ export class PlanEditorStore {
   private readonly _redoStack = signal<HistoryEntry[]>([]);
   private readonly _notice = signal<EditorNotice | null>(null);
   private readonly _layers = signal<LayerState>({ ...DEFAULT_LAYERS });
+  private readonly _documentEpoch = signal(0);
   private readonly _panMode = signal(false);
   private readonly _readOnly = signal(false);
   private dragBaseline: Furniture[] | null = null;
@@ -64,6 +66,7 @@ export class PlanEditorStore {
   readonly selectedRoomIds = this._selectedRoomIds.asReadonly();
   readonly notice = this._notice.asReadonly();
   readonly layers = this._layers.asReadonly();
+  readonly documentEpoch = this._documentEpoch.asReadonly();
   readonly panMode = this._panMode.asReadonly();
   readonly readOnly = this._readOnly.asReadonly();
 
@@ -163,6 +166,7 @@ export class PlanEditorStore {
         options.notice ??
         `${plan.rooms.length} habitaciones y ${plan.furniture.length} muebles cargados.`,
     });
+    this._documentEpoch.update((epoch) => epoch + 1);
   }
 
   acceptServerPlan(plan: PlanDocument, notice: string): void {
@@ -320,8 +324,10 @@ export class PlanEditorStore {
     const index = ROTATIONS.indexOf(furniture.pose.rotationDeg);
     const nextIndex = (index + direction + ROTATIONS.length) % ROTATIONS.length;
     const rotation = ROTATIONS[nextIndex] ?? 0;
+    const rotated = { ...furniture, pose: { ...furniture.pose, rotationDeg: rotation } };
+    const center = this.clampCenter(rotated, rotated.pose.centerMm);
     return this.commitFurniture(
-      { ...furniture, pose: { ...furniture.pose, rotationDeg: rotation } },
+      { ...rotated, pose: { ...rotated.pose, centerMm: center } },
       'Rotar mueble',
     );
   }
@@ -492,7 +498,8 @@ export class PlanEditorStore {
     furniture: Furniture,
     [centerX, centerY]: [number, number],
   ): [number, number] {
-    const bounds = this.bounds();
+    const room = this.rooms().find((item) => item.id === furniture.roomId);
+    const bounds = room === undefined ? this.bounds() : roomBounds(room);
     if (bounds === null) {
       return [Math.round(centerX), Math.round(centerY)];
     }
@@ -508,10 +515,17 @@ export class PlanEditorStore {
     const maxX = Math.max(bounds.minX + halfWidth, bounds.maxX - halfWidth);
     const minY = Math.min(bounds.minY + halfDepth, bounds.maxY - halfDepth);
     const maxY = Math.max(bounds.minY + halfDepth, bounds.maxY - halfDepth);
-    return [
+    const center: [number, number] = [
       snapValue(clamp(centerX, minX, maxX), snappedStep),
       snapValue(clamp(centerY, minY, maxY), snappedStep),
     ];
+    if (
+      room !== undefined &&
+      !furnitureInsideRoom({ ...furniture, pose: { ...furniture.pose, centerMm: center } }, room)
+    ) {
+      return furniture.pose.centerMm;
+    }
+    return center;
   }
 
   private ensureSelectionExists(): void {

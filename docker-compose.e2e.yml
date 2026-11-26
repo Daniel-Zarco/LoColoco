@@ -1,0 +1,107 @@
+name: locoloco-e2e
+
+# Aislamiento de Playwright: stack, base de datos, volumen y puertos propios.
+# Uso:
+#   docker compose -f docker-compose.e2e.yml up -d --build
+#   npm run e2e:test
+#   docker compose -f docker-compose.e2e.yml down
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${E2E_POSTGRES_DB:-locoloco_e2e_test}
+      POSTGRES_USER: ${E2E_POSTGRES_USER:-locoloco_e2e}
+      POSTGRES_PASSWORD: ${E2E_POSTGRES_PASSWORD:-locoloco_e2e_dev}
+    ports:
+      - '127.0.0.1:${E2E_POSTGRES_PORT:-5434}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: infra/docker/python.Dockerfile
+    command: ['/app/.venv/bin/alembic', 'upgrade', 'head']
+    environment:
+      LOCOLOCO_ENVIRONMENT: e2e
+      LOCOLOCO_DATABASE_URL: postgresql+psycopg://${E2E_POSTGRES_USER:-locoloco_e2e}:${E2E_POSTGRES_PASSWORD:-locoloco_e2e_dev}@db:5432/${E2E_POSTGRES_DB:-locoloco_e2e_test}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/python.Dockerfile
+    environment:
+      LOCOLOCO_ENVIRONMENT: e2e
+      LOCOLOCO_DATABASE_URL: postgresql+psycopg://${E2E_POSTGRES_USER:-locoloco_e2e}:${E2E_POSTGRES_PASSWORD:-locoloco_e2e_dev}@db:5432/${E2E_POSTGRES_DB:-locoloco_e2e_test}
+      LOCOLOCO_CORS_ORIGINS: ${E2E_CORS_ORIGINS:-http://localhost:8090,http://127.0.0.1:8090}
+      LOCOLOCO_CATALOG_PATH: ${LOCOLOCO_CATALOG_PATH:-data/catalog/furniture-catalog.json}
+      LOCOLOCO_MAX_ROOMS_PER_PLAN: ${LOCOLOCO_MAX_ROOMS_PER_PLAN:-10}
+      LOCOLOCO_MAX_FURNITURE_PER_PLAN: ${LOCOLOCO_MAX_FURNITURE_PER_PLAN:-50}
+      LOCOLOCO_MIN_DIVERSITY_MM: ${LOCOLOCO_MIN_DIVERSITY_MM:-300}
+      LOCOLOCO_DEFAULT_SOLVE_SECONDS: ${LOCOLOCO_DEFAULT_SOLVE_SECONDS:-90}
+      LOCOLOCO_MAX_SOLVE_SECONDS: ${LOCOLOCO_MAX_SOLVE_SECONDS:-120}
+      LOCOLOCO_POLL_AFTER_MS: ${LOCOLOCO_POLL_AFTER_MS:-1000}
+    ports:
+      - '127.0.0.1:${E2E_API_PORT:-8001}:8000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: infra/docker/python.Dockerfile
+    command: ['/app/.venv/bin/python', '-m', 'locoloco_worker.main']
+    environment:
+      LOCOLOCO_ENVIRONMENT: e2e
+      LOCOLOCO_DATABASE_URL: postgresql+psycopg://${E2E_POSTGRES_USER:-locoloco_e2e}:${E2E_POSTGRES_PASSWORD:-locoloco_e2e_dev}@db:5432/${E2E_POSTGRES_DB:-locoloco_e2e_test}
+      LOCOLOCO_CATALOG_PATH: ${LOCOLOCO_CATALOG_PATH:-data/catalog/furniture-catalog.json}
+      LOCOLOCO_WORKER_POLL_SECONDS: ${LOCOLOCO_WORKER_POLL_SECONDS:-5}
+      LOCOLOCO_WORKER_LOCK_TIMEOUT_SECONDS: ${LOCOLOCO_WORKER_LOCK_TIMEOUT_SECONDS:-30}
+      LOCOLOCO_WORKER_HEARTBEAT_SECONDS: ${LOCOLOCO_WORKER_HEARTBEAT_SECONDS:-5}
+      LOCOLOCO_WORKER_BACKOFF_SECONDS: ${LOCOLOCO_WORKER_BACKOFF_SECONDS:-5}
+      LOCOLOCO_WORKER_MAX_ATTEMPTS: ${LOCOLOCO_WORKER_MAX_ATTEMPTS:-2}
+      LOCOLOCO_WORKER_HARD_TIMEOUT_MARGIN_SECONDS: ${LOCOLOCO_WORKER_HARD_TIMEOUT_MARGIN_SECONDS:-30}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    ports:
+      - '127.0.0.1:${E2E_WEB_PORT:-8090}:80'
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    name: ${E2E_POSTGRES_VOLUME:-locoloco_e2e_postgres_data}

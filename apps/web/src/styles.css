@@ -55,8 +55,8 @@
   --lc-ring: 0 0 0 3px rgba(15, 118, 110, 0.2);
   --lc-focus: #e1a63c;
   --lc-transition: 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
-  --lc-navbar-height: 60px;
-  --lc-project-bar-height: 58px;
+  --lc-navbar-height: 72px;
+  --lc-project-bar-height: 0px;
   --lc-left-panel: 264px;
   --lc-inspector: 304px;
   --lc-navy: #102c39;

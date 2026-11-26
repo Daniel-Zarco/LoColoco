@@ -66,10 +66,24 @@ describe('PlanCanvasComponent', () => {
     expect(root().querySelectorAll('.wall')).toHaveLength(4);
     expect(root().querySelectorAll('.opening')).toHaveLength(4);
     expect(root().querySelectorAll('.opening-window')).toHaveLength(1);
+    expect(root().querySelectorAll('.opening-passage')).toHaveLength(1);
+    expect(root().querySelectorAll('.door-leaf')).toHaveLength(2);
     expect(root().querySelectorAll('.furniture')).toHaveLength(4);
     expect(root().querySelectorAll('.lock-badge')).toHaveLength(1);
     expect(root().querySelector('svg')?.getAttribute('viewBox')).toBeTruthy();
     expect(root().querySelector('[aria-label^="Sofá"]')).toBeTruthy();
+  });
+
+  it('centers openings on their wall and swings leaves into the served room', () => {
+    const firstDoor = root().querySelector('.opening-door') as SVGRectElement;
+    expect(Number(firstDoor.getAttribute('x'))).toBe(-400);
+
+    const leaves = root().querySelectorAll('.door-leaf');
+    for (const leaf of leaves) {
+      const y1 = Number(leaf.getAttribute('y1'));
+      const y2 = Number(leaf.getAttribute('y2'));
+      expect(y2).toBeLessThan(y1);
+    }
   });
 
   it('selects a furniture item and a room from the SVG', () => {

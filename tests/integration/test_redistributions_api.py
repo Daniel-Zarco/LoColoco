@@ -245,7 +245,7 @@ def test_swap_between_two_rooms_creates_valid_versions(
     created = create_job(
         client,
         imported["version"]["id"],
-        room_ids=["room_bed_2", "room_bed_3"],
+        room_ids=["room_bed_1", "room_bed_2"],
         mode="swap",
         alternatives=2,
     )
@@ -255,16 +255,50 @@ def test_swap_between_two_rooms_creates_valid_versions(
     state = job_state(client, created["redistributionId"])
     assert state["status"] == "succeeded"
     assert state["mode"] == "swap"
-    assert state["resultStatus"] in {"complete", "partial"}
+    assert state["resultStatus"] == "complete"
     assert state["options"]["keepItemsInRoom"] is False
     alternatives = client.get(
         f"/api/v1/redistributions/{created['redistributionId']}/alternatives"
     ).json()
-    assert alternatives
-    assert all(alternative["validation"]["valid"] for alternative in alternatives)
-    assert any(
-        move["moveType"] == "swap" for alternative in alternatives for move in alternative["moves"]
-    )
+    assert len(alternatives) == 2
+
+    original = {item["id"]: item for item in reference_plan_data["furniture"]}
+    destinations = {"room_bed_1": "room_bed_2", "room_bed_2": "room_bed_1"}
+    selected = {
+        item_id
+        for item_id, item in original.items()
+        if not item["locked"] and item["roomId"] in destinations
+    }
+    locked = {item_id for item_id, item in original.items() if item["locked"]}
+    assert selected
+    for alternative in alternatives:
+        assert alternative["validation"]["valid"] is True
+        assert alternative["validation"]["hard_violations"] == []
+        proposed = {item["id"]: item for item in alternative["proposedSnapshot"]["furniture"]}
+        assert set(proposed) == set(original)
+        for item_id, before in original.items():
+            after = proposed[item_id]
+            assert after["catalogId"] == before["catalogId"]
+            assert after["pose"]["widthMm"] == before["pose"]["widthMm"]
+            assert after["pose"]["depthMm"] == before["pose"]["depthMm"]
+            assert after["heightMm"] == before["heightMm"]
+            assert after["locked"] == before["locked"]
+            if item_id in locked:
+                assert after["roomId"] == before["roomId"]
+                assert after["pose"] == before["pose"]
+            elif item_id in selected:
+                assert after["roomId"] == destinations[before["roomId"]]
+            else:
+                assert after["roomId"] == before["roomId"]
+                assert after["pose"] == before["pose"]
+
+        moves = {move["furnitureId"]: move for move in alternative["moves"]}
+        assert set(moves) == selected
+        assert not locked.intersection(moves)
+        for item_id, move in moves.items():
+            assert move["moveType"] == "swap"
+            assert move["fromRoomId"] == original[item_id]["roomId"]
+            assert move["toRoomId"] == destinations[original[item_id]["roomId"]]
 
 
 def test_idempotency_same_content_different_json_order(
@@ -275,14 +309,14 @@ def test_idempotency_same_content_different_json_order(
     imported = import_reference(client, reference_plan_data)
     payload = job_payload(
         imported["version"]["id"],
-        room_ids=["room_bed_2", "room_bed_3"],
+        room_ids=["room_bed_1", "room_bed_2"],
         alternatives=1,
     )
     payload["lockedFurnitureIds"] = ["f_bed_1", "f_wardrobe_1"]
     reordered = {
         "options": dict(reversed(list(payload["options"].items()))),
         "lockedFurnitureIds": ["f_wardrobe_1", "f_bed_1"],
-        "roomIds": ["room_bed_3", "room_bed_2"],
+        "roomIds": ["room_bed_2", "room_bed_1"],
         "mode": "redistribute",
         "planVersionId": imported["version"]["id"],
     }
@@ -696,7 +730,7 @@ def test_api_validation_and_not_found(
         "/api/v1/redistributions",
         json=job_payload(
             version_id,
-            room_ids=["room_bed_1", "room_bed_2", "room_bed_3"],
+            room_ids=["room_bed_1", "room_bed_2", "room_bath_1"],
             mode="swap",
         ),
     )

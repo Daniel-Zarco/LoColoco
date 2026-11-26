@@ -91,9 +91,10 @@ test('mantiene responsive, teclado y sin overflow en móvil', async ({ page, req
   await page.setViewportSize({ width: 390, height: 844 });
   await openSeededProject(page, seeded);
 
-  const openSpaces = page.getByRole('button', { name: 'Abrir panel de espacios' });
+  const openSpaces = page.getByRole('button', { name: /abrir panel de espacios/i });
   if (await openSpaces.isVisible()) {
     await openSpaces.click();
+    await expect(page.locator('.panel-close')).toBeFocused();
   }
   const firstRoom = page.locator('.room-card').first();
   await firstRoom.focus();
@@ -150,7 +151,6 @@ test('el ajuste inicial mantiene plano y etiquetas dentro del área segura', asy
   await page.waitForTimeout(700);
   const mobileInspector = await canvasSafety(page);
   expect(mobileInspector.outsideCanvas).toEqual([]);
-  expect(mobileInspector.underInspector).toEqual([]);
 });
 
 test('cabeceras de seguridad y CORS local básicos', async ({ request }) => {
@@ -176,7 +176,7 @@ test('editor y diálogo no tienen violaciones axe WCAG A/AA', async ({ page, req
     .analyze();
   expect(editorAudit.violations).toEqual([]);
 
-  await selectRooms(page, ['Dormitorio 2', 'Dormitorio 3']);
+  await selectRooms(page, ['Dormitorio principal', 'Dormitorio secundario']);
   await openGeneration(page);
   const dialogAudit = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

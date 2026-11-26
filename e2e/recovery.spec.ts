@@ -14,7 +14,7 @@ import {
 test('cancelación de job desde la UI con estado controlado', async ({ page, request }) => {
   const seeded = await seedReferenceProject(request, 'P7 E2E cancelación');
   await openSeededProject(page, seeded);
-  await selectRooms(page, ['Dormitorio 2', 'Dormitorio 3']);
+  await selectRooms(page, ['Dormitorio principal', 'Dormitorio secundario']);
   await openGeneration(page);
 
   const createResponse = {
@@ -30,7 +30,7 @@ test('cancelación de job desde la UI con estado controlado', async ({ page, req
     status: 'running',
     progress: 55,
     mode: 'swap',
-    roomIds: ['room_bed_2', 'room_bed_3'],
+    roomIds: ['room_bed_1', 'room_bed_2'],
   });
   const cancelled = jobState({
     id: 'e2e-redistribution',
@@ -39,7 +39,7 @@ test('cancelación de job desde la UI con estado controlado', async ({ page, req
     status: 'cancelled',
     progress: 100,
     mode: 'swap',
-    roomIds: ['room_bed_2', 'room_bed_3'],
+    roomIds: ['room_bed_1', 'room_bed_2'],
     errorCode: 'CANCELLED',
     errorDetail: { code: 'CANCELLED', message: 'cancelada por E2E' },
   });
@@ -87,7 +87,7 @@ test('recuperación tras pérdida de conexión durante el polling', async ({ pag
   test.setTimeout(240_000);
   const seeded = await seedReferenceProject(request, 'P7 E2E reconexión');
   await openSeededProject(page, seeded);
-  await selectRooms(page, ['Dormitorio 2', 'Dormitorio 3']);
+  await selectRooms(page, ['Dormitorio principal', 'Dormitorio secundario']);
   await openGeneration(page);
   await setAlternatives(page, 1);
 

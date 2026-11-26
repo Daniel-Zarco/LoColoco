@@ -57,6 +57,27 @@ describe('plan-3d geometry', () => {
     expect(descriptor.openings[0]?.center[2]).toBeCloseTo(0);
   });
 
+  it('keeps walls solid when the openings layer is hidden', () => {
+    const descriptor = buildWall3d(
+      wall({
+        openings: [
+          {
+            id: 'door',
+            kind: 'door',
+            offsetMm: 1500,
+            widthMm: 800,
+            heightMm: 2100,
+          },
+        ],
+      }),
+      false,
+    );
+
+    expect(descriptor.boxes).toHaveLength(1);
+    expect(descriptor.boxes[0]?.size).toEqual([4, 2.6, 0.1]);
+    expect(descriptor.openings).toHaveLength(0);
+  });
+
   it('keeps a window sill and adds the lintel above it', () => {
     const descriptor = buildWall3d(
       wall({

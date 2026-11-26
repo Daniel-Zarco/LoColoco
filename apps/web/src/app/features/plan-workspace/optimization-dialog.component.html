@@ -355,9 +355,29 @@
                     <p class="eyebrow">Comparación visual</p>
                     <h3 id="detail-title">Propuesta #{{ alternative.rank }}</h3>
                   </div>
-                  <span class="validation-badge" [class.invalid]="!alternative.validation.valid">
-                    {{ alternative.validation.valid ? 'Validada por el servidor' : 'Inválida' }}
-                  </span>
+                  <div class="detail-tools">
+                    <div class="comparison-mode" role="group" aria-label="Vista de comparación">
+                      <button
+                        type="button"
+                        [class.active]="comparisonMode() === '2d'"
+                        [attr.aria-pressed]="comparisonMode() === '2d'"
+                        (click)="setComparisonMode('2d')"
+                      >
+                        2D
+                      </button>
+                      <button
+                        type="button"
+                        [class.active]="comparisonMode() === '3d'"
+                        [attr.aria-pressed]="comparisonMode() === '3d'"
+                        (click)="setComparisonMode('3d')"
+                      >
+                        3D
+                      </button>
+                    </div>
+                    <span class="validation-badge" [class.invalid]="!alternative.validation.valid">
+                      {{ alternative.validation.valid ? 'Validada por el servidor' : 'Invǭlida' }}
+                    </span>
+                  </div>
                 </div>
 
                 <div class="score-panel">
@@ -371,20 +391,79 @@
                   }
                 </div>
 
-                <div class="comparison-grid">
-                  @if (originalPlan(); as original) {
+                @if (comparisonMode() === '3d') {
+                  <div class="comparison-3d">
+                    <div class="comparison-tabs" role="group" aria-label="Plano a comparar">
+                      <button
+                        type="button"
+                        [class.active]="comparisonScene() === 'original'"
+                        [attr.aria-pressed]="comparisonScene() === 'original'"
+                        aria-label="Plano original"
+                        (click)="setComparisonScene('original')"
+                      >
+                        Original
+                      </button>
+                      @for (option of store.alternatives(); track option.id) {
+                        <button
+                          type="button"
+                          [class.active]="comparisonScene() === option.id"
+                          [attr.aria-pressed]="comparisonScene() === option.id"
+                          [attr.aria-label]="
+                            '#' +
+                            option.rank +
+                            ' ' +
+                            option.score.toFixed(1) +
+                            ', propuesta ' +
+                            option.rank
+                          "
+                          (click)="setComparisonScene(option.id)"
+                        >
+                          #{{ option.rank }}
+                          <span class="tab-score">{{ option.score.toFixed(1) }}</span>
+                        </button>
+                      }
+                    </div>
+                    @if (comparisonPlan(); as plan) {
+                      <div class="comparison-3d-view">
+                        @defer (on immediate) {
+                          <app-plan-3d
+                            [plan]="plan"
+                            [readOnlyView]="true"
+                            [highlightIds]="highlightIds()"
+                            (exit2d)="setComparisonMode('2d')"
+                          />
+                        } @placeholder {
+                          <div class="comparison-3d-placeholder" role="status">
+                            Preparando la comparación 3D…
+                          </div>
+                        } @loading (minimum 120ms) {
+                          <div class="comparison-3d-placeholder" role="status">
+                            Cargando visor 3D…
+                          </div>
+                        }
+                      </div>
+                    }
+                    <p class="comparison-note">
+                      Solo lectura. La cámara, el zoom y la orientación se conservan al cambiar de
+                      propuesta; los muebles modificados se resaltan.
+                    </p>
+                  </div>
+                } @else {
+                  <div class="comparison-grid">
+                    @if (originalPlan(); as original) {
+                      <app-plan-preview
+                        [plan]="original"
+                        [highlightIds]="highlightIds()"
+                        label="Original"
+                      />
+                    }
                     <app-plan-preview
-                      [plan]="original"
+                      [plan]="alternative.proposedSnapshot"
                       [highlightIds]="highlightIds()"
-                      label="Original"
+                      label="Propuesta"
                     />
-                  }
-                  <app-plan-preview
-                    [plan]="alternative.proposedSnapshot"
-                    [highlightIds]="highlightIds()"
-                    label="Propuesta"
-                  />
-                </div>
+                  </div>
+                }
 
                 <div class="diff-panel">
                   <h4>Qué cambia</h4>

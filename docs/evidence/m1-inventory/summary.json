@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-11-26T13:56:39.416131+00:00",
+  "database": "spacemind",
+  "total_projects": 446,
+  "test_projects": 445,
+  "legitimate_projects": 1,
+  "by_classification": {
+    "legitimate_example": 1,
+    "test_3d": 81,
+    "test_evidence": 37,
+    "test_examples": 11,
+    "test_p7": 311,
+    "test_smoke": 5
+  },
+  "orphan_plans": 4
+}

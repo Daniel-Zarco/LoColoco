@@ -9,6 +9,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import * as THREE from 'three';
@@ -65,6 +66,8 @@ const TOP_UP = new THREE.Vector3(0, 0, -1);
 })
 export class Plan3dComponent {
   readonly plan = input.required<PlanDocument>();
+  readonly readOnlyView = input(false);
+  readonly highlightIds = input<ReadonlySet<string>>(new Set<string>());
   readonly exit2d = output<void>();
   protected readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   protected readonly unsupported = signal(false);
@@ -79,6 +82,7 @@ export class Plan3dComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly store = inject(PlanEditorStore);
   protected readonly selectedFurnitureId = this.store.selectedFurnitureId;
+  protected readonly layers = this.store.layers;
   private readonly destroyRef = inject(DestroyRef);
   private readonly sceneService = inject(Plan3dSceneService);
   private readonly initialized = signal(false);
@@ -99,6 +103,7 @@ export class Plan3dComponent {
   private furnitureRoot: THREE.Group | null = null;
   private readonly furnitureGroups = new Map<string, THREE.Group>();
   private structureSignature = '';
+  private lastOpeningsLayer = true;
   private controlsKeyboardEnabled = false;
   private dragState: FurnitureDragState | null = null;
   private readonly raycaster = new THREE.Raycaster();
@@ -123,16 +128,56 @@ export class Plan3dComponent {
     effect(() => {
       const plan = this.plan();
       if (this.initialized()) {
-        this.syncPlan(plan);
+        untracked(() => this.syncPlan(plan));
       }
     });
 
     effect(() => {
       const selectedId = this.store.selectedFurnitureId();
-      if (this.initialized()) {
-        this.updateSelection(selectedId);
-        this.setControlKeyboard(selectedId === null);
+      const readOnlyView = this.readOnlyView();
+      const highlightIds = this.highlightIds();
+      if (!this.initialized()) {
+        return;
       }
+      if (readOnlyView) {
+        this.updateHighlights(highlightIds);
+        this.setControlKeyboard(true);
+        return;
+      }
+      this.updateSelection(selectedId);
+      this.setControlKeyboard(selectedId === null);
+    });
+
+    effect(() => {
+      this.store.documentEpoch();
+      if (!this.initialized() || this.readOnlyView()) {
+        return;
+      }
+      untracked(() => {
+        this.cancelActiveDrag();
+        this.wallMode.set('smart');
+        this.updateWallModes(1);
+      });
+    });
+
+    effect(() => {
+      const showOpenings = this.store.layers().openings;
+      const furnitureVisible = this.store.layers().furniture;
+      if (!this.initialized() || this.readOnlyView()) {
+        return;
+      }
+      untracked(() => {
+        if (showOpenings !== this.lastOpeningsLayer) {
+          this.lastOpeningsLayer = showOpenings;
+          this.rebuild(this.plan(), false);
+          return;
+        }
+        this.applyLayerVisibility();
+        if (!furnitureVisible) {
+          this.store.selectFurniture(null);
+        }
+        this.updateWallModes(1);
+      });
     });
 
     afterNextRender(() => {
@@ -150,7 +195,7 @@ export class Plan3dComponent {
         return;
       }
       this.initialized.set(true);
-      this.setControlKeyboard(this.store.selectedFurnitureId() === null);
+      this.setControlKeyboard(this.readOnlyView() || this.store.selectedFurnitureId() === null);
       this.resize();
       this.startRenderLoop();
       this.destroyRef.onDestroy(() => this.destroy());
@@ -253,7 +298,7 @@ export class Plan3dComponent {
     this.updateFurnitureTransforms(plan);
   }
 
-  private rebuild(plan: PlanDocument): void {
+  private rebuild(plan: PlanDocument, refit = true): void {
     if (this.scene === null || this.renderer === null) {
       return;
     }
@@ -263,7 +308,8 @@ export class Plan3dComponent {
       this.scene.remove(this.modelRoot);
       this.sceneService.dispose(this.modelRoot);
     }
-    const build = this.sceneService.build(plan);
+    const showOpenings = this.readOnlyView() || this.store.layers().openings;
+    const build = this.sceneService.build(plan, { showOpenings });
     const buildMs = Math.round((performance.now() - startedAt) * 10) / 10;
     this.modelRoot = build.root;
     this.modelBounds = build.bounds;
@@ -278,8 +324,10 @@ export class Plan3dComponent {
         this.furnitureGroups.set(item.id, group);
       }
     }
+    this.lastOpeningsLayer = this.store.layers().openings;
     this.structureSignature = structuralSignature(plan);
     this.scene.add(build.root);
+    this.applyLayerVisibility();
     this.configureLighting(build.bounds);
     this.metricsCaptured = false;
     this.renderedFrames = 0;
@@ -297,11 +345,33 @@ export class Plan3dComponent {
     });
     this.loading.set(false);
     this.updateFurnitureTransforms(plan);
-    this.setView(this.viewMode());
+    if (refit) {
+      this.setView(this.viewMode());
+    } else {
+      this.updateWallModes(1);
+    }
+  }
+
+  private applyLayerVisibility(): void {
+    if (this.modelRoot === null) {
+      return;
+    }
+    const readOnlyView = this.readOnlyView();
+    const layers = this.store.layers();
+    if (this.furnitureRoot !== null) {
+      this.furnitureRoot.visible = readOnlyView || layers.furniture;
+    }
+    this.modelRoot.traverse((object) => {
+      if (object.name.startsWith('opening:')) {
+        object.visible = readOnlyView || layers.openings;
+      }
+    });
   }
 
   private updateFurnitureTransforms(plan: PlanDocument): void {
-    const selectedId = this.store.selectedFurnitureId();
+    const readOnlyView = this.readOnlyView();
+    const selectedId = readOnlyView ? null : this.store.selectedFurnitureId();
+    const highlightIds = this.highlightIds();
     for (const item of plan.furniture) {
       const group = this.furnitureGroups.get(item.id);
       if (group === undefined) {
@@ -317,7 +387,9 @@ export class Plan3dComponent {
       }
       const selectionOutline = group.getObjectByName('selected-outline');
       if (selectionOutline !== undefined) {
-        selectionOutline.visible = item.id === selectedId;
+        selectionOutline.visible = readOnlyView
+          ? highlightIds.has(item.id)
+          : item.id === selectedId;
       }
     }
     this.transformUpdateCount.update((count) => count + 1);
@@ -331,6 +403,16 @@ export class Plan3dComponent {
       const selectionOutline = group.getObjectByName('selected-outline');
       if (selectionOutline !== undefined) {
         selectionOutline.visible = group.userData['furnitureId'] === selectedId;
+      }
+    }
+  }
+
+  private updateHighlights(highlightIds: ReadonlySet<string>): void {
+    for (const group of this.furnitureGroups.values()) {
+      const selectionOutline = group.getObjectByName('selected-outline');
+      if (selectionOutline !== undefined) {
+        const furnitureId = group.userData['furnitureId'];
+        selectionOutline.visible = typeof furnitureId === 'string' && highlightIds.has(furnitureId);
       }
     }
   }
@@ -349,7 +431,13 @@ export class Plan3dComponent {
   }
 
   private onCanvasPointerDown(event: PointerEvent): void {
-    if (event.button !== 0 || this.camera === null || this.furnitureRoot === null) {
+    if (
+      this.readOnlyView() ||
+      !this.store.layers().furniture ||
+      event.button !== 0 ||
+      this.camera === null ||
+      this.furnitureRoot === null
+    ) {
       return;
     }
     const furnitureId = this.pickFurniture(event);
@@ -494,7 +582,8 @@ export class Plan3dComponent {
       return;
     }
     const mode = this.wallMode();
-    if (mode === 'none') {
+    const wallsVisible = this.readOnlyView() || this.store.layers().walls;
+    if (!wallsVisible || mode === 'none') {
       for (const handle of this.wallGroups) {
         handle.group.visible = false;
       }

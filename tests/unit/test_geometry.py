@@ -128,7 +128,7 @@ def test_reference_plan_has_zero_hard_violations(
 
     assert report.valid is True
     assert report.hard_violations == []
-    assert len(report.rooms) == 8
+    assert len(report.rooms) == 7
     assert len(reference_plan.furniture) == 28
 
 

@@ -926,28 +926,29 @@ Conjuntos:
 Variables:
 
 - `x[i,c] ∈ {0,1}`: el mueble `i` ocupa el candidato `c`.
-- `y[i,r] ∈ {0,1}` (solo `swap`): el mueble `i` se asigna a la habitación `r`.
 
 Restricciones duras:
 
 ```text
 (1) Para todo i: Σ_c x[i,c] = 1
 (2) Para todo ((i,c),(j,d)) en P: x[i,c] + x[j,d] ≤ 1
-(3) Bloqueados: solo candidato con su pose y habitación originales (nunca se relaja)
+(3) Bloqueados: no reciben candidatos y conservan su pose y habitación originales
 (4) Modo redistribute: candidatos solo de la habitación original
-(5) Capacidad de área por habitación:
-    Σ_i area_i · y[i,r] ≤ area_util_r − area_fija_r
-(6) Diversidad geométrica (propuestas 2..N):
-    Σ_i Σ_c d(i,c) · x[i,c] ≥ T · |I|
+(5) Modo swap: para cada mueble de A, candidatos solo de B; para cada mueble de B, candidatos solo de A.
+    Además, AddBoolOr exige al menos un candidato de la habitación destino.
+(6) Capacidad de área por habitación:
+    Σ_i Σ_{c ∈ C_i, room(c)=r} area_i × x[i,c] ≤ area_útil_r − area_fija_r
+(7) Diversidad geométrica (propuestas 2..N):
+    Σ_i Σ_c d(i,c) × x[i,c] ≥ T × |I|
     donde d(i,c) = distancia euclídea del centro del mueble i en c
     respecto a su pose en la propuesta anterior, y T = minDiversityMm
-(7) Altura, compatibilidad y zonas de puerta ya filtradas en candidatos
+(8) Altura, compatibilidad y zonas de puerta ya filtradas en candidatos
 ```
 
 Objetivo (maximizar, coeficientes enteros):
 
 ```text
-Σ_{i,c} s[i,c] · x[i,c]
+Σ_{i,c} s[i,c] × x[i,c]
 ```
 
 `s[i,c]` es una aproximación lineal y local de los cuatro componentes de la puntuación (circulación, espacio libre, funcionalidad y equilibrio visual). El objetivo de CP-SAT es una **guía**; la puntuación publicada se calcula después con el evaluador exacto, incluyendo métricas globales (conectividad de circulación) que CP-SAT no modela directamente.
@@ -1028,12 +1029,15 @@ Antes y después de resolver:
 
 ### 9.9 Modo `swap` (dos habitaciones)
 
-- Los candidatos de cada mueble se generan en **ambas** habitaciones seleccionadas.
+- Los candidatos de cada mueble móvil se generan **solo en la habitación contraria**.
 - `keepItemsInRoom = false`; `preserveRoomFunction = true` impide asignaciones incompatibles.
-- Restricciones de capacidad por habitación (fórmula 5).
-- El cambio de habitación se valida por compatibilidad y capacidad; no hay penalización de "coste de cambio" en la puntuación fija.
+- Restricciones de capacidad por habitación (fórmula 6).
+- Todo mueble no bloqueado de A debe terminar en B y todo mueble no bloqueado de B debe terminar en A.
+- Los muebles bloqueados no reciben candidatos y permanecen en su habitación y pose originales.
+- La habitación destino es una restricción dura, no una preferencia del scoring.
+- La postcondición de cada alternativa vuelve a comprobar que el intercambio es completo.
 - Los `groupKey` pueden separarse solo si el catálogo lo permite; por defecto se intenta mantener la agrupación.
-- Si no hay solución, se degrada a `redistribute` solo con diagnóstico, nunca en silencio.
+- Si no hay una asignación completa, se devuelve `infeasible` con diagnóstico y **cero alternativas**. No se degrada a redistribución ni se publica un intercambio parcial.
 
 ### 9.10 Presupuesto de rendimiento
 

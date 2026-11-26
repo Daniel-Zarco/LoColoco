@@ -2,7 +2,7 @@
 
 Monorepositorio de LoColoco, una aplicación para redistribuir mobiliario sobre planos de viviendas existentes.
 
-Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación), **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado), **P5 editor visual implementado** (SVG, edición local de mobiliario, undo/redo, zoom/pan y responsive), **P6 implementado** (carga API/demo, guardado versionado, jobs, comparación, aceptación, swap, export e historial) y **P7 implementado** (E2E, rendimiento, accesibilidad, seguridad, dependencias y arranque limpio) y **3D Fases 1, 2 y 3 implementadas** (visor con Three.js, mobiliario procedural realista, materiales, paredes inteligentes, edición interactiva y carga diferida). La IA de P8 queda fuera del MVP.
+Estado actual: **P0 cerrado**, **P1 implementado** (contrato canónico, catálogo, persistencia PostgreSQL/JSONB, versionado inmutable y API), **P2 implementado** (motor geométrico independiente con Shapely, validación y circulación), **P3 implementado** (solver independiente con CP-SAT, scoring fijo, diversidad, hasta 3 alternativas y validación), **P4 implementado** (jobs asíncronos, worker, cancelación, reintentos, aceptación y versionado), **P5 editor visual implementado** (SVG, edición local de mobiliario, undo/redo, zoom/pan y responsive), **P6 implementado** (carga API/demo, guardado versionado, jobs, comparación, aceptación, swap, export e historial) y **P7 implementado** (E2E, rendimiento, accesibilidad, seguridad, dependencias y arranque limpio) y **3D Fases 1, 2, 3 y 4 implementadas** (visor con Three.js, mobiliario procedural realista, materiales, paredes inteligentes, edición interactiva, comparación de alternativas y carga diferida). La IA de P8 queda fuera del MVP.
 
 > Nota de compatibilidad: la base de datos, el rol, la contraseña y el volumen PostgreSQL conservan el nombre técnico `spacemind` para no perder datos. Consulta [`docs/RENAMING.md`](docs/RENAMING.md).
 
@@ -46,6 +46,10 @@ docs/
   3D-PHASE1.md
   3D-PHASE2.md
   3D-PHASE3.md
+  3D-PHASE4.md
+  HOME-EXAMPLE.md
+  MODERN-HOME.md
+  SWAP-BEHAVIOR.md
   RENAMING.md
   adr/                  decisiones de arquitectura
   evidence/             capturas de UI, 3D y rediseño
@@ -148,7 +152,7 @@ uv run alembic upgrade head
 
 ## Datos de ejemplo
 
-El plano de referencia válido para P2–P4 está en `data/examples/apartment_8_rooms_reference.json`: 8 habitaciones y 28 muebles. `apartment_3_bedrooms.json` se conserva como fixture de regresión geométrica de P1.
+El catálogo de ejemplos incluye `data/examples/apartment_8_rooms_reference.json` (7 habitaciones y 28 muebles) y `data/examples/casa_moderna_3_dormitorios.json` (7 zonas y 34 muebles). `apartment_3_bedrooms.json` se conserva como fixture de regresión geométrica de P1. El proyecto de ejemplo con ambas viviendas se crea con `python scripts/seed_example_project.py`.
 
 Importación manual:
 
@@ -210,14 +214,24 @@ npm run web:test
 npm run web:build
 ```
 
-Las pruebas E2E usan Chrome instalado y el stack Docker en ejecuci?n:
+Las pruebas E2E usan Chrome instalado y un **stack Docker aislado** (`docker-compose.e2e.yml`): base `locoloco_e2e_test`, volumen `locoloco_e2e_postgres_data`, puertos 8090 (web), 8001 (API) y 5434 (PostgreSQL). Playwright rechaza cualquier entorno cuyo `/api/v1/meta` no devuelva `environment=e2e`, por lo que no puede contaminar la base de desarrollo.
 
 ```powershell
+# Arranca, limpia la BD E2E, valida el entorno y ejecuta Playwright
+npm run e2e:test:isolated
+
+# Alternativa por pasos
+npm run e2e:stack:up
 npm run e2e:test
-# Contra otro entorno:
-$env:E2E_BASE_URL = "http://127.0.0.1:8090"
-npm run e2e:test
+npm run e2e:stack:down
+
+# Elimina también el volumen E2E
+npm run e2e:stack:destroy
 ```
+
+`npm run e2e:test` usa por defecto `http://127.0.0.1:8090`. Para otro entorno aislado que también exponga `environment=e2e`, define `E2E_BASE_URL`.
+
+Los proyectos de prueba históricos se inventariaron con `scripts/m1-test-projects-report.sql` y se eliminaron en M1 tras autorización, copia de seguridad verificada y limpieza transaccional. La base de desarrollo queda con el proyecto `Viviendas de ejemplo`; consulta `docs/M1-AUDIT.md`.
 
 Benchmarks locales reproducibles:
 
@@ -370,4 +384,9 @@ Fuera del alcance de P7:
 - 3D Fase 1: [`docs/3D-PHASE1.md`](docs/3D-PHASE1.md).
 - 3D Fase 2: [`docs/3D-PHASE2.md`](docs/3D-PHASE2.md).
 - 3D Fase 3: [`docs/3D-PHASE3.md`](docs/3D-PHASE3.md).
+- 3D Fase 4: [`docs/3D-PHASE4.md`](docs/3D-PHASE4.md).
+- Auditoría M1: [`docs/M1-AUDIT.md`](docs/M1-AUDIT.md).
+- Vivienda de referencia: [`docs/HOME-EXAMPLE.md`](docs/HOME-EXAMPLE.md).
+- Vivienda moderna de ejemplo: [`docs/MODERN-HOME.md`](docs/MODERN-HOME.md).
+- Intercambio entre habitaciones: [`docs/SWAP-BEHAVIOR.md`](docs/SWAP-BEHAVIOR.md).
 - Roadmap 3D: [`docs/3D-ROADMAP.md`](docs/3D-ROADMAP.md).

@@ -1,7 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-import { openSeededProject, seedReferenceProject } from './support/flow';
+import {
+  generate,
+  openGeneration,
+  openSeededProject,
+  seedReferenceProject,
+  selectRooms,
+  setAlternatives,
+  waitForAlternatives,
+} from './support/flow';
 
 test('la vista 3D perezosa conserva la geometría y la alternativa 2D', async ({
   page,
@@ -24,10 +32,11 @@ test('la vista 3D perezosa conserva la geometría y la alternativa 2D', async ({
   await expect(page.locator('.viewer3d-fallback')).toHaveCount(0);
   await expect(page.locator('app-plan-3d canvas')).toBeVisible();
   await expect(page.locator('app-plan-canvas')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Optimizar distribución' })).toBeVisible();
 
   const viewer = page.locator('.viewer3d');
   await expect(viewer).toHaveAttribute('data-wall-mode', 'smart');
-  await expect(viewer).toHaveAttribute('data-room-count', '8');
+  await expect(viewer).toHaveAttribute('data-room-count', '7');
   await expect(viewer).toHaveAttribute('data-furniture-count', '28');
   const metrics = await viewer.evaluate((element) => ({
     walls: Number(element.getAttribute('data-wall-count')),
@@ -96,6 +105,69 @@ test('la vista 3D perezosa conserva la geometría y la alternativa 2D', async ({
     await expect(page.locator('app-plan-3d')).toHaveCount(0);
   }
   await expect(page.locator('app-plan-canvas')).toBeVisible();
+});
+
+test('genera alternativas directamente desde 3D sin volver a 2D', async ({ page, request }) => {
+  test.setTimeout(240_000);
+  const seeded = await seedReferenceProject(request, '3D generación');
+  await openSeededProject(page, seeded);
+  await selectRooms(page, ['Dormitorio principal', 'Dormitorio secundario']);
+
+  await page.getByRole('button', { name: '3D', exact: true }).click();
+  await expect(page.locator('app-plan-3d canvas')).toBeVisible({ timeout: 30_000 });
+
+  await openGeneration(page);
+  await page.locator('input[value="swap"]').check();
+  await setAlternatives(page, 1);
+  await generate(page);
+  await waitForAlternatives(page);
+  await expect(page.locator('.alternative-card').first()).toBeVisible();
+  await expect(page.locator('app-plan-3d')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await expect(page.locator('app-plan-3d canvas')).toBeVisible();
+  await expect(page.locator('app-plan-canvas')).toBeHidden();
+});
+
+test('sincroniza las capas aplicables entre 2D y 3D', async ({ page, request }) => {
+  const seeded = await seedReferenceProject(request, '3D capas');
+  await openSeededProject(page, seeded);
+  await page.locator('.layers-drawer summary').click();
+
+  const wallLayer = page.locator('.layers label').filter({ hasText: 'Muros' }).locator('input');
+  const openingsLayer = page
+    .locator('.layers label')
+    .filter({ hasText: 'Puertas y ventanas' })
+    .locator('input');
+  const furnitureLayer = page
+    .locator('.layers label')
+    .filter({ hasText: 'Mobiliario' })
+    .locator('input');
+  const gridLayer = page.getByRole('checkbox', { name: /^Rejilla/ });
+
+  await page.getByRole('button', { name: '3D', exact: true }).click();
+  const viewer = page.locator('.viewer3d');
+  await expect(viewer).toHaveAttribute('data-layer-walls', 'true');
+  await expect(gridLayer).toBeDisabled();
+
+  await wallLayer.uncheck();
+  await expect(viewer).toHaveAttribute('data-layer-walls', 'false');
+  await expect(page.getByRole('button', { name: 'Inteligente' })).toBeDisabled();
+  await wallLayer.check();
+  await expect(page.getByRole('button', { name: 'Inteligente' })).toBeEnabled();
+
+  await openingsLayer.uncheck();
+  await expect(viewer).toHaveAttribute('data-layer-openings', 'false');
+  await expect(viewer).toHaveAttribute('data-opening-count', '0');
+  await openingsLayer.check();
+  await expect
+    .poll(async () => Number(await viewer.getAttribute('data-opening-count')))
+    .toBeGreaterThan(0);
+
+  await furnitureLayer.uncheck();
+  await expect(viewer).toHaveAttribute('data-layer-furniture', 'false');
+  await furnitureLayer.check();
+  await expect(viewer).toHaveAttribute('data-layer-furniture', 'true');
 });
 
 test('la edición 3D sincroniza selección, arrastre, rotación, bloqueo y guardado', async ({
@@ -187,7 +259,7 @@ test('la edición 3D sincroniza selección, arrastre, rotación, bloqueo y guard
   await page.getByRole('button', { name: '2D', exact: true }).click();
   await expect(page.locator('app-plan-canvas')).toBeVisible();
   await expect(page.locator('.inspector')).toBeVisible();
-  await expect.poll(() => inspectorPosition(page)).toEqual(moved);
+  await expect.poll(() => inspectorPosition(page)).toEqual(lockedPosition);
   await expect(page.locator('.save-state[data-tone="dirty"]')).toBeVisible();
   await page.getByRole('button', { name: 'Guardar versión' }).click();
   await expect(page.locator('.version-badge')).toHaveText(/v2/);

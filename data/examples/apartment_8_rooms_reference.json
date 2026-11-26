@@ -8,90 +8,273 @@
     "yAxis": "down",
     "rotation": "clockwise"
   },
-  "id": "plan_reference_8rooms",
-  "name": "Vivienda de referencia geométrica",
+  "id": "plan_reference_home",
+  "name": "Vivienda clásica",
   "rooms": [
     {
       "id": "room_living",
-      "name": "Salón",
+      "name": "Salón-comedor",
       "type": "living_room",
-      "polygonMm": [[0, 0], [6000, 0], [6000, 4200], [0, 4200]],
+      "polygonMm": [
+        [100, 100],
+        [5300, 100],
+        [5300, 5750],
+        [100, 5750]
+      ],
       "ceilingHeightMm": 2600
     },
     {
       "id": "room_kitchen",
       "name": "Cocina",
       "type": "kitchen",
-      "polygonMm": [[6200, 0], [10400, 0], [10400, 3200], [6200, 3200]],
+      "polygonMm": [
+        [6900, 100],
+        [11300, 100],
+        [11300, 3050],
+        [6900, 3050]
+      ],
       "ceilingHeightMm": 2600
     },
     {
       "id": "room_bed_1",
-      "name": "Dormitorio 1",
+      "name": "Dormitorio principal",
       "type": "bedroom",
-      "polygonMm": [[10600, 0], [14800, 0], [14800, 3800], [10600, 3800]],
+      "polygonMm": [
+        [6900, 3150],
+        [11300, 3150],
+        [11300, 7400],
+        [6900, 7400]
+      ],
       "ceilingHeightMm": 2600
     },
     {
       "id": "room_bed_2",
-      "name": "Dormitorio 2",
+      "name": "Dormitorio secundario",
       "type": "bedroom",
-      "polygonMm": [[0, 4500], [4200, 4500], [4200, 8100], [0, 8100]],
-      "ceilingHeightMm": 2600
-    },
-    {
-      "id": "room_bed_3",
-      "name": "Dormitorio 3",
-      "type": "bedroom",
-      "polygonMm": [[4400, 4500], [8000, 4500], [8000, 7900], [4400, 7900]],
+      "polygonMm": [
+        [100, 5850],
+        [5300, 5850],
+        [5300, 8350],
+        [100, 8350]
+      ],
       "ceilingHeightMm": 2600
     },
     {
       "id": "room_bath_1",
-      "name": "Baño 1",
+      "name": "Baño principal",
       "type": "bathroom",
-      "polygonMm": [[8200, 4500], [11000, 4500], [11000, 6900], [8200, 6900]],
+      "polygonMm": [
+        [6900, 7500],
+        [11300, 7500],
+        [11300, 9700],
+        [6900, 9700]
+      ],
       "ceilingHeightMm": 2600
     },
     {
       "id": "room_bath_2",
-      "name": "Baño 2",
+      "name": "Baño secundario",
       "type": "bathroom",
-      "polygonMm": [[11200, 4500], [13800, 4500], [13800, 6900], [11200, 6900]],
+      "polygonMm": [
+        [100, 8450],
+        [5300, 8450],
+        [5300, 9700],
+        [100, 9700]
+      ],
       "ceilingHeightMm": 2600
     },
     {
       "id": "room_hall",
-      "name": "Distribuidor",
+      "name": "Pasillo/Recibidor",
       "type": "hallway",
-      "polygonMm": [[14000, 4500], [17000, 4500], [17000, 6900], [14000, 6900]],
+      "polygonMm": [
+        [5400, 100],
+        [6800, 100],
+        [6800, 9700],
+        [5400, 9700]
+      ],
       "ceilingHeightMm": 2600
     }
   ],
   "walls": [
     {
-      "id": "wall_living_south",
-      "startMm": [0, 4200],
-      "endMm": [6000, 4200],
-      "thicknessMm": 100,
+      "id": "wall_exterior_north",
+      "startMm": [0, 0],
+      "endMm": [11400, 0],
+      "thicknessMm": 200,
       "heightMm": 2600,
       "loadBearing": true,
       "openings": [
         {
-          "id": "door_living",
-          "kind": "door",
-          "offsetMm": 2600,
-          "widthMm": 800,
-          "heightMm": 2100,
-          "roomId": "room_living",
-          "swing": { "hinge": "start", "side": "interior", "angleDeg": 90 }
+          "id": "window_living_north",
+          "kind": "window",
+          "offsetMm": 1800,
+          "widthMm": 1800,
+          "heightMm": 1400,
+          "sillMm": 900,
+          "roomId": "room_living"
+        },
+        {
+          "id": "window_kitchen_north",
+          "kind": "window",
+          "offsetMm": 8350,
+          "widthMm": 1500,
+          "heightMm": 1400,
+          "sillMm": 900,
+          "roomId": "room_kitchen"
         }
       ]
     },
     {
-      "id": "wall_kitchen_south",
-      "startMm": [6200, 3200],
-      "endMm": [10400, 3200],
+      "id": "wall_exterior_east",
+      "startMm": [11400, 0],
+      "endMm": [11400, 9800],
+      "thicknessMm": 200,
+      "heightMm": 2600,
+      "loadBearing": true,
+      "openings": [
+        {
+          "id": "window_kitchen_east",
+          "kind": "window",
+          "offsetMm": 1000,
+          "widthMm": 1200,
+          "heightMm": 1300,
+          "sillMm": 900,
+          "roomId": "room_kitchen"
+        },
+        {
+          "id": "window_bed_1_east",
+          "kind": "window",
+          "offsetMm": 4100,
+          "widthMm": 1800,
+          "heightMm": 1400,
+          "sillMm": 900,
+          "roomId": "room_bed_1"
+        },
+        {
+          "id": "window_bath_1_east",
+          "kind": "window",
+          "offsetMm": 8150,
+          "widthMm": 900,
+          "heightMm": 700,
+          "sillMm": 1400,
+          "roomId": "room_bath_1"
+        }
+      ]
+    },
+    {
+      "id": "wall_exterior_south",
+      "startMm": [11400, 9800],
+      "endMm": [0, 9800],
+      "thicknessMm": 200,
+      "heightMm": 2600,
+      "loadBearing": true,
+      "openings": [
+        {
+          "id": "door_hall_main",
+          "kind": "door",
+          "offsetMm": 4800,
+          "widthMm": 1000,
+          "heightMm": 2200,
+          "roomId": "room_hall",
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        },
+        {
+          "id": "window_bath_2_south",
+          "kind": "window",
+          "offsetMm": 8100,
+          "widthMm": 1200,
+          "heightMm": 700,
+          "sillMm": 1400,
+          "roomId": "room_bath_2"
+        }
+      ]
+    },
+    {
+      "id": "wall_exterior_west",
+      "startMm": [0, 9800],
+      "endMm": [0, 0],
+      "thicknessMm": 200,
+      "heightMm": 2600,
+      "loadBearing": true,
+      "openings": [
+        {
+          "id": "window_living_west",
+          "kind": "window",
+          "offsetMm": 6050,
+          "widthMm": 1500,
+          "heightMm": 1400,
+          "sillMm": 900,
+          "roomId": "room_living"
+        },
+        {
+          "id": "window_bed_2_west",
+          "kind": "window",
+          "offsetMm": 2100,
+          "widthMm": 1200,
+          "heightMm": 1300,
+          "sillMm": 900,
+          "roomId": "room_bed_2"
+        }
+      ]
+    },
+    {
+      "id": "wall_hall_west",
+      "startMm": [5350, 0],
+      "endMm": [5350, 9800],
+      "thicknessMm": 100,
+      "heightMm": 2600,
+      "loadBearing": false,
+      "openings": [
+        {
+          "id": "door_living",
+          "kind": "door",
+          "offsetMm": 4000,
+          "widthMm": 1000,
+          "heightMm": 2100,
+          "roomId": "room_living",
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        },
+        {
+          "id": "door_bed_2",
+          "kind": "door",
+          "offsetMm": 6550,
+          "widthMm": 900,
+          "heightMm": 2100,
+          "roomId": "room_bed_2",
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        },
+        {
+          "id": "door_bath_2",
+          "kind": "door",
+          "offsetMm": 8600,
+          "widthMm": 800,
+          "heightMm": 2100,
+          "roomId": "room_bath_2",
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "wall_hall_east",
+      "startMm": [6850, 0],
+      "endMm": [6850, 9800],
       "thicknessMm": 100,
       "heightMm": 2600,
       "loadBearing": false,
@@ -99,127 +282,79 @@
         {
           "id": "door_kitchen",
           "kind": "door",
-          "offsetMm": 1700,
-          "widthMm": 800,
+          "offsetMm": 1350,
+          "widthMm": 900,
           "heightMm": 2100,
           "roomId": "room_kitchen",
-          "swing": { "hinge": "start", "side": "interior", "angleDeg": 90 }
-        }
-      ]
-    },
-    {
-      "id": "wall_bed_1_south",
-      "startMm": [10600, 3800],
-      "endMm": [14800, 3800],
-      "thicknessMm": 100,
-      "heightMm": 2600,
-      "loadBearing": false,
-      "openings": [
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        },
         {
           "id": "door_bed_1",
           "kind": "door",
-          "offsetMm": 1700,
-          "widthMm": 800,
+          "offsetMm": 4750,
+          "widthMm": 900,
           "heightMm": 2100,
           "roomId": "room_bed_1",
-          "swing": { "hinge": "start", "side": "interior", "angleDeg": 90 }
-        }
-      ]
-    },
-    {
-      "id": "wall_bed_2_south",
-      "startMm": [0, 8100],
-      "endMm": [4200, 8100],
-      "thicknessMm": 100,
-      "heightMm": 2600,
-      "loadBearing": false,
-      "openings": [
-        {
-          "id": "door_bed_2",
-          "kind": "door",
-          "offsetMm": 1700,
-          "widthMm": 800,
-          "heightMm": 2100,
-          "roomId": "room_bed_2",
-          "swing": { "hinge": "start", "side": "interior", "angleDeg": 90 }
-        }
-      ]
-    },
-    {
-      "id": "wall_bed_3_south",
-      "startMm": [4400, 7900],
-      "endMm": [8000, 7900],
-      "thicknessMm": 100,
-      "heightMm": 2600,
-      "loadBearing": false,
-      "openings": [
-        {
-          "id": "door_bed_3",
-          "kind": "door",
-          "offsetMm": 1400,
-          "widthMm": 800,
-          "heightMm": 2100,
-          "roomId": "room_bed_3",
-          "swing": { "hinge": "start", "side": "interior", "angleDeg": 90 }
-        }
-      ]
-    },
-    {
-      "id": "wall_bath_1_south",
-      "startMm": [8200, 6900],
-      "endMm": [11000, 6900],
-      "thicknessMm": 100,
-      "heightMm": 2600,
-      "loadBearing": false,
-      "openings": [
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        },
         {
           "id": "door_bath_1",
           "kind": "door",
-          "offsetMm": 1000,
+          "offsetMm": 8300,
           "widthMm": 800,
           "heightMm": 2100,
           "roomId": "room_bath_1",
-          "swing": { "hinge": "start", "side": "interior", "angleDeg": 90 }
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
         }
       ]
     },
     {
-      "id": "wall_bath_2_south",
-      "startMm": [11200, 6900],
-      "endMm": [13800, 6900],
+      "id": "wall_living_south",
+      "startMm": [0, 5800],
+      "endMm": [5350, 5800],
       "thicknessMm": 100,
       "heightMm": 2600,
       "loadBearing": false,
-      "openings": [
-        {
-          "id": "door_bath_2",
-          "kind": "door",
-          "offsetMm": 900,
-          "widthMm": 800,
-          "heightMm": 2100,
-          "roomId": "room_bath_2",
-          "swing": { "hinge": "start", "side": "interior", "angleDeg": 90 }
-        }
-      ]
+      "openings": []
     },
     {
-      "id": "wall_hall_south",
-      "startMm": [14000, 6900],
-      "endMm": [17000, 6900],
+      "id": "wall_bed_2_bath_2",
+      "startMm": [0, 8400],
+      "endMm": [5350, 8400],
       "thicknessMm": 100,
       "heightMm": 2600,
       "loadBearing": false,
-      "openings": [
-        {
-          "id": "door_hall",
-          "kind": "door",
-          "offsetMm": 1100,
-          "widthMm": 800,
-          "heightMm": 2100,
-          "roomId": "room_hall",
-          "swing": { "hinge": "start", "side": "interior", "angleDeg": 90 }
-        }
-      ]
+      "openings": []
+    },
+    {
+      "id": "wall_kitchen_south",
+      "startMm": [6850, 3100],
+      "endMm": [11400, 3100],
+      "thicknessMm": 100,
+      "heightMm": 2600,
+      "loadBearing": false,
+      "openings": []
+    },
+    {
+      "id": "wall_bed_1_bath_1",
+      "startMm": [6850, 7450],
+      "endMm": [11400, 7450],
+      "thicknessMm": 100,
+      "heightMm": 2600,
+      "loadBearing": false,
+      "openings": []
     }
   ],
   "furniture": [
@@ -228,7 +363,12 @@
       "catalogId": "sofa_3p",
       "roomId": "room_living",
       "label": "Sofá",
-      "pose": { "centerMm": [1500, 1000], "widthMm": 2200, "depthMm": 900, "rotationDeg": 0 },
+      "pose": {
+        "centerMm": [2600, 550],
+        "widthMm": 2200,
+        "depthMm": 900,
+        "rotationDeg": 0
+      },
       "heightMm": 850,
       "locked": false
     },
@@ -237,7 +377,12 @@
       "catalogId": "armchair",
       "roomId": "room_living",
       "label": "Sillón",
-      "pose": { "centerMm": [4700, 1000], "widthMm": 850, "depthMm": 850, "rotationDeg": 0 },
+      "pose": {
+        "centerMm": [4300, 1800],
+        "widthMm": 850,
+        "depthMm": 850,
+        "rotationDeg": 0
+      },
       "heightMm": 900,
       "locked": false
     },
@@ -246,7 +391,12 @@
       "catalogId": "coffee_table",
       "roomId": "room_living",
       "label": "Mesa de centro",
-      "pose": { "centerMm": [2000, 2300], "widthMm": 1100, "depthMm": 600, "rotationDeg": 0 },
+      "pose": {
+        "centerMm": [2600, 1900],
+        "widthMm": 1100,
+        "depthMm": 600,
+        "rotationDeg": 0
+      },
       "heightMm": 450,
       "locked": false
     },
@@ -255,16 +405,82 @@
       "catalogId": "dining_table",
       "roomId": "room_living",
       "label": "Mesa de comedor",
-      "pose": { "centerMm": [4700, 2800], "widthMm": 1600, "depthMm": 900, "rotationDeg": 0 },
+      "pose": {
+        "centerMm": [2600, 4400],
+        "widthMm": 1600,
+        "depthMm": 900,
+        "rotationDeg": 0
+      },
       "heightMm": 750,
       "locked": true
+    },
+    {
+      "id": "f_dining_chair_1",
+      "catalogId": "dining_chair",
+      "roomId": "room_living",
+      "label": "Silla de comedor 1",
+      "pose": {
+        "centerMm": [1550, 4400],
+        "widthMm": 450,
+        "depthMm": 450,
+        "rotationDeg": 90
+      },
+      "heightMm": 900,
+      "locked": false
+    },
+    {
+      "id": "f_dining_chair_2",
+      "catalogId": "dining_chair",
+      "roomId": "room_living",
+      "label": "Silla de comedor 2",
+      "pose": {
+        "centerMm": [3650, 4400],
+        "widthMm": 450,
+        "depthMm": 450,
+        "rotationDeg": 90
+      },
+      "heightMm": 900,
+      "locked": false
+    },
+    {
+      "id": "f_tv_living",
+      "catalogId": "tv_stand",
+      "roomId": "room_living",
+      "label": "Mueble de TV",
+      "pose": {
+        "centerMm": [5100, 2300],
+        "widthMm": 1600,
+        "depthMm": 400,
+        "rotationDeg": 90
+      },
+      "heightMm": 500,
+      "locked": false
+    },
+    {
+      "id": "f_bookshelf_living",
+      "catalogId": "bookshelf",
+      "roomId": "room_living",
+      "label": "Estantería",
+      "pose": {
+        "centerMm": [1000, 5575],
+        "widthMm": 900,
+        "depthMm": 350,
+        "rotationDeg": 0
+      },
+      "heightMm": 2000,
+      "locked": false
     },
     {
       "id": "f_fridge_kitchen",
       "catalogId": "fridge",
       "roomId": "room_kitchen",
       "label": "Frigorífico",
-      "pose": { "centerMm": [6700, 500], "widthMm": 700, "depthMm": 700, "rotationDeg": 0 },
+      "pose": {
+        "centerMm": [10950, 500],
+        "widthMm": 700,
+        "depthMm": 700,
+        "rotationDeg": 0
+      },
       "heightMm": 1850,
       "locked": true
     },
@@ -273,7 +489,12 @@
       "catalogId": "stove",
       "roomId": "room_kitchen",
       "label": "Cocina",
-      "pose": { "centerMm": [7700, 400], "widthMm": 600, "depthMm": 600, "rotationDeg": 0 },
+      "pose": {
+        "centerMm": [9000, 400],
+        "widthMm": 600,
+        "depthMm": 600,
+        "rotationDeg": 0
+      },
       "heightMm": 900,
       "locked": false
     },
@@ -282,7 +503,12 @@
       "catalogId": "counter_120",
       "roomId": "room_kitchen",
       "label": "Encimera",
-      "pose": { "centerMm": [9000, 400], "widthMm": 1200, "depthMm": 600, "rotationDeg": 0 },
+      "pose": {
+        "centerMm": [8000, 400],
+        "widthMm": 1200,
+        "depthMm": 600,
+        "rotationDeg": 0
+      },
       "heightMm": 900,
       "locked": false
     },
@@ -291,7 +517,12 @@
       "catalogId": "kitchen_sink",
       "roomId": "room_kitchen",
       "label": "Fregadero",
-      "pose": { "centerMm": [9800, 1400], "widthMm": 800, "depthMm": 600, "rotationDeg": 0 },
+      "pose": {
+        "centerMm": [9800, 400],
+        "widthMm": 800,
+        "depthMm": 600,
+        "rotationDeg": 0
+      },
       "heightMm": 900,
       "locked": false
     },
@@ -300,7 +531,12 @@
       "catalogId": "dishwasher",
       "roomId": "room_kitchen",
       "label": "Lavavajillas",
-      "pose": { "centerMm": [6700, 1300], "widthMm": 600, "depthMm": 600, "rotationDeg": 0 },
+      "pose": {
+        "centerMm": [10300, 2750],
+        "widthMm": 600,
+        "depthMm": 600,
+        "rotationDeg": 0
+      },
       "heightMm": 850,
       "locked": false
     },
@@ -308,8 +544,13 @@
       "id": "f_bed_1",
       "catalogId": "bed_160",
       "roomId": "room_bed_1",
-      "label": "Cama 1",
-      "pose": { "centerMm": [11800, 1000], "widthMm": 1600, "depthMm": 2000, "rotationDeg": 0 },
+      "label": "Cama principal",
+      "pose": {
+        "centerMm": [10300, 4700],
+        "widthMm": 1600,
+        "depthMm": 2000,
+        "rotationDeg": 90
+      },
       "heightMm": 600,
       "locked": true
     },
@@ -317,17 +558,27 @@
       "id": "f_nightstand_1",
       "catalogId": "nightstand_45",
       "roomId": "room_bed_1",
-      "label": "Mesilla 1",
-      "pose": { "centerMm": [13200, 500], "widthMm": 450, "depthMm": 400, "rotationDeg": 0 },
+      "label": "Mesilla principal",
+      "pose": {
+        "centerMm": [11100, 3625],
+        "widthMm": 450,
+        "depthMm": 400,
+        "rotationDeg": 90
+      },
       "heightMm": 550,
       "locked": false
     },
     {
       "id": "f_wardrobe_1",
-      "catalogId": "wardrobe_1p",
+      "catalogId": "wardrobe_2p",
       "roomId": "room_bed_1",
-      "label": "Armario 1",
-      "pose": { "centerMm": [14200, 1800], "widthMm": 1000, "depthMm": 600, "rotationDeg": 90 },
+      "label": "Armario principal",
+      "pose": {
+        "centerMm": [9000, 3450],
+        "widthMm": 1800,
+        "depthMm": 600,
+        "rotationDeg": 0
+      },
       "heightMm": 2200,
       "locked": true
     },
@@ -335,8 +586,13 @@
       "id": "f_dresser_1",
       "catalogId": "dresser_120",
       "roomId": "room_bed_1",
-      "label": "Cómoda 1",
-      "pose": { "centerMm": [11200, 2600], "widthMm": 1200, "depthMm": 500, "rotationDeg": 0 },
+      "label": "Cómoda principal",
+      "pose": {
+        "centerMm": [7150, 6500],
+        "widthMm": 1200,
+        "depthMm": 500,
+        "rotationDeg": 90
+      },
       "heightMm": 800,
       "locked": false
     },
@@ -344,8 +600,13 @@
       "id": "f_bed_2",
       "catalogId": "bed_135",
       "roomId": "room_bed_2",
-      "label": "Cama 2",
-      "pose": { "centerMm": [3000, 5600], "widthMm": 1350, "depthMm": 1900, "rotationDeg": 0 },
+      "label": "Cama secundaria",
+      "pose": {
+        "centerMm": [1050, 7000],
+        "widthMm": 1350,
+        "depthMm": 1900,
+        "rotationDeg": 90
+      },
       "heightMm": 600,
       "locked": false
     },
@@ -353,8 +614,13 @@
       "id": "f_nightstand_2",
       "catalogId": "nightstand_45",
       "roomId": "room_bed_2",
-      "label": "Mesilla 2",
-      "pose": { "centerMm": [1500, 4800], "widthMm": 450, "depthMm": 400, "rotationDeg": 0 },
+      "label": "Mesilla secundaria",
+      "pose": {
+        "centerMm": [2200, 6050],
+        "widthMm": 450,
+        "depthMm": 400,
+        "rotationDeg": 0
+      },
       "heightMm": 550,
       "locked": false
     },
@@ -362,8 +628,13 @@
       "id": "f_wardrobe_2",
       "catalogId": "wardrobe_1p",
       "roomId": "room_bed_2",
-      "label": "Armario 2",
-      "pose": { "centerMm": [500, 7000], "widthMm": 1000, "depthMm": 600, "rotationDeg": 90 },
+      "label": "Armario secundario",
+      "pose": {
+        "centerMm": [3500, 6150],
+        "widthMm": 1000,
+        "depthMm": 600,
+        "rotationDeg": 0
+      },
       "heightMm": 2200,
       "locked": false
     },
@@ -371,62 +642,27 @@
       "id": "f_dresser_2",
       "catalogId": "dresser_120",
       "roomId": "room_bed_2",
-      "label": "Cómoda 2",
-      "pose": { "centerMm": [3600, 7500], "widthMm": 1200, "depthMm": 500, "rotationDeg": 0 },
+      "label": "Cómoda secundaria",
+      "pose": {
+        "centerMm": [3500, 8100],
+        "widthMm": 1200,
+        "depthMm": 500,
+        "rotationDeg": 0
+      },
       "heightMm": 800,
-      "locked": false
-    },
-    {
-      "id": "f_bed_3",
-      "catalogId": "bed_90",
-      "roomId": "room_bed_3",
-      "label": "Cama 3",
-      "pose": { "centerMm": [5600, 5500], "widthMm": 900, "depthMm": 1900, "rotationDeg": 0 },
-      "heightMm": 500,
-      "locked": false
-    },
-    {
-      "id": "f_nightstand_3",
-      "catalogId": "nightstand_45",
-      "roomId": "room_bed_3",
-      "label": "Mesilla 3",
-      "pose": { "centerMm": [4900, 4800], "widthMm": 450, "depthMm": 400, "rotationDeg": 0 },
-      "heightMm": 550,
-      "locked": false
-    },
-    {
-      "id": "f_desk_3",
-      "catalogId": "desk_120",
-      "roomId": "room_bed_3",
-      "label": "Escritorio 3",
-      "pose": { "centerMm": [7200, 5200], "widthMm": 1200, "depthMm": 600, "rotationDeg": 90 },
-      "heightMm": 750,
-      "locked": false
-    },
-    {
-      "id": "f_chair_3",
-      "catalogId": "chair",
-      "roomId": "room_bed_3",
-      "label": "Silla 3",
-      "pose": { "centerMm": [7200, 6200], "widthMm": 450, "depthMm": 450, "rotationDeg": 0 },
-      "heightMm": 900,
-      "locked": false
-    },
-    {
-      "id": "f_wardrobe_3",
-      "catalogId": "wardrobe_1p",
-      "roomId": "room_bed_3",
-      "label": "Armario 3",
-      "pose": { "centerMm": [7600, 7200], "widthMm": 1000, "depthMm": 600, "rotationDeg": 90 },
-      "heightMm": 2200,
       "locked": false
     },
     {
       "id": "f_toilet_bath_1",
       "catalogId": "toilet",
       "roomId": "room_bath_1",
-      "label": "Inodoro 1",
-      "pose": { "centerMm": [8500, 5000], "widthMm": 400, "depthMm": 650, "rotationDeg": 0 },
+      "label": "Inodoro principal",
+      "pose": {
+        "centerMm": [7300, 7825],
+        "widthMm": 400,
+        "depthMm": 650,
+        "rotationDeg": 0
+      },
       "heightMm": 800,
       "locked": true
     },
@@ -434,8 +670,13 @@
       "id": "f_sink_bath_1",
       "catalogId": "bathroom_sink",
       "roomId": "room_bath_1",
-      "label": "Lavabo 1",
-      "pose": { "centerMm": [10300, 4800], "widthMm": 600, "depthMm": 450, "rotationDeg": 0 },
+      "label": "Lavabo principal",
+      "pose": {
+        "centerMm": [8200, 7725],
+        "widthMm": 600,
+        "depthMm": 450,
+        "rotationDeg": 0
+      },
       "heightMm": 850,
       "locked": true
     },
@@ -443,8 +684,13 @@
       "id": "f_shower_bath_1",
       "catalogId": "shower",
       "roomId": "room_bath_1",
-      "label": "Ducha 1",
-      "pose": { "centerMm": [10450, 5900], "widthMm": 900, "depthMm": 900, "rotationDeg": 0 },
+      "label": "Ducha principal",
+      "pose": {
+        "centerMm": [9850, 9250],
+        "widthMm": 900,
+        "depthMm": 900,
+        "rotationDeg": 0
+      },
       "heightMm": 2000,
       "locked": false
     },
@@ -452,8 +698,13 @@
       "id": "f_toilet_bath_2",
       "catalogId": "toilet",
       "roomId": "room_bath_2",
-      "label": "Inodoro 2",
-      "pose": { "centerMm": [11400, 5000], "widthMm": 400, "depthMm": 650, "rotationDeg": 0 },
+      "label": "Inodoro secundario",
+      "pose": {
+        "centerMm": [1400, 9375],
+        "widthMm": 400,
+        "depthMm": 650,
+        "rotationDeg": 0
+      },
       "heightMm": 800,
       "locked": true
     },
@@ -461,8 +712,13 @@
       "id": "f_sink_bath_2",
       "catalogId": "bathroom_sink",
       "roomId": "room_bath_2",
-      "label": "Lavabo 2",
-      "pose": { "centerMm": [13300, 4800], "widthMm": 600, "depthMm": 450, "rotationDeg": 0 },
+      "label": "Lavabo secundario",
+      "pose": {
+        "centerMm": [2100, 9475],
+        "widthMm": 600,
+        "depthMm": 450,
+        "rotationDeg": 0
+      },
       "heightMm": 850,
       "locked": true
     },
@@ -470,15 +726,34 @@
       "id": "f_shower_bath_2",
       "catalogId": "shower",
       "roomId": "room_bath_2",
-      "label": "Ducha 2",
-      "pose": { "centerMm": [13200, 5500], "widthMm": 900, "depthMm": 900, "rotationDeg": 0 },
+      "label": "Ducha secundaria",
+      "pose": {
+        "centerMm": [550, 8900],
+        "widthMm": 900,
+        "depthMm": 900,
+        "rotationDeg": 0
+      },
       "heightMm": 2000,
+      "locked": false
+    },
+    {
+      "id": "f_wardrobe_hall",
+      "catalogId": "wardrobe_1p",
+      "roomId": "room_hall",
+      "label": "Armario recibidor",
+      "pose": {
+        "centerMm": [6100, 400],
+        "widthMm": 1000,
+        "depthMm": 600,
+        "rotationDeg": 0
+      },
+      "heightMm": 2200,
       "locked": false
     }
   ],
   "metadata": {
     "source": "manual",
-    "notes": "Plano de referencia geométrica sin violaciones duras P2",
-    "createdAt": "2026-10-26T10:00:00Z"
+    "notes": "Vivienda residencial compacta con perímetro exterior continuo, tabiques compartidos, pasillo distribuidor y aberturas solo en fachadas o entre estancias.",
+    "createdAt": "2026-11-17T09:00:00Z"
   }
 }

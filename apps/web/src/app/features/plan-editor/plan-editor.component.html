@@ -1,59 +1,16 @@
 @if (store.plan(); as plan) {
   <div class="editor-shell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">L</span>
-        <div class="brand-copy">
-          <strong>LoColoco</strong>
-          <span>Interior planning</span>
-        </div>
-      </div>
-
-      <div class="topbar-right">
-        <div class="view-switcher" role="group" aria-label="Vista del plano">
-          <button
-            type="button"
-            [class.active]="viewMode() === '2d'"
-            [attr.aria-pressed]="viewMode() === '2d'"
-            (click)="setViewMode('2d')"
-          >
-            2D
-          </button>
-          <button
-            type="button"
-            [class.active]="viewMode() === '3d'"
-            [attr.aria-pressed]="viewMode() === '3d'"
-            (click)="setViewMode('3d')"
-          >
-            3D
-          </button>
-        </div>
-        @if (store.readOnly()) {
-          <span class="readonly-badge">Solo lectura</span>
-        }
-        <span
-          class="connection-badge"
-          [class.demo]="workspace.mode() === 'demo'"
-          [class.offline]="!workspace.apiAvailable()"
-        >
-          <i aria-hidden="true"></i>
-          {{
-            !workspace.apiAvailable()
-              ? 'Sin conexión'
-              : workspace.mode() === 'demo'
-                ? 'Demo local'
-                : 'API conectada'
-          }}
-        </span>
-      </div>
-    </header>
-
-    <app-workspace-bar />
+    <app-workspace-bar
+      [viewMode]="viewMode()"
+      [attr.inert]="optimization.isOpen() ? '' : null"
+      (viewModeChange)="setViewMode($event)"
+    />
 
     <main
       class="workspace-frame"
       [class.spaces-collapsed]="!leftPanelOpen()"
       [class.spaces-open]="leftPanelOpen()"
+      [attr.inert]="optimization.isOpen() ? '' : null"
     >
       @if (compactViewport() && leftPanelOpen()) {
         <button
@@ -71,7 +28,7 @@
         [attr.aria-hidden]="leftPanelOpen() ? null : 'true'"
         [attr.inert]="leftPanelOpen() ? null : ''"
       >
-        <app-room-picker (collapse)="closeLeftPanel()" />
+        <app-room-picker [viewMode]="viewMode()" (collapse)="closeLeftPanel()" />
       </div>
 
       <section
@@ -113,11 +70,11 @@
               #spacesToggle
               type="button"
               class="spaces-toggle"
-              aria-label="Abrir panel de espacios"
               aria-controls="spaces-panel"
               aria-expanded="false"
               (click)="openLeftPanel()"
             >
+              <span class="sr-only">Abrir panel de </span>
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M3.5 5.5h13v9h-13zM8 5.5v9" />
               </svg>
@@ -128,7 +85,7 @@
 
           <div class="canvas-heading">
             <span class="plan-indicator" aria-hidden="true"></span>
-            <h1 [title]="plan.name">{{ plan.name }}</h1>
+            <h1 [title]="planTitle()">{{ planTitle() }}</h1>
             <span class="canvas-meta">
               {{ plan.rooms.length }} esp. · {{ plan.furniture.length }} piezas
             </span>

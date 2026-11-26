@@ -8,6 +8,8 @@ export interface SeededProject {
   planId: string;
   versionId: string;
   planName: string;
+  modernPlanId: string;
+  modernVersionId: string;
 }
 
 export interface JobStateOptions {
@@ -24,9 +26,14 @@ export interface JobStateOptions {
 }
 
 const REFERENCE_PLAN = resolve(__dirname, '../../data/examples/apartment_8_rooms_reference.json');
+const MODERN_PLAN = resolve(__dirname, '../../data/examples/casa_moderna_3_dormitorios.json');
 
 export function referencePlan(): Record<string, unknown> {
   return JSON.parse(readFileSync(REFERENCE_PLAN, 'utf-8')) as Record<string, unknown>;
+}
+
+export function modernPlan(): Record<string, unknown> {
+  return JSON.parse(readFileSync(MODERN_PLAN, 'utf-8')) as Record<string, unknown>;
 }
 
 export async function seedReferenceProject(
@@ -38,6 +45,15 @@ export async function seedReferenceProject(
   });
   expect(projectResponse.ok()).toBeTruthy();
   const project = (await projectResponse.json()) as { id: string };
+
+  const modernImportResponse = await request.post(`/api/v1/projects/${project.id}/plans/import`, {
+    data: modernPlan(),
+  });
+  expect(modernImportResponse.ok()).toBeTruthy();
+  const modernImported = (await modernImportResponse.json()) as {
+    plan: { id: string; name: string };
+    version: { id: string };
+  };
 
   const importResponse = await request.post(`/api/v1/projects/${project.id}/plans/import`, {
     data: referencePlan(),
@@ -53,6 +69,8 @@ export async function seedReferenceProject(
     planId: imported.plan.id,
     versionId: imported.version.id,
     planName: imported.plan.name,
+    modernPlanId: modernImported.plan.id,
+    modernVersionId: modernImported.version.id,
   };
 }
 
@@ -61,7 +79,20 @@ export async function openSeededProject(page: Page, seeded: SeededProject): Prom
   await expect(page.locator('app-plan-editor')).toBeVisible();
   await page.locator('.workspace-bar select').first().selectOption(seeded.projectId);
   await expect(page.locator('.version-badge')).toHaveText(/v1/);
-  await expect(page.locator('.connection-badge')).toContainText('API conectada');
+  await expect(page.locator('.connection-badge')).toHaveAttribute(
+    'aria-label',
+    'Conexión con la API activa',
+  );
+}
+
+export async function selectPlanByName(page: Page, name: string): Promise<void> {
+  const select = page.locator('.plan-field select');
+  const value = await select.locator('option').filter({ hasText: name }).getAttribute('value');
+  if (value === null) {
+    throw new Error(`No se encontró el plano ${name}`);
+  }
+  await select.selectOption(value);
+  await expect(select).toHaveValue(value);
 }
 
 export async function selectFurniture(page: Page): Promise<void> {
@@ -90,7 +121,7 @@ export async function selectRooms(page: Page, names: string[]): Promise<void> {
 }
 
 export async function openGeneration(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Generar distribuciones' }).click();
+  await page.getByRole('button', { name: 'Optimizar distribución' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 }
 

@@ -6,6 +6,7 @@ import {
   HostListener,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { ElementRef } from '@angular/core';
@@ -42,6 +43,9 @@ export class PlanEditorComponent {
   protected readonly compactViewport = signal(isCompactViewport());
   protected readonly viewMode = signal<'2d' | '3d'>('2d');
   protected readonly phoneViewport = signal(isPhoneViewport());
+  protected readonly planTitle = computed(
+    () => this.workspace.selectedPlan()?.name ?? this.store.plan()?.name ?? 'Plano',
+  );
   protected readonly canvasSafeTop = computed(() => (this.compactViewport() ? 104 : 64));
   protected readonly canvasSafeBottom = computed(() =>
     this.phoneViewport() && this.store.selectedFurniture() !== null ? 276 : 0,
@@ -50,6 +54,11 @@ export class PlanEditorComponent {
   private readonly spacesDrawer = viewChild<ElementRef<HTMLElement>>('spacesDrawer');
 
   constructor() {
+    effect(() => {
+      this.store.documentEpoch();
+      untracked(() => this.leftPanelOpen.set(!this.compactViewport()));
+    });
+
     effect((onCleanup) => {
       const notice = this.store.notice();
       if (notice === null || notice.kind === 'warning' || notice.kind === 'error') {

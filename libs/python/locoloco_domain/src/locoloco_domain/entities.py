@@ -18,6 +18,7 @@ class ProjectEntity(EntityModel):
     id: UUID
     name: str
     description: str | None = None
+    is_test: bool = False
     created_at: datetime
     updated_at: datetime
 

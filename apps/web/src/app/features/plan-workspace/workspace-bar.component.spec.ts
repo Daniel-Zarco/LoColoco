@@ -43,11 +43,14 @@ function version(id: string, versionNo: number): PlanVersionDto {
 function setup(mode: 'api' | 'demo' = 'api') {
   const workspace = {
     mode: signal(mode),
+    apiAvailable: signal(true),
     projects: signal(mode === 'api' ? [project] : []),
     plans: signal(mode === 'api' ? [plan] : []),
     versions: signal(mode === 'api' ? [version('v1', 1), version('v2', 2)] : []),
     selectedProjectId: signal<string | null>(mode === 'api' ? project.id : null),
     selectedPlanId: signal<string | null>(mode === 'api' ? plan.id : null),
+    selectedProject: signal(mode === 'api' ? project : null),
+    selectedPlan: signal(mode === 'api' ? plan : null),
     activeVersion: signal<PlanVersionDto | null>(mode === 'api' ? version('v2', 2) : null),
     headVersion: signal<PlanVersionDto | null>(mode === 'api' ? version('v2', 2) : null),
     isHistorical: signal(false),
@@ -92,7 +95,7 @@ describe('WorkspaceBarComponent', () => {
     expect(root.querySelector('.version-badge')?.textContent).toContain('v2');
     expect(root.querySelector('.save-state')?.textContent).toContain('Cambios sin guardar');
     expect(root.textContent).toContain('Historial · 2 versiones');
-    const save = root.querySelector('.primary-action') as HTMLButtonElement;
+    const save = root.querySelector('.save-action') as HTMLButtonElement;
     expect(save.textContent).toContain('Guardar versión');
     expect(save.disabled).toBe(false);
     save.click();
@@ -101,6 +104,38 @@ describe('WorkspaceBarComponent', () => {
     const historyButtons = root.querySelectorAll('.version-list button');
     (historyButtons[0] as HTMLButtonElement).click();
     expect(workspace.selectVersion).toHaveBeenCalledWith('v2');
+  });
+
+  it('renders the compact header without a brand block', () => {
+    const { fixture } = setup();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('.brand')).toBeNull();
+    expect(root.querySelector('.wordmark')).toBeNull();
+    expect(root.querySelector('.brand-mark')).toBeNull();
+    expect(root.textContent).not.toContain('LoColoco');
+    expect(root.textContent).not.toContain('Interior planning');
+    expect(root.querySelector('.context-controls')).toBeTruthy();
+    expect(root.querySelector('.optimize-action')?.textContent).toContain('Optimizar distribución');
+    expect(root.querySelector('.connection-badge')?.getAttribute('aria-label')).toContain(
+      'Conexión con la API activa',
+    );
+    expect(root.querySelector('.connection-tooltip')?.getAttribute('role')).toBe('tooltip');
+  });
+
+  it('emits view mode changes from the header switch', () => {
+    const { fixture } = setup();
+    const emitted: string[] = [];
+    fixture.componentInstance.viewModeChange.subscribe((mode) => emitted.push(mode));
+    fixture.detectChanges();
+    const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+      '.view-switcher button',
+    );
+
+    buttons[1]?.click();
+
+    expect(emitted).toEqual(['3d']);
   });
 
   it('keeps the selected project visible when several projects exist', () => {

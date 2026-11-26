@@ -136,7 +136,7 @@ LoColoco aporta:
 | RF-04 | Seleccionar una o dos habitaciones | Must | P5 |
 | RF-05 | Bloquear y desbloquear muebles; los bloqueados son inamovibles | Must | P5 |
 | RF-06 | Redistribuir muebles dentro de las habitaciones seleccionadas | Must | P3/P6 |
-| RF-07 | Intercambiar muebles entre las dos habitaciones seleccionadas | Must | P6 |
+| RF-07 | Intercambiar todos los muebles no bloqueados entre las dos habitaciones seleccionadas; los bloqueados permanecen inmutables | Must | P6 |
 | RF-08 | No modificar paredes, huecos ni límites de habitación durante una redistribución | Must | P2/P3 |
 | RF-09 | Validar dimensiones, contención, colisiones, accesos, circulación y compatibilidad | Must | P2 |
 | RF-10 | Generar hasta 3 propuestas distintas (3 por defecto) separadas por un umbral geométrico configurable | Must | P3 |
@@ -336,7 +336,7 @@ Posibles solapamientos:
 
 **Estado: completado.** Ver `docs/P6-STATUS.md`.
 
-- Modo `swap` entre las dos habitaciones con compatibilidades, capacidad y validación de circulación.
+- Modo `swap` con intercambio bidireccional completo, compatibilidades, capacidad y validación de circulación.
 - Exportación del plano canónico.
 - Historial de versiones y pulido de bloqueos.
 - **Salida:** intercambio validado y export round-trip; sin importación DXF/PDF (P8).
@@ -432,7 +432,7 @@ Posibles solapamientos:
 | R-02 | Rotación libre inmanejable | Alta | Medio | Limitar a 0/90/180/270 en el MVP | P2/P3 |
 | R-03 | Reglas ergonómicas subjetivas o mal definidas | Alta | Medio | Configuración JSON con valores provisionales explícitos, validación de rangos y revisión en P7 | P2 |
 | R-04 | Planos de entrada incompletos o mal medidos | Alta | Alto | Validación estricta, errores claros, fixtures y editor de mobiliario | P1/P5 |
-| R-05 | Modo swap de dos habitaciones demasiado difícil | Media | Alto | Compatibilidad por tipo, capacidad, límites y fallback a redistribución simple | P6 |
+| R-05 | Modo swap de dos habitaciones demasiado difícil | Media | Alto | Intercambio completo obligatorio, compatibilidad por tipo, capacidad y diagnóstico de inviabilidad sin solución parcial | P6 |
 | R-06 | El solver y el validador discrepan | Media | Alto | Validador independiente obligatorio y bucle de corrección | P2/P3 |
 | R-07 | Determinismo imposible con límite de tiempo | Alta | Medio | Definir determinismo solo sin timeout; persistir resultados; marcar ejecuciones parciales | P3 |
 | R-08 | Cambios de versión de OR-Tools alteran resultados/rendimiento | Media | Medio | Versión fijada, benchmarks y golden tests | P3 |

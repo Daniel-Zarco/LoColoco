@@ -159,7 +159,7 @@ La segunda iteración se centró exclusivamente en el editor y en la relación e
 ### Indicador, CTA y notificaciones
 
 - La tarjeta "Plano activo" pasa a una píldora compacta con nombre, número de espacios/piezas y selección `0/2`.
-- **Generar distribuciones** adquiere mayor presencia con icono en contenedor menta, degradado petróleo, sombra y altura superior; sigue deshabilitado cuando las condiciones reales no se cumplen.
+- La generación de alternativas pasa a la cabecera como **Optimizar distribución** (M1), accesible desde 2D y 3D; sigue deshabilitada cuando las condiciones reales no se cumplen.
 - Los avisos de éxito e información desaparecen automáticamente a los 5 s y 4 s respectivamente.
 - Los errores y advertencias permanecen visibles. Los errores usan `role="alert"` y `aria-live="assertive"`; el resto mantiene `role="status"` y `aria-live="polite"`.
 

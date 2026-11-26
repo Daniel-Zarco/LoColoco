@@ -1,0 +1,178 @@
+{
+  "mode": "production",
+  "database": "spacemind",
+  "started_at": "2026-11-26T14:31:22.676297+00:00",
+  "backup_sha256": "b9ab6fe6c99f52ef63698806b45cb43edcb45ce8829720abe63bc1995f3f8ac9",
+  "inventory_rows": 446,
+  "orphan_rows": 4,
+  "before": {
+    "projects": 446,
+    "test_projects": 445,
+    "legitimate_projects": 1,
+    "plans": 506,
+    "versions": 631,
+    "rooms": 4810,
+    "walls": 5524,
+    "openings": 6891,
+    "furniture": 18022,
+    "redistributions": 109,
+    "alternatives": 172,
+    "jobs": 109,
+    "catalog": 26
+  },
+  "example_project": {
+    "id": "01a1e8ef-a12d-7354-bc2f-03b7732ae338",
+    "name": "Viviendas de ejemplo"
+  },
+  "example_plans": [
+    "01a1e8ef-a136-7e38-a981-9c4d2b0281da",
+    "01a1e8ef-a145-7cfd-846e-d8e1f891fbd0"
+  ],
+  "example_versions": [
+    {
+      "id": "01a1e8ef-a145-7cfe-8637-604de87fb52c",
+      "hash": "6901f224c05347fc6b3182974856730546b26bfa3e5ffe282b559d2c3b49d38c",
+      "number": 1
+    },
+    {
+      "id": "01a1e8ef-a136-7e39-b09d-e46a0a9a1683",
+      "hash": "93c143a2dae3ffcbfe7712df8b82473ef68e8bfce45887e131bbb625a653e6e4",
+      "number": 1
+    }
+  ],
+  "example_children_before": {
+    "rooms": 14,
+    "walls": 20,
+    "openings": 33,
+    "furniture": 62
+  },
+  "orphan_plans": [
+    {
+      "id": "01a1e8e7-61fa-7d37-8588-b9d09416fb39",
+      "project_id": "01a1e8e7-61ef-71b1-93eb-d6973eb62f92",
+      "name": "Casa moderna — 3 dormitorios",
+      "created_at": "2026-11-17T09:47:20.442228+00:00"
+    },
+    {
+      "id": "01a1e8e7-6208-741e-843e-02183d6b5140",
+      "project_id": "01a1e8e7-61ef-71b1-93eb-d6973eb62f92",
+      "name": "Vivienda de referencia residencial",
+      "created_at": "2026-11-17T09:47:20.456662+00:00"
+    },
+    {
+      "id": "01a1e8ee-c074-7a95-878c-97b5af5490bb",
+      "project_id": "01a1e8ee-c05c-7fe7-a135-7466bc0aefef",
+      "name": "Vivienda de referencia residencial",
+      "created_at": "2026-11-17T09:55:23.380236+00:00"
+    },
+    {
+      "id": "01a1e8ee-c065-711f-a471-e9b6c670cfdb",
+      "project_id": "01a1e8ee-c05c-7fe7-a135-7466bc0aefef",
+      "name": "Casa moderna — 3 dormitorios",
+      "created_at": "2026-11-17T09:55:23.365551+00:00"
+    }
+  ],
+  "triggers_before": [
+    {
+      "table_name": "plan_versions",
+      "tgname": "plan_versions_immutable",
+      "tgenabled": "O"
+    },
+    {
+      "table_name": "rooms",
+      "tgname": "rooms_immutable",
+      "tgenabled": "O"
+    },
+    {
+      "table_name": "walls",
+      "tgname": "walls_immutable",
+      "tgenabled": "O"
+    },
+    {
+      "table_name": "openings",
+      "tgname": "openings_immutable",
+      "tgenabled": "O"
+    },
+    {
+      "table_name": "furniture_instances",
+      "tgname": "furniture_instances_immutable",
+      "tgenabled": "O"
+    }
+  ],
+  "after": {
+    "projects": 1,
+    "test_projects": 0,
+    "legitimate_projects": 1,
+    "plans": 2,
+    "versions": 2,
+    "rooms": 14,
+    "walls": 20,
+    "openings": 33,
+    "furniture": 62,
+    "redistributions": 0,
+    "alternatives": 0,
+    "jobs": 0,
+    "catalog": 26
+  },
+  "deleted": {
+    "alternative_moves": 1331,
+    "alternatives": 172,
+    "jobs": 109,
+    "redistributions": 109,
+    "furniture_instances": 17960,
+    "openings": 6858,
+    "walls": 5504,
+    "rooms": 4796,
+    "version_parents": 629,
+    "plan_versions": 629,
+    "plans": 504,
+    "projects": 445
+  },
+  "fk_violations": {
+    "plans_projects": 0,
+    "versions_plans": 0,
+    "rooms_versions": 0,
+    "walls_versions": 0,
+    "openings_walls": 0,
+    "furniture_versions": 0,
+    "redistributions_versions": 0,
+    "alternatives_redistributions": 0,
+    "jobs_redistributions": 0,
+    "moves_alternatives": 0
+  },
+  "invalid_fks": 0,
+  "triggers_after": [
+    {
+      "table_name": "plan_versions",
+      "tgname": "plan_versions_immutable",
+      "tgenabled": "O"
+    },
+    {
+      "table_name": "rooms",
+      "tgname": "rooms_immutable",
+      "tgenabled": "O"
+    },
+    {
+      "table_name": "walls",
+      "tgname": "walls_immutable",
+      "tgenabled": "O"
+    },
+    {
+      "table_name": "openings",
+      "tgname": "openings_immutable",
+      "tgenabled": "O"
+    },
+    {
+      "table_name": "furniture_instances",
+      "tgname": "furniture_instances_immutable",
+      "tgenabled": "O"
+    }
+  ],
+  "example_children_after": {
+    "rooms": 14,
+    "walls": 20,
+    "openings": 33,
+    "furniture": 62
+  },
+  "finished_at": "2026-11-26T14:31:23.563000+00:00"
+}

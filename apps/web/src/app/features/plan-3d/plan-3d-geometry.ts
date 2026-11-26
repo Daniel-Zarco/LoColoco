@@ -25,6 +25,8 @@ export interface OpeningMarkerDescriptor {
   heightM: number;
   bottomM: number;
   rotationY: number;
+  startMm: number;
+  endMm: number;
 }
 
 export interface Wall3dDescriptor {
@@ -49,7 +51,7 @@ export function wallRotationY(wall: Wall): number {
   return -Math.atan2(frame.unitY, frame.unitX);
 }
 
-export function buildWall3d(wall: Wall): Wall3dDescriptor {
+export function buildWall3d(wall: Wall, includeOpenings = true): Wall3dDescriptor {
   const frame = wallFrame(wall);
   const boxes: WallBoxDescriptor[] = [];
   const openings: OpeningMarkerDescriptor[] = [];
@@ -80,9 +82,9 @@ export function buildWall3d(wall: Wall): Wall3dDescriptor {
       role,
     });
   };
-  const sortedOpenings = [...wall.openings].sort(
-    (first, second) => first.offsetMm - second.offsetMm,
-  );
+  const sortedOpenings = includeOpenings
+    ? [...wall.openings].sort((first, second) => first.offsetMm - second.offsetMm)
+    : [];
   let cursorMm = 0;
   for (const opening of sortedOpenings) {
     const startMm = clamp(opening.offsetMm, 0, frame.lengthMm);
@@ -115,6 +117,8 @@ export function buildWall3d(wall: Wall): Wall3dDescriptor {
         heightM: (topMm - bottomMm) * MM_TO_METERS,
         bottomM: bottomMm * MM_TO_METERS,
         rotationY,
+        startMm,
+        endMm,
       });
     }
     cursorMm = Math.max(cursorMm, endMm);

@@ -68,7 +68,8 @@
           [checked]="store.layers().walls"
           (change)="store.toggleLayer('walls')"
         />
-        Muros
+        <span>Muros</span>
+        <span class="layer-scope">2D · 3D</span>
       </label>
       <label>
         <input
@@ -76,7 +77,8 @@
           [checked]="store.layers().openings"
           (change)="store.toggleLayer('openings')"
         />
-        Puertas y ventanas
+        <span>Puertas y ventanas</span>
+        <span class="layer-scope">2D · 3D</span>
       </label>
       <label>
         <input
@@ -84,15 +86,19 @@
           [checked]="store.layers().furniture"
           (change)="store.toggleLayer('furniture')"
         />
-        Mobiliario
+        <span>Mobiliario</span>
+        <span class="layer-scope">2D · 3D</span>
       </label>
-      <label>
+      <label [class.layer-disabled]="viewMode() === '3d'">
         <input
           type="checkbox"
           [checked]="store.layers().grid"
+          [disabled]="viewMode() === '3d'"
+          [attr.title]="viewMode() === '3d' ? 'La rejilla solo se muestra en 2D' : null"
           (change)="store.toggleLayer('grid')"
         />
-        Rejilla
+        <span>Rejilla</span>
+        <span class="layer-scope">Solo 2D</span>
       </label>
       <label>
         <input
@@ -100,7 +106,8 @@
           [checked]="store.layers().snap"
           (change)="store.toggleLayer('snap')"
         />
-        Ajuste a rejilla
+        <span>Ajuste a rejilla</span>
+        <span class="layer-scope">2D · 3D</span>
       </label>
     </fieldset>
   </details>

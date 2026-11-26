@@ -2,7 +2,7 @@
 
 | Campo     | Valor                                                |
 | --------- | ---------------------------------------------------- |
-| Estado    | 3D-1, 3D-2 y 3D-3 completadas                        |
+| Estado    | 3D-1, 3D-2, 3D-3 y 3D-4 completadas                  |
 | Base      | Angular 21 + Three.js 0.180                          |
 | Principio | El snapshot canónico 2D es la única fuente de verdad |
 | Backend   | Sin cambios                                          |
@@ -46,7 +46,21 @@ Completada.
 - Actualización incremental de poses sin reconstruir la escena.
 - Compatibilidad con ratón, teclado y selección táctil.
 
-### 3D-4 — Catálogo GLB y materiales avanzados
+### 3D-4 — Comparación de alternativas en 3D
+
+Completada.
+
+- Comparación visual del plano original y hasta tres propuestas.
+- Vista 2D inicial y selector 2D / 3D en el diálogo de resultados.
+- Navegación por pestañas entre original y propuestas.
+- Cámara, zoom y orientación compartidos dentro de la comparación.
+- Resaltado de muebles con cambios de posición u orientación.
+- Modo de solo lectura: sin selección, arrastre, rotación ni bloqueo.
+- Reutilización de `proposedSnapshot` y del visor 3D existente.
+- Un único renderer y actualización incremental al cambiar de propuesta.
+- Fallback 2D y liberación de recursos al cerrar o volver a 2D.
+
+### 3D-5 — Catálogo GLB, interacción avanzada y rendimiento
 
 Planificada.
 
@@ -55,23 +69,19 @@ Planificada.
 - Materiales PBR con texturas y variantes de acabado.
 - Instancing y LOD para viviendas grandes.
 - Validación automática de huella y altura de mallas.
-
-### 3D-5 — Interacción avanzada y rendimiento
-
-Planificada.
-
 - Gizmos de transformación y rotación libre.
-- Comparación visual de alternativas en 3D.
 - Sincronización de cámara entre 2D y 3D.
 - Presupuesto de rendimiento en CI y pruebas de estrés.
 
-## Fuera de alcance de 3D-3
+## Fuera de alcance de 3D-4
 
 - Edición de muros, puertas, ventanas o suelos.
 - Importación de archivos.
 - Reconocimiento mediante IA.
+- Catálogo GLB y materiales externos.
 - Cambios en backend, contratos o solver.
 - Sustitución del editor 2D.
+- Rotación libre y gizmos.
 
 ## Restricciones permanentes
 
@@ -81,3 +91,4 @@ Planificada.
 - Los modelos deben respetar huella, orientación y altura canónicas.
 - El modo 2D debe seguir disponible si WebGL falla.
 - Los recursos WebGL deben liberarse al desmontar el visor.
+- Las comparaciones no pueden modificar el estado del editor ni el snapshot.

@@ -20,11 +20,34 @@ import { ReferencePlanService } from '../plan-editor/reference-plan.service';
 
 export type WorkspaceMode = 'api' | 'demo';
 
+const EXAMPLE_PROJECT_NAME = 'Viviendas de ejemplo';
+const LEGACY_EXAMPLE_PROJECT_NAME = 'Viviendas de ejemplo LoColoco';
+const CLASSIC_PLAN_NAME = 'Vivienda clásica';
+const LEGACY_CLASSIC_PLAN_NAME = 'Vivienda de referencia residencial';
+const MODERN_PLAN_NAME = 'Vivienda moderna';
+const LEGACY_MODERN_PLAN_NAME = 'Casa moderna — 3 dormitorios';
+
+function displayProjectName(name: string): string {
+  return name === LEGACY_EXAMPLE_PROJECT_NAME ? EXAMPLE_PROJECT_NAME : name;
+}
+
+function displayPlanName(name: string): string {
+  if (name === LEGACY_CLASSIC_PLAN_NAME) {
+    return CLASSIC_PLAN_NAME;
+  }
+  if (name === LEGACY_MODERN_PLAN_NAME) {
+    return MODERN_PLAN_NAME;
+  }
+  return name;
+}
+
 @Injectable({ providedIn: 'root' })
 export class WorkspaceStore {
   private readonly api = inject(PlanApiService);
   private readonly reference = inject(ReferencePlanService);
   private readonly editor = inject(PlanEditorStore);
+  private optimizationRunning: (() => boolean) | null = null;
+  private optimizationReset: (() => void) | null = null;
 
   readonly mode = signal<WorkspaceMode>('demo');
   readonly projects = signal<ProjectDto[]>([]);
@@ -101,10 +124,7 @@ export class WorkspaceStore {
   reloadProjects(): Observable<void> {
     this.busy.set(true);
     return this.api.listProjects().pipe(
-      switchMap((projects) => {
-        this.projects.set(projects);
-        return this.loadInitialProject(projects, 0);
-      }),
+      switchMap((projects) => this.loadInitialProject(projects, 0)),
       catchError((error: unknown) =>
         this.fail<void>(error, 'No se pudieron recargar los proyectos.'),
       ),
@@ -132,18 +152,20 @@ export class WorkspaceStore {
         if (!this.confirmDiscard('cambiar de proyecto')) {
           return of(false);
         }
+        this.resetOptimizationContext();
         return this.loadPlan(plan.id, null, false).pipe(
           tap((loaded) => {
             if (!loaded) {
               return;
             }
+            const project = this.normalizeProject(detail.project);
             this.projects.set(
-              this.projects().some((item) => item.id === detail.project.id)
+              this.projects().some((item) => item.id === project.id)
                 ? this.projects()
-                : [...this.projects(), detail.project],
+                : [...this.projects(), project],
             );
-            this.selectedProjectId.set(detail.project.id);
-            this.plans.set(detail.plans);
+            this.selectedProjectId.set(project.id);
+            this.plans.set(detail.plans.map((item) => this.normalizePlan(item)));
           }),
         );
       }),
@@ -159,6 +181,7 @@ export class WorkspaceStore {
     if (!this.confirmDiscard('cambiar de plano')) {
       return of(false);
     }
+    this.resetOptimizationContext();
     return this.loadPlan(planId, null, false);
   }
 
@@ -168,6 +191,7 @@ export class WorkspaceStore {
     }
     this.busy.set(true);
     this.error.set(null);
+    this.message.set(null);
     return forkJoin({
       detail: this.api.getPlan(planId),
       versions: this.api.listVersions(planId),
@@ -192,7 +216,7 @@ export class WorkspaceStore {
         this.selectedProjectId.set(detail.plan.projectId);
         this.selectedPlanId.set(detail.plan.id);
         if (!this.plans().some((plan) => plan.id === detail.plan.id)) {
-          this.plans.set([detail.plan]);
+          this.plans.set([this.normalizePlan(detail.plan)]);
         }
         this.versions.set(versions);
         this.applyDocument(targetId, document);
@@ -211,8 +235,10 @@ export class WorkspaceStore {
     if (!this.confirmDiscard('cambiar de versión')) {
       return of(false);
     }
+    this.resetOptimizationContext();
     this.busy.set(true);
     this.error.set(null);
+    this.message.set(null);
     return this.api.getVersion(versionId).pipe(
       tap((document) => this.applyDocument(versionId, document)),
       map(() => true),
@@ -234,6 +260,7 @@ export class WorkspaceStore {
     if (!this.confirmDiscard('recargar el plano')) {
       return of(false);
     }
+    this.resetOptimizationContext();
     return this.loadPlan(planId, null, false);
   }
 
@@ -333,7 +360,7 @@ export class WorkspaceStore {
               return;
             }
             this.projects.update((projects) => [...projects, project]);
-            this.plans.set([imported.plan]);
+            this.plans.set([this.normalizePlan(imported.plan)]);
             this.selectedProjectId.set(project.id);
             this.selectedPlanId.set(imported.plan.id);
             this.message.set('Demo publicada en la API. Ya puedes guardar y generar alternativas.');
@@ -351,7 +378,9 @@ export class WorkspaceStore {
     if (!this.confirmDiscard('abrir el modo demo local')) {
       return of(false);
     }
+    this.resetOptimizationContext();
     this.loading.set(true);
+    this.error.set(null);
     return this.loadDemo('Modo demo local: cambios no persistidos.').pipe(
       map(() => true),
       catchError((error: unknown) => this.fail<boolean>(error, 'No se pudo abrir el demo local.')),
@@ -359,13 +388,28 @@ export class WorkspaceStore {
     );
   }
 
+  registerOptimizationLifecycle(running: () => boolean, reset: () => void): void {
+    this.optimizationRunning = running;
+    this.optimizationReset = reset;
+  }
+
   confirmDiscard(action: string): boolean {
+    if (this.optimizationRunning?.() === true) {
+      this.message.set(
+        'Hay una generación en curso. Cancélala o espera a que termine antes de cambiar de contexto.',
+      );
+      return false;
+    }
     if (!this.editor.hasChanges()) {
       return true;
     }
     return globalThis.confirm(
       `Hay cambios sin guardar en el plano. Si continúas para ${action}, se descartarán.`,
     );
+  }
+
+  private resetOptimizationContext(): void {
+    this.optimizationReset?.();
   }
 
   clearError(): void {
@@ -377,11 +421,12 @@ export class WorkspaceStore {
   }
 
   private loadInitialProject(projects: ProjectDto[], index: number): Observable<void> {
-    this.projects.set(projects);
-    if (projects.length === 0) {
-      return this.loadDemo('La API no tiene proyectos todavía. Se muestra el demo local.');
+    const visible = this.visibleProjects(projects);
+    this.projects.set(visible);
+    if (visible.length === 0) {
+      return this.loadDemo('No hay proyectos disponibles. Se muestra el demo local.');
     }
-    const ordered = [...projects].reverse();
+    const ordered = this.orderedInitialProjects(visible);
     const project = ordered[index];
     if (project === undefined) {
       return this.loadDemo('No hay proyectos con planos. Se muestra el demo local.');
@@ -394,7 +439,7 @@ export class WorkspaceStore {
         }
         this.mode.set('api');
         this.selectedProjectId.set(detail.project.id);
-        this.plans.set(detail.plans);
+        this.plans.set(detail.plans.map((item) => this.normalizePlan(item)));
         this.selectedPlanId.set(plan.id);
         return this.loadPlan(plan.id, null, false).pipe(map(() => undefined));
       }),
@@ -402,10 +447,36 @@ export class WorkspaceStore {
     );
   }
 
+  private visibleProjects(projects: ProjectDto[]): ProjectDto[] {
+    return projects
+      .filter((project) => project.isTest !== true)
+      .map((project) => this.normalizeProject(project));
+  }
+
+  private orderedInitialProjects(projects: ProjectDto[]): ProjectDto[] {
+    const selectedId = this.selectedProjectId();
+    const preferred =
+      (selectedId === null ? undefined : projects.find((project) => project.id === selectedId)) ??
+      projects.find((project) => project.name === EXAMPLE_PROJECT_NAME);
+    if (preferred === undefined) {
+      return [...projects].reverse();
+    }
+    return [preferred, ...projects.filter((project) => project.id !== preferred.id)];
+  }
+
+  private normalizeProject(project: ProjectDto): ProjectDto {
+    return { ...project, name: displayProjectName(project.name) };
+  }
+
+  private normalizePlan(plan: PlanDto): PlanDto {
+    return { ...plan, name: displayPlanName(plan.name) };
+  }
+
   private loadDemo(reason: string): Observable<void> {
     return this.reference.load().pipe(
       tap((plan) => {
         this.mode.set('demo');
+        this.error.set(null);
         this.projects.set([]);
         this.plans.set([]);
         this.versions.set([]);

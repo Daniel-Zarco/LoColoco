@@ -290,6 +290,23 @@
   accent-color: var(--lc-accent);
 }
 
+.layers label > span:not(.layer-scope) {
+  flex: 1;
+}
+
+.layer-scope {
+  color: var(--lc-ink-faint);
+  font-size: 0.5rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.layer-disabled {
+  opacity: 0.55;
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;

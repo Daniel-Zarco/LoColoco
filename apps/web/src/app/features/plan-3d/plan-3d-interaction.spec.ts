@@ -31,11 +31,14 @@ describe('plan-3d interaction helpers', () => {
     changed.furniture[0]!.pose.centerMm = [3500, 2200];
     changed.furniture[0]!.pose.rotationDeg = 90;
     changed.furniture[0]!.locked = true;
+    changed.furniture[0]!.roomId = 'room_bed';
+    changed.walls[0]!.openings[0]!.sillMm = null;
+    changed.furniture.reverse();
 
     expect(structuralSignature(changed)).toBe(signature);
   });
 
-  it('detects footprint, room and wall changes as structural changes', () => {
+  it('detects footprint, room geometry and wall changes as structural changes', () => {
     const plan = makeTestPlan();
     const signature = structuralSignature(plan);
     const resized = structuredClone(plan);

@@ -114,6 +114,17 @@
 .viewer3d-presets {
   display: flex;
   gap: 2px;
+  align-items: center;
+}
+
+.viewer3d-caption {
+  padding: 0 5px 0 6px;
+  color: var(--lc-ink-faint);
+  font-size: 0.49rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .viewer3d-toolbar button {
@@ -131,8 +142,14 @@
     background var(--lc-transition);
 }
 
-.viewer3d-toolbar button:hover {
+.viewer3d-toolbar button:hover:not(:disabled) {
   background: var(--lc-surface-muted);
+}
+
+.viewer3d-toolbar button:disabled {
+  color: var(--lc-ink-faint);
+  cursor: default;
+  opacity: 0.6;
 }
 
 .viewer3d-toolbar button.active {

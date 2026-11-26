@@ -1,9 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
-const baseURL = process.env['E2E_BASE_URL'] ?? 'http://127.0.0.1:8080';
+const baseURL = process.env['E2E_BASE_URL'] ?? 'http://127.0.0.1:8090';
 
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/support/global-setup.ts',
   fullyParallel: false,
   workers: 1,
   timeout: 120_000,

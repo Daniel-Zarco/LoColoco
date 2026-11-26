@@ -69,6 +69,94 @@ describe('PlanEditorStore', () => {
     expect(furnitureById(store, 'f_table').pose.centerMm).toEqual([2650, 1850]);
   });
 
+  it('keeps dragged and rotated furniture inside its room', () => {
+    store.selectFurniture('f_sofa');
+    store.beginDrag('f_sofa');
+    store.dragTo(9999, 9999);
+    store.endDrag();
+    expect(furnitureById(store, 'f_sofa').pose.centerMm).toEqual([3100, 2600]);
+    expect(store.selectedFurnitureIssues()).toEqual([]);
+
+    const plan = makeTestPlan();
+    const sofa = plan.furniture.find((item) => item.id === 'f_sofa');
+    if (sofa === undefined) {
+      throw new Error('missing sofa fixture');
+    }
+    sofa.pose.centerMm = [1200, 450];
+    store.loadPlan(plan);
+    store.selectFurniture('f_sofa');
+
+    expect(store.rotateSelected().ok).toBe(true);
+    expect(furnitureById(store, 'f_sofa').pose.rotationDeg).toBe(90);
+    expect(furnitureById(store, 'f_sofa').pose.centerMm).toEqual([1200, 900]);
+    expect(store.selectedFurnitureIssues()).toEqual([]);
+  });
+
+  it('clamps movement against an L-shaped room instead of its bounding box', () => {
+    const plan = makeTestPlan();
+    const living = plan.rooms[0];
+    if (living === undefined) {
+      throw new Error('missing living room fixture');
+    }
+    living.polygonMm = [
+      [0, 0],
+      [4000, 0],
+      [4000, 1500],
+      [1500, 1500],
+      [1500, 3000],
+      [0, 3000],
+    ];
+    store.loadPlan(plan);
+    store.selectFurniture('f_sofa');
+    expect(store.selectedFurnitureIssues()).toEqual([]);
+
+    store.beginDrag('f_sofa');
+    store.dragTo(3000, 2200);
+    store.endDrag();
+    expect(furnitureById(store, 'f_sofa').pose.centerMm).toEqual([1200, 500]);
+    expect(store.selectedFurnitureIssues()).toEqual([]);
+
+    store.nudgeSelected(1500, 0);
+    expect(furnitureById(store, 'f_sofa').pose.centerMm).toEqual([2700, 500]);
+    store.nudgeSelected(0, 1000);
+    expect(furnitureById(store, 'f_sofa').pose.centerMm).toEqual([2700, 500]);
+    expect(store.selectedFurnitureIssues()).toEqual([]);
+  });
+
+  it('detects furniture crossing a concave notch even when its corners are inside', () => {
+    const plan = makeTestPlan();
+    const living = plan.rooms[0];
+    if (living === undefined) {
+      throw new Error('missing living room fixture');
+    }
+    living.polygonMm = [
+      [0, 0],
+      [3000, 0],
+      [3000, 3000],
+      [2000, 3000],
+      [2000, 1000],
+      [1000, 1000],
+      [1000, 3000],
+      [0, 3000],
+    ];
+    const table = plan.furniture.find((item) => item.id === 'f_table');
+    if (table === undefined) {
+      throw new Error('missing table fixture');
+    }
+    table.pose = {
+      centerMm: [1500, 850],
+      widthMm: 1200,
+      depthMm: 700,
+      rotationDeg: 0,
+    };
+    store.loadPlan(plan);
+    store.selectFurniture('f_table');
+
+    expect(store.selectedFurnitureIssues().some((issue) => issue.code === 'OUTSIDE_ROOM')).toBe(
+      true,
+    );
+  });
+
   it('rotates furniture in 90 degree steps', () => {
     store.selectFurniture('f_table');
 
@@ -120,18 +208,24 @@ describe('PlanEditorStore', () => {
     expect(furnitureById(store, 'f_table').pose.centerMm).toEqual([2680, 1800]);
   });
 
-  it('reports local outside-room and overlap warnings', () => {
+  it('reports overlap warnings while editing inside the room', () => {
     store.selectFurniture('f_table');
     store.beginDrag('f_table');
     store.dragTo(1200, 500);
     store.endDrag();
 
     expect(store.selectedFurnitureIssues().some((issue) => issue.code === 'OVERLAP')).toBe(true);
+  });
 
+  it('keeps reporting outside-room warnings for persisted invalid data', () => {
+    const plan = makeTestPlan();
+    const sofa = plan.furniture.find((item) => item.id === 'f_sofa');
+    if (sofa === undefined) {
+      throw new Error('missing sofa fixture');
+    }
+    sofa.pose.centerMm = [5000, 1000];
+    store.loadPlan(plan);
     store.selectFurniture('f_sofa');
-    store.beginDrag('f_sofa');
-    store.dragTo(5000, 1000);
-    store.endDrag();
 
     expect(store.selectedFurnitureIssues().some((issue) => issue.code === 'OUTSIDE_ROOM')).toBe(
       true,

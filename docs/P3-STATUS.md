@@ -86,7 +86,7 @@ El test de conflicto conjunto usa dos muebles que caben individualmente, confirm
 | API `/health`, `/ready` y proxy web `/api/health` | 200 |
 | Solve real dentro del worker | `complete`, 1 alternativa válida |
 | Referencia `room_living` | 3 alternativas válidas y deterministas |
-| Swap referencia `room_bed_2`/`room_bed_3` | 2 alternativas válidas, bloqueados intactos |
+| Swap referencia `room_bed_1`/`room_bed_2` | 2 alternativas válidas, intercambio completo y bloqueados intactos |
 | Diversidad inalcanzable | `partial` + `NO_DIVERSE_SOLUTIONS` |
 | Sin candidatos / poda extrema | `infeasible` + diagnóstico accionable, nunca salida silenciosa |
 

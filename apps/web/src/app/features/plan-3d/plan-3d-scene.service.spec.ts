@@ -62,9 +62,53 @@ describe('Plan3dSceneService', () => {
   it('builds door leaves and window glass from canonical openings', () => {
     const build = service.build(makeTestPlan());
     expect(build.root.getObjectByName('door-leaf:door_living')).toBeTruthy();
+    expect(build.root.getObjectByName('door-leaf:door_bath')).toBeUndefined();
     expect(build.root.getObjectByName('window-glass:window_living')).toBeTruthy();
     expect(build.root.getObjectByName('window-sill:window_living')).toBeTruthy();
     expect(build.root.getObjectByName('opening:door_living')).toBeTruthy();
+    service.dispose(build.root);
+  });
+
+  it('omits the shared jamb between contiguous openings', () => {
+    const plan = makeTestPlan();
+    const wall = plan.walls[0];
+    if (wall === undefined) {
+      throw new Error('missing wall fixture');
+    }
+    wall.openings = [
+      {
+        id: 'contiguous_a',
+        kind: 'door',
+        offsetMm: 0,
+        widthMm: 2000,
+        heightMm: 2100,
+        roomId: 'room_living',
+      },
+      {
+        id: 'contiguous_b',
+        kind: 'door',
+        offsetMm: 2000,
+        widthMm: 2000,
+        heightMm: 2100,
+        roomId: 'room_living',
+      },
+    ];
+
+    const build = service.build(plan);
+    const first = build.root.getObjectByName('opening:contiguous_a');
+    const second = build.root.getObjectByName('opening:contiguous_b');
+    expect(first?.getObjectByName('opening-jamb-end:contiguous_a')).toBeUndefined();
+    expect(second?.getObjectByName('opening-jamb-start:contiguous_b')).toBeUndefined();
+    expect(first?.getObjectByName('opening-jamb-start:contiguous_a')).toBeTruthy();
+    expect(second?.getObjectByName('opening-jamb-end:contiguous_b')).toBeTruthy();
+    service.dispose(build.root);
+  });
+
+  it('omits openings and leaves walls solid when the openings layer is hidden', () => {
+    const build = service.build(makeTestPlan(), { showOpenings: false });
+    expect(build.stats.openings).toBe(0);
+    expect(build.root.getObjectByName('opening:door_living')).toBeUndefined();
+    expect(build.root.getObjectByName('door-leaf:door_living')).toBeUndefined();
     service.dispose(build.root);
   });
 

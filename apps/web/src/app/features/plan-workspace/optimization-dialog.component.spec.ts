@@ -117,7 +117,7 @@ function signalValue<T>(value: T): { (): T; set: (next: T) => void } {
   return Object.assign(() => current, { set: (next: T) => (current = next) });
 }
 
-function setup() {
+async function setup() {
   const workspace = {
     mode: signalValue<'api' | 'demo'>('api'),
     isHistorical: signalValue(false),
@@ -144,6 +144,7 @@ function setup() {
       { provide: WorkspaceStore, useValue: workspace },
     ],
   });
+  await TestBed.compileComponents();
   const editor = TestBed.inject(PlanEditorStore);
   editor.loadPlan(makeTestPlan());
   editor.selectRoom('room_living');
@@ -155,8 +156,8 @@ function setup() {
 }
 
 describe('OptimizationDialogComponent', () => {
-  it('renders the accessible configuration dialog', () => {
-    const { fixture, store } = setup();
+  it('renders the accessible configuration dialog', async () => {
+    const { fixture, store } = await setup();
     store.open();
     fixture.detectChanges();
 
@@ -169,8 +170,8 @@ describe('OptimizationDialogComponent', () => {
     expect(root.textContent).toContain('Generar con worker');
   });
 
-  it('renders scores, visual comparison and movement diff for a result', () => {
-    const { fixture, store } = setup();
+  it('renders scores, visual comparison and movement diff for a result', async () => {
+    const { fixture, store } = await setup();
     store.open();
     store.phase.set('results');
     store.state.set(state);
@@ -189,8 +190,39 @@ describe('OptimizationDialogComponent', () => {
     expect(root.textContent).toContain('Aceptar como nueva versión');
   });
 
-  it('updates generation controls and closes the dialog', () => {
-    const { fixture, store, editor } = setup();
+  it('starts the visual comparison in 2D and exposes read-only 3D proposal tabs', async () => {
+    const { fixture, store } = await setup();
+    store.open();
+    store.phase.set('results');
+    store.state.set(state);
+    store.alternatives.set([alternative]);
+    store.selectedAlternativeId.set(alternative.id);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.comparison-grid')).not.toBeNull();
+    expect(root.querySelector('.comparison-tabs')).toBeNull();
+
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.comparison-mode button')];
+    buttons.find((button) => button.textContent?.trim() === '3D')?.click();
+    fixture.detectChanges();
+
+    expect(root.querySelector('.comparison-grid')).toBeNull();
+    const tabs = root.querySelector('.comparison-tabs');
+    expect(tabs).not.toBeNull();
+    expect(tabs?.textContent).toContain('Original');
+    expect(tabs?.textContent).toContain('#1');
+    expect(tabs?.querySelector('button.active')?.textContent).toContain('#1');
+    expect(root.querySelector('.comparison-3d')).not.toBeNull();
+
+    buttons.find((button) => button.textContent?.trim() === '2D')?.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.comparison-grid')).not.toBeNull();
+    expect(root.querySelector('.comparison-tabs')).toBeNull();
+  });
+
+  it('updates generation controls and closes the dialog', async () => {
+    const { fixture, store, editor } = await setup();
     editor.selectRoom('room_bed');
     store.open();
     fixture.detectChanges();
@@ -218,8 +250,8 @@ describe('OptimizationDialogComponent', () => {
     expect(store.isOpen()).toBe(false);
   });
 
-  it('shows progress and cancellation while the worker is running', () => {
-    const { fixture, store } = setup();
+  it('shows progress and cancellation while the worker is running', async () => {
+    const { fixture, store } = await setup();
     store.open();
     store.phase.set('polling');
     store.state.set({ ...state, status: 'running', progress: 45, resultStatus: null });
@@ -231,8 +263,8 @@ describe('OptimizationDialogComponent', () => {
     expect(root.querySelector('progress')?.getAttribute('value')).toBe('45');
   });
 
-  it('offers polling recovery after a recoverable connection loss', () => {
-    const { fixture, store } = setup();
+  it('offers polling recovery after a recoverable connection loss', async () => {
+    const { fixture, store } = await setup();
     store.open();
     store.phase.set('failed');
     store.state.set({ ...state, status: 'running', progress: 30, resultStatus: null });
@@ -250,8 +282,8 @@ describe('OptimizationDialogComponent', () => {
     expect(retry).toHaveBeenCalledOnce();
   });
 
-  it('shows infeasibility diagnostics with actionable suggestions', () => {
-    const { fixture, store } = setup();
+  it('shows infeasibility diagnostics with actionable suggestions', async () => {
+    const { fixture, store } = await setup();
     store.open();
     store.phase.set('infeasible');
     store.state.set(state);

@@ -13,18 +13,58 @@ export interface PlanPointMm {
 }
 
 export function structuralSignature(plan: PlanDocument): string {
-  return JSON.stringify({
-    rooms: plan.rooms,
-    walls: plan.walls,
-    furniture: plan.furniture.map((item) => ({
+  const rooms = [...plan.rooms]
+    .sort((first, second) => compareIds(first.id, second.id))
+    .map((room) => ({
+      id: room.id,
+      type: room.type,
+      polygonMm: room.polygonMm,
+      ceilingHeightMm: room.ceilingHeightMm,
+    }));
+  const walls = [...plan.walls]
+    .sort((first, second) => compareIds(first.id, second.id))
+    .map((wall) => ({
+      id: wall.id,
+      startMm: wall.startMm,
+      endMm: wall.endMm,
+      thicknessMm: wall.thicknessMm,
+      heightMm: wall.heightMm,
+      loadBearing: wall.loadBearing,
+      openings: [...wall.openings]
+        .sort((first, second) => compareIds(first.id, second.id))
+        .map((opening) => ({
+          id: opening.id,
+          kind: opening.kind,
+          offsetMm: opening.offsetMm,
+          widthMm: opening.widthMm,
+          heightMm: opening.heightMm,
+          sillMm: opening.sillMm ?? null,
+          roomId: opening.roomId ?? null,
+          swing:
+            opening.swing === null || opening.swing === undefined
+              ? null
+              : {
+                  hinge: opening.swing.hinge,
+                  side: opening.swing.side,
+                  angleDeg: opening.swing.angleDeg,
+                },
+        })),
+    }));
+  const furniture = [...plan.furniture]
+    .sort((first, second) => compareIds(first.id, second.id))
+    .map((item) => ({
       id: item.id,
       catalogId: item.catalogId,
-      roomId: item.roomId,
       widthMm: item.pose.widthMm,
       depthMm: item.pose.depthMm,
       heightMm: item.heightMm,
-    })),
-  });
+    }));
+
+  return JSON.stringify({ rooms, walls, furniture });
+}
+
+function compareIds(first: string, second: string): number {
+  return first < second ? -1 : first > second ? 1 : 0;
 }
 
 export function worldToPlanMm(point: GroundPoint): PlanPointMm {

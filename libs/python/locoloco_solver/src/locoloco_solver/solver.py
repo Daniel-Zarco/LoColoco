@@ -134,6 +134,10 @@ def _selected_mobile_items(
     )
 
 
+def _swap_destinations(room_ids: Sequence[str]) -> dict[str, str]:
+    return {room_ids[0]: room_ids[1], room_ids[1]: room_ids[0]}
+
+
 def _room_capacities(
     plan: PlanDocument,
     room_ids: Sequence[str],
@@ -184,6 +188,20 @@ def _build_model(
         model.AddExactlyOne(
             [variables[(item.id, candidate.id)] for candidate in candidates_by_item[item.id]]
         )
+
+    if options.candidates.mode == "swap":
+        destinations = _swap_destinations(options.candidates.room_ids)
+        for item in items:
+            destination = destinations.get(item.room_id)
+            if destination is None:
+                continue
+            model.AddBoolOr(
+                [
+                    variables[(item.id, candidate.id)]
+                    for candidate in candidates_by_item[item.id]
+                    if candidate.room_id == destination
+                ]
+            )
 
     for conflict in conflicts:
         first_key = (
@@ -373,6 +391,21 @@ def _alternative(
             "hard",
             "La propuesta modificó la estructura del plano.",
         )
+    if options.candidates.mode == "swap":
+        destinations = _swap_destinations(options.candidates.room_ids)
+        proposed_by_id = {item.id: item for item in proposed.furniture}
+        for item in items:
+            destination = destinations.get(item.room_id)
+            if destination is None:
+                continue
+            if proposed_by_id[item.id].room_id != destination:
+                return None, _solver_diagnostic(
+                    "INVALID_SOLUTION",
+                    "hard",
+                    f"El intercambio no trasladó {item.id} a la habitación destino.",
+                    item.id,
+                    item.room_id,
+                )
     report = validate_plan_geometry(
         proposed,
         catalog,

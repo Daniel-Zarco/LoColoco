@@ -840,7 +840,11 @@ def generate_candidates(
     pruned_count = 0
     for item in selected_items:
         catalog_item = catalog_by_code.get(item.catalog_id)
-        target_rooms = selected_rooms if options.mode == "swap" else [rooms_by_id[item.room_id]]
+        target_rooms = (
+            [room for room in selected_rooms if room.id != item.room_id]
+            if options.mode == "swap"
+            else [rooms_by_id[item.room_id]]
+        )
         item_candidates: list[_ValidatedCandidate] = []
         for target_room in target_rooms:
             if not _preflight(item, catalog_item, target_room, options, rejections):
@@ -923,7 +927,12 @@ def generate_candidates(
             _diagnostic(
                 "ITEM_NO_CANDIDATES",
                 "hard",
-                "El mueble no tiene ninguna posición válida.",
+                (
+                    "El mueble no tiene ninguna posición válida en la habitación "
+                    "destino del intercambio."
+                    if options.mode == "swap"
+                    else "El mueble no tiene ninguna posición válida."
+                ),
                 furniture_id=item.id,
                 room_id=item.room_id,
             )

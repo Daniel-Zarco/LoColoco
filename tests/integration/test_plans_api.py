@@ -21,7 +21,9 @@ CATALOG = Path(__file__).resolve().parents[2] / "data/catalog/furniture-catalog.
 def create_project(client: TestClient, name: str = "Proyecto P1") -> dict[str, Any]:
     response = client.post("/api/v1/projects", json={"name": name})
     assert response.status_code == 201
-    return response.json()
+    project = response.json()
+    assert project["isTest"] is False
+    return project
 
 
 def import_sample(client: TestClient, project_id: str, data: dict[str, Any]) -> dict[str, Any]:

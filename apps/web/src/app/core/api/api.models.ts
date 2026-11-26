@@ -10,6 +10,7 @@ export interface ProjectDto {
   id: string;
   name: string;
   description: string | null;
+  isTest?: boolean;
   createdAt: string;
   updatedAt: string;
 }

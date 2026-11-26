@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import { roomBounds } from './plan-geometry';
 import type { Room, RoomType } from './plan.models';
@@ -31,6 +31,7 @@ const ROOM_TYPE_LABELS: Record<RoomType, string> = {
 })
 export class RoomPickerComponent {
   protected readonly store = inject(PlanEditorStore);
+  readonly viewMode = input<'2d' | '3d'>('2d');
   readonly collapse = output<void>();
 
   protected readonly roomCards = computed<RoomCard[]>(() =>

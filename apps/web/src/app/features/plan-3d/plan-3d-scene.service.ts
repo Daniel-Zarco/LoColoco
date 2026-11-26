@@ -49,7 +49,8 @@ const FLOOR_FALLBACK: RoomType = 'other';
 
 @Injectable({ providedIn: 'root' })
 export class Plan3dSceneService {
-  build(plan: PlanDocument): Plan3dSceneBuild {
+  build(plan: PlanDocument, options: { showOpenings?: boolean } = {}): Plan3dSceneBuild {
+    const showOpenings = options.showOpenings ?? true;
     const cache = new GeometryCache();
     const furnitureMaterials = createFurnitureMaterials();
     const floorMaterials = createFloorMaterials();
@@ -119,7 +120,7 @@ export class Plan3dSceneService {
     }
 
     for (const wall of plan.walls) {
-      const descriptor = buildWall3d(wall);
+      const descriptor = buildWall3d(wall, showOpenings);
       wallBoxCount += descriptor.boxes.length;
       openingCount += descriptor.openings.length;
       const wallGroup = new THREE.Group();
@@ -134,16 +135,25 @@ export class Plan3dSceneService {
         mesh.receiveShadow = true;
         wallGroup.add(mesh);
       }
-      for (const marker of descriptor.openings) {
+      for (let index = 0; index < descriptor.openings.length; index += 1) {
+        const marker = descriptor.openings[index];
+        if (marker === undefined) {
+          continue;
+        }
         const opening = wall.openings.find((item) => item.id === marker.id);
         if (opening === undefined) {
           continue;
         }
+        const previous = descriptor.openings[index - 1];
+        const next = descriptor.openings[index + 1];
         buildOpeningAssembly(
           wallGroup,
           wall,
           marker,
           opening.kind,
+          opening.swing !== undefined && opening.swing !== null,
+          previous !== undefined && Math.abs(previous.endMm - marker.startMm) <= 1,
+          next !== undefined && Math.abs(marker.endMm - next.startMm) <= 1,
           opening.sillMm ?? null,
           frameBase,
           doorBase,
@@ -244,6 +254,9 @@ function buildOpeningAssembly(
   wall: Wall,
   marker: OpeningMarkerDescriptor,
   kind: 'door' | 'window' | 'passage',
+  hasSwing: boolean,
+  hasPreviousNeighbor: boolean,
+  hasNextNeighbor: boolean,
   sillMm: number | null,
   frameBase: THREE.MeshStandardMaterial,
   doorBase: THREE.MeshStandardMaterial,
@@ -258,28 +271,34 @@ function buildOpeningAssembly(
   const jamb = Math.min(0.06, marker.widthM * 0.08);
   const frameDepth = wall.thicknessMm * MM_TO_METERS + 0.02;
   const frameMaterial = frameBase.clone();
-  addOpeningBox(
-    group,
-    cache,
-    jamb,
-    marker.heightM,
-    frameDepth,
-    frameMaterial,
-    -marker.widthM / 2 + jamb / 2,
-    0,
-    0,
-  );
-  addOpeningBox(
-    group,
-    cache,
-    jamb,
-    marker.heightM,
-    frameDepth,
-    frameMaterial,
-    marker.widthM / 2 - jamb / 2,
-    0,
-    0,
-  );
+  if (!hasPreviousNeighbor) {
+    const leftJamb = addOpeningBox(
+      group,
+      cache,
+      jamb,
+      marker.heightM,
+      frameDepth,
+      frameMaterial,
+      -marker.widthM / 2 + jamb / 2,
+      0,
+      0,
+    );
+    leftJamb.name = `opening-jamb-start:${marker.id}`;
+  }
+  if (!hasNextNeighbor) {
+    const rightJamb = addOpeningBox(
+      group,
+      cache,
+      jamb,
+      marker.heightM,
+      frameDepth,
+      frameMaterial,
+      marker.widthM / 2 - jamb / 2,
+      0,
+      0,
+    );
+    rightJamb.name = `opening-jamb-end:${marker.id}`;
+  }
   addOpeningBox(
     group,
     cache,
@@ -329,7 +348,7 @@ function buildOpeningAssembly(
       );
       sill.name = `window-sill:${marker.id}`;
     }
-  } else if (kind === 'door') {
+  } else if (kind === 'door' && hasSwing) {
     const leafMaterial = doorBase.clone();
     const leafWidth = Math.max(0.18, marker.widthM - jamb * 2);
     const leafHeight = Math.max(0.18, marker.heightM - jamb * 2);

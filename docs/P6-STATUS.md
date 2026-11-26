@@ -60,29 +60,30 @@
 | Responsive | 390 × 844 sin overflow horizontal; modal y barra adaptados |
 | Capturas | Comparador de alternativas y vista móvil revisadas visualmente |
 
-## 5. Revisi?n final P6
+## 5. Revisión final P6
 
-- La respuesta `proposedSnapshot` se contrasta por hash can?nico con el snapshot persistido en PostgreSQL.
-- La aceptaci?n se prueba con un cuerpo manipulado por el cliente: la API ignora el cuerpo y revalida el snapshot persistido; un snapshot inv?lido sigue devolviendo `422`.
-- La versi?n hija aceptada conserva el hash can?nico del snapshot validado.
-- Cambiar de proyecto, plano, versi?n, demo, recargar o aceptar exige confirmaci?n si hay cambios locales.
-- `beforeunload` bloquea recarga/cierre con cambios pendientes o una generaci?n en curso.
-- Un fallo al cargar otro proyecto o al publicar el demo conserva selecci?n, modo y editor anteriores.
-- Un `409` al aceptar mantiene las alternativas y permite reintentar o iniciar otra generaci?n.
-- Timeout, cancelaci?n, resultados parciales, infactibilidad y p?rdida de conexi?n tienen estados recuperables; tras agotar reintentos de polling se ofrece **Reintentar conexi?n**.
+- La respuesta `proposedSnapshot` se contrasta por hash canónico con el snapshot persistido en PostgreSQL.
+- La aceptación se prueba con un cuerpo manipulado por el cliente: la API ignora el cuerpo y revalida el snapshot persistido; un snapshot inválido sigue devolviendo `422`.
+- La versión hija aceptada conserva el hash canónico del snapshot validado.
+- Cambiar de proyecto, plano, versión, demo, recargar o aceptar exige confirmación si hay cambios locales.
+- `beforeunload` bloquea recarga/cierre con cambios pendientes o una generación en curso.
+- Un fallo al cargar otro proyecto o al publicar el demo conserva selección, modo y editor anteriores.
+- Un `409` al aceptar mantiene las alternativas y permite reintentar o iniciar otra generación.
+- Timeout, cancelación, resultados parciales, infactibilidad y pérdida de conexión tienen estados recuperables; tras agotar reintentos de polling se ofrece **Reintentar conexión**.
 - `swap` exige exactamente dos habitaciones en UI y backend; el backend rechaza una o tres habitaciones y fuerza `keepItemsInRoom = false`.
-- Se a?adieron tests de snapshot, cuerpo de aceptaci?n manipulado, guardas de navegaci?n, `beforeunload`, conflicto de aceptaci?n, timeout, red, reintento y swap.
+- El intercambio es bidireccional y completo: todos los muebles no bloqueados de A terminan en B y viceversa. Si no es viable, se devuelve `infeasible` sin alternativas parciales.
+- Se añadieron tests de snapshot, cuerpo de aceptación manipulado, guardas de navegación, `beforeunload`, conflicto de aceptación, timeout, red, reintento y swap.
 
 ## 6. Limitaciones no bloqueantes
 
-- No se añadió Playwright al repositorio; el flujo de navegador se validó con Chrome headless mediante CDP y queda cubierto por tests de stores/componentes y API.
+- Playwright está integrado en P7 con un stack aislado; el flujo de navegador se valida con Chrome headless, axe y E2E.
 - El modo demo local no se persiste hasta publicarlo; es deliberado para no crear proyectos sin confirmación.
 - La UI no incorpora todavía importación manual de archivos JSON; usa proyectos/planos existentes o publica el demo.
 - El historial muestra versiones del plano, no un listado global de redistribuciones anteriores.
 - Un diálogo gestiona una generación activa; no hay cola de varias generaciones desde la misma vista.
 - Se mantiene polling HTTP; SSE/WebSocket sigue fuera del MVP.
-- La BD local conserva el proyecto de validaci?n `P6 UI E2E ...` con la versi?n aceptada v2; no forma parte del repositorio.
-- P7 complet? endurecimiento, E2E, rendimiento, accesibilidad y seguridad b?sica; P8 no se implement?.
+- La base de desarrollo se limpió en M1; los proyectos E2E se ejecutan en un stack aislado y no se persisten en desarrollo.
+- P7 completó endurecimiento, E2E, rendimiento, accesibilidad y seguridad básica; P8 no se implementó.
 
 ## 7. Bloqueantes
 

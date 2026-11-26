@@ -23,6 +23,7 @@ blob-report/
 .env.*
 !.env.example
 *.local
+backups/
 
 # IDE and OS
 .vscode/

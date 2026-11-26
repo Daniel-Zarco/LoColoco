@@ -119,7 +119,27 @@ export class OptimizationStore {
   });
 
   constructor() {
+    this.workspace.registerOptimizationLifecycle?.(
+      () => this.isRunning(),
+      () => this.resetForContextChange(),
+    );
     this.destroyRef.onDestroy(() => this.stopPolling());
+  }
+
+  resetForContextChange(): void {
+    this.stopPolling();
+    this.pollAttempt = 0;
+    this.pollFailures = 0;
+    this.isOpen.set(false);
+    this.phase.set('idle');
+    this.state.set(null);
+    this.redistributionId.set(null);
+    this.lastRedistribution.set(null);
+    this.alternatives.set([]);
+    this.selectedAlternativeId.set(null);
+    this.error.set(null);
+    this.diagnostics.set([]);
+    this.message.set(null);
   }
 
   open(): void {

@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import type { PlanVersionDto } from '../../core/api/api.models';
 import { PlanEditorStore } from '../plan-editor/plan-editor.store';
+import { OptimizationStore } from './optimization.store';
 import { WorkspaceStore } from './workspace.store';
+
+export type WorkspaceViewMode = '2d' | '3d';
 
 @Component({
   selector: 'app-workspace-bar',
@@ -13,6 +16,36 @@ import { WorkspaceStore } from './workspace.store';
 export class WorkspaceBarComponent {
   protected readonly workspace = inject(WorkspaceStore);
   protected readonly editor = inject(PlanEditorStore);
+  protected readonly optimization = inject(OptimizationStore);
+
+  readonly viewMode = input<WorkspaceViewMode>('2d');
+  readonly viewModeChange = output<WorkspaceViewMode>();
+
+  protected readonly connection = computed<{
+    tone: 'online' | 'demo' | 'offline';
+    label: string;
+    detail: string;
+  }>(() => {
+    if (!this.workspace.apiAvailable()) {
+      return {
+        tone: 'offline',
+        label: 'Sin conexión con la API',
+        detail: 'No se puede contactar con la API. El editor sigue funcionando con datos locales.',
+      };
+    }
+    if (this.workspace.mode() === 'demo') {
+      return {
+        tone: 'demo',
+        label: 'Modo demo local',
+        detail: 'Estás en modo demo local: los cambios no se guardan hasta publicar el demo.',
+      };
+    }
+    return {
+      tone: 'online',
+      label: 'Conexión con la API activa',
+      detail: 'API conectada: las versiones y los cambios se sincronizan con el servidor.',
+    };
+  });
 
   protected readonly history = computed(() => [...this.workspace.versions()].reverse());
   protected readonly canSave = computed(
@@ -77,6 +110,18 @@ export class WorkspaceBarComponent {
         select.value = this.workspace.activeVersion()?.id ?? '';
       }
     });
+  }
+
+  protected setViewMode(mode: WorkspaceViewMode): void {
+    if (mode !== this.viewMode()) {
+      this.viewModeChange.emit(mode);
+    }
+  }
+
+  protected openOptimization(): void {
+    if (this.optimization.canStart()) {
+      this.optimization.open();
+    }
   }
 
   protected save(): void {

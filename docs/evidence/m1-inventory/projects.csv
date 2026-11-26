@@ -1,0 +1,447 @@
+id,name,classification,is_test,reason,created_at,plans,versions
+01a17c91-c072-723f-a5d3-0740900de7be,P4 Docker smoke,test_smoke,True,Smoke/manual de pruebas,2026-10-27T08:54:49.202673+00:00,1,2
+01a17c9a-75ad-7b1e-b21c-8a08934d3317,P4 final smoke,test_smoke,True,Smoke/manual de pruebas,2026-10-27T09:04:19.885688+00:00,1,1
+01a17ca2-3f9c-7dbe-9a90-7810deffe758,P4 idempotency smoke,test_smoke,True,Smoke/manual de pruebas,2026-10-27T09:12:50.332567+00:00,1,1
+01a17d10-7a71-7115-b1fd-e3e83d839a6b,LoColoco rename smoke,test_smoke,True,Smoke/manual de pruebas,2026-10-27T11:13:14.353966+00:00,1,1
+01a17d4d-2d14-72a5-92fe-475bb0fc9e19,P6 UI E2E 2026-10-27T13:19:32,test_smoke,True,Smoke/manual de pruebas,2026-10-27T12:19:32.244445+00:00,1,2
+01a17d96-ce28-718a-8699-fdf4d935eb5b,P7 E2E conflicto 1793108397599-7f61eb,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:39:57.608709+00:00,1,1
+01a17d96-d291-7a5d-b00c-447b8e0548e0,P7 E2E proyecto A 1793108398729-3603a1,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:39:58.737851+00:00,1,1
+01a17d96-d2af-7494-8115-c93f2794cdf1,P7 E2E proyecto B 1793108398764-a1f474,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:39:58.767133+00:00,1,1
+01a17d96-d6d6-7384-a84c-f6ee5a807182,P7 E2E carga 1793108399821-2af5ea,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:39:59.830110+00:00,1,1
+01a17d96-dcee-78bd-bce1-eec2574170de,P7 E2E móvil 1793108401386-8e89dc,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:40:01.390818+00:00,1,1
+01a17d96-e081-70a1-8b0c-703b7ecd3453,P7 E2E a11y 1793108402299-029d19,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:40:02.305612+00:00,1,1
+01a17d97-5f74-79fc-bd7f-783ca3077c85,P7 E2E conflicto 1793108434796-37297c,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:40:34.804657+00:00,1,2
+01a17d97-9e78-7168-bbb5-da80501df1ad,P7 E2E proyecto A 1793108450927-1cdb6e,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:40:50.936018+00:00,1,1
+01a17d97-9e93-7557-a322-f614f1006df6,P7 E2E proyecto B 1793108450960-062424,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:40:50.963801+00:00,1,1
+01a17d97-dd75-7063-b03c-0a8456883f0f,P7 E2E carga 1793108467053-43e04f,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:41:07.061326+00:00,1,1
+01a17d97-e394-7e30-bb61-24dc5cb86d96,P7 E2E móvil 1793108468624-0ab9d3,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:41:08.628374+00:00,1,1
+01a17d97-e518-7bf7-9400-eda0b4fdd277,P7 E2E a11y 1793108469012-0ad483,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:41:09.016053+00:00,1,1
+01a17d99-b80a-7c8c-a4c3-fdae1e06096d,P7 E2E conflicto 1793108588545-bf6bd2,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:43:08.554758+00:00,1,2
+01a17d99-bb03-786b-a293-489e5fc9e193,P7 E2E proyecto A 1793108589310-f6c8cc,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:43:09.315271+00:00,1,1
+01a17d99-bb18-7d9a-b629-9b19d471f329,P7 E2E proyecto B 1793108589332-bf211a,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:43:09.336351+00:00,1,1
+01a17d99-bce9-72f1-99d9-f20ee8d36c88,P7 E2E carga 1793108589797-3a6046,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:43:09.801850+00:00,1,1
+01a17d99-c2d5-7eb5-a50f-6eb63b02bb18,P7 E2E móvil 1793108591313-b93152,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:43:11.317899+00:00,1,1
+01a17d99-c457-708e-a2b8-493a9ee55e25,P7 E2E a11y 1793108591700-752901,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:43:11.703678+00:00,1,1
+01a17d9a-72e8-7601-bfb1-1e184205f141,P7 E2E a11y 1793108636384-f53f12,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:43:56.392289+00:00,1,1
+01a17d9a-bcd1-704c-bdd4-9acef9a0967a,P7 E2E conflicto 1793108655305-f9bdd5,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:44:15.313420+00:00,1,2
+01a17d9a-bf8e-768a-97bf-1f9e80deedc3,P7 E2E proyecto A 1793108656011-1f4718,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:44:16.014619+00:00,1,1
+01a17d9a-bfa4-7971-afa0-32834cf69091,P7 E2E proyecto B 1793108656034-52027c,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:44:16.036613+00:00,1,1
+01a17d9a-c17d-7b92-aa81-c59c03e65b17,P7 E2E carga 1793108656506-f9568d,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:44:16.509554+00:00,1,1
+01a17d9a-c77f-7ad4-a71e-a684618f1b48,P7 E2E móvil 1793108658044-947516,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:44:18.047658+00:00,1,1
+01a17d9a-c8fc-7180-9cd2-d95cd3a66a1a,P7 E2E a11y 1793108658424-0bb99a,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:44:18.428122+00:00,1,1
+01a17d9a-ceb5-7aee-b92f-23770b9a8d7c,P7 E2E flujo 1793108659890-8462a1,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:44:19.893791+00:00,1,3
+01a17d9a-f223-77ce-931f-d75d6dd4bd00,P7 E2E cancelación 1793108668959-9ba542,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:44:28.963086+00:00,1,1
+01a17d9a-f4cc-7e1a-95c9-91b0448ea48d,P7 E2E reconexión 1793108669640-4c3e54,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:44:29.644423+00:00,1,1
+01a17d9b-82c6-773d-a560-8cc36754085d,P7 E2E conflicto 1793108705981-bf1207,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:45:05.990594+00:00,1,2
+01a17d9b-85fd-7e10-8564-e526682c6db0,P7 E2E proyecto A 1793108706810-c76f33,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:45:06.813446+00:00,1,1
+01a17d9b-8612-7ef7-b589-93cd6e1e578d,P7 E2E proyecto B 1793108706831-13b422,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:45:06.834168+00:00,1,1
+01a17d9b-87f6-7d80-a4a4-702a6a243085,P7 E2E carga 1793108707314-2386a1,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:45:07.318275+00:00,1,1
+01a17d9b-8deb-7bd9-bb6f-d45bc3ada99b,P7 E2E móvil 1793108708840-3152ae,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:45:08.843865+00:00,1,1
+01a17d9b-8f5c-773a-a73d-8a4b87634639,P7 E2E a11y 1793108709208-2d591e,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:45:09.212099+00:00,1,1
+01a17d9b-951a-7a78-b794-ab2bb2b7f782,P7 E2E flujo 1793108710679-42230e,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:45:10.682628+00:00,1,3
+01a17d9b-b875-7b80-894a-6c24b6f9f979,P7 E2E cancelación 1793108719730-f99188,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:45:19.733293+00:00,1,1
+01a17d9b-baeb-7cbb-a14d-f1e0808b52cf,P7 E2E reconexión 1793108720361-4d6e87,test_p7,True,Seed de la suite Playwright P7,2026-10-27T13:45:20.363944+00:00,1,3
+01a18242-1048-72d8-b018-d0f125139b54,P7 E2E conflicto 1793186730040-0b32e9,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:25:30.056014+00:00,1,2
+01a18242-1496-718d-8c52-6128f6c80f04,P7 E2E proyecto A 1793186731155-9dbad3,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:25:31.158762+00:00,1,1
+01a18242-14af-7649-9bac-137beef692c3,P7 E2E proyecto B 1793186731180-6d6a52,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:25:31.183311+00:00,1,1
+01a18242-1765-78cc-8490-04d84dace8b1,P7 E2E carga 1793186731873-c6493e,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:25:31.877910+00:00,1,1
+01a18242-1da4-77d8-a102-42624382a6eb,P7 E2E móvil 1793186733472-09e319,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:25:33.476688+00:00,1,1
+01a18242-200d-7021-805f-c18b9127bc1f,P7 E2E a11y 1793186734089-7420bb,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:25:34.093703+00:00,1,1
+01a18242-2757-7abc-b86a-a6a133464961,P7 E2E flujo 1793186735951-9e6711,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:25:35.959537+00:00,1,3
+01a18242-4c6c-7a7a-92db-f6255abf0c65,P7 E2E cancelación 1793186745445-5f5cc6,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:25:45.452133+00:00,1,1
+01a18242-4f5d-7957-afe0-128c66a0021c,P7 E2E reconexión 1793186746200-0fe9ed,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:25:46.205050+00:00,1,1
+01a18243-05dc-7aaa-a8ea-e7fbf112594f,P7 E2E móvil 1793186792915-2a72f3,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:26:32.924072+00:00,1,1
+01a18243-0874-79a7-9c3c-4f6c44de41e0,P7 E2E a11y 1793186793584-f7ff04,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:26:33.588400+00:00,1,1
+01a18243-34f6-7c17-ae91-28a92697c545,P7 E2E conflicto 1793186804973-533f36,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:26:44.982086+00:00,1,2
+01a18243-390a-7922-89eb-905dd19e1c91,P7 E2E proyecto A 1793186806022-117ae0,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:26:46.026048+00:00,1,1
+01a18243-3922-743d-81fa-0f3720209be0,P7 E2E proyecto B 1793186806048-58b08e,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:26:46.050918+00:00,1,1
+01a18243-3bd6-7a23-b523-f913480382bf,P7 E2E carga 1793186806738-e19065,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:26:46.742345+00:00,1,1
+01a18243-4215-77fe-95e8-1d0ac12a3fd7,P7 E2E móvil 1793186808337-2b153f,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:26:48.341314+00:00,1,1
+01a18243-447e-7166-b0f6-ecd08dc9cc73,P7 E2E a11y 1793186808954-a3d870,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:26:48.958327+00:00,1,1
+01a18243-4beb-71ab-bcf0-f6c33680ea12,P7 E2E flujo 1793186810856-8ac6a5,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:26:50.859738+00:00,1,3
+01a18243-716e-73b1-a646-1474aad209d8,P7 E2E cancelación 1793186820459-08a430,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:27:00.462783+00:00,1,1
+01a18243-7446-79ed-8533-32371d888249,P7 E2E reconexión 1793186821186-7f3d6f,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:27:01.190137+00:00,1,1
+01a18244-2516-7236-9b1d-b6a71f76bb3e,UI Redesign evidence 1793186866445,test_evidence,True,Captura o benchmark de validación,2026-10-28T11:27:46.454684+00:00,1,1
+01a18249-3003-79e7-8809-8b9bcbee3835,P7 E2E conflicto 1793187196921-a89687,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:33:16.931369+00:00,1,2
+01a18249-3398-768d-8e37-aa4fce3409f2,P7 E2E proyecto A 1793187197843-d0f415,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:33:17.848703+00:00,1,1
+01a18249-33b5-73b7-81a8-cc7756547456,P7 E2E proyecto B 1793187197873-88ed99,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:33:17.877163+00:00,1,1
+01a18249-3677-794c-a5de-96dfaaf2d39f,P7 E2E carga 1793187198578-1714c2,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:33:18.583711+00:00,1,1
+01a18249-3ccf-769e-bb8c-32202d109849,P7 E2E móvil 1793187200203-4c7dbb,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:33:20.207071+00:00,1,1
+01a18249-3f1f-7342-aeeb-628cd0d14fb5,P7 E2E a11y 1793187200796-f25d09,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:33:20.799690+00:00,1,1
+01a18249-466c-7154-9a4b-cfbb5be18406,P7 E2E flujo 1793187202664-90d78a,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:33:22.668181+00:00,1,3
+01a18249-6bf7-7408-8173-4fcbfe8e99d3,P7 E2E cancelación 1793187212274-00ea93,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:33:32.279203+00:00,1,1
+01a18249-6ee7-7b91-9bfc-7c363351190c,P7 E2E reconexión 1793187213027-95c767,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:33:33.031922+00:00,1,1
+01a18249-9dd6-713d-81c1-0721234a2c87,UI Redesign evidence 1793187225037,test_evidence,True,Captura o benchmark de validación,2026-10-28T11:33:45.046986+00:00,1,1
+01a1824c-08a7-71b8-a13c-246404c9115a,P7 E2E conflicto 1793187383455-8ff940,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:36:23.463915+00:00,1,2
+01a1824c-0c17-73eb-8053-27a333d47cff,P7 E2E proyecto A 1793187384340-613067,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:36:24.343926+00:00,1,1
+01a1824c-0c2f-755c-9ed4-e808b1e50b0a,P7 E2E proyecto B 1793187384365-20f4a1,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:36:24.367820+00:00,1,1
+01a1824c-0f0a-73cc-b082-e1b72bf0e782,P7 E2E carga 1793187385094-d48969,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:36:25.098196+00:00,1,1
+01a1824c-1554-7c0e-83c1-0929d900c492,P7 E2E móvil 1793187386704-ee4c4e,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:36:26.708331+00:00,1,1
+01a1824c-17cf-79a9-9a1e-f273822d3742,P7 E2E a11y 1793187387339-b18a11,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:36:27.343716+00:00,1,1
+01a1824c-1f33-7fd4-822b-d4a05fe83384,P7 E2E flujo 1793187389231-c3e26e,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:36:29.235564+00:00,1,3
+01a1824c-4ea8-7a4f-a684-f62b1061f9e5,P7 E2E cancelación 1793187401379-e49d35,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:36:41.384579+00:00,1,1
+01a1824c-5180-71d1-98ec-51da1bffd646,P7 E2E reconexión 1793187402107-f7b02e,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:36:42.112496+00:00,1,1
+01a1824c-7698-703e-9933-891f97bc325c,UI Redesign evidence 1793187411599,test_evidence,True,Captura o benchmark de validación,2026-10-28T11:36:51.608011+00:00,1,1
+01a18252-7393-778a-a855-9a905fa4cb21,P7 E2E conflicto 1793187804043-79a50b,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:43:24.051600+00:00,1,2
+01a18252-77d6-7cbb-8adc-f430bc1e8961,P7 E2E proyecto A 1793187805139-486772,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:43:25.142676+00:00,1,1
+01a18252-77ed-726a-b6be-26b7cc125b33,P7 E2E proyecto B 1793187805163-55bdc5,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:43:25.165034+00:00,1,1
+01a18252-7ab2-75bc-87c6-eb07bee1ad1e,P7 E2E carga 1793187805871-125dea,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:43:25.874636+00:00,1,1
+01a18252-80fb-74a9-b0ef-34022802f3d9,P7 E2E móvil 1793187807479-adc97d,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:43:27.483533+00:00,1,1
+01a18252-8361-7759-8178-cf343a20d525,P7 E2E a11y 1793187808093-0b964f,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:43:28.097202+00:00,1,1
+01a18252-8aad-7a50-81e4-1fbb1a659d59,P7 E2E flujo 1793187809961-0290e2,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:43:29.965424+00:00,1,3
+01a18252-b04c-7aa0-b6ca-f1f5e02cc1d8,P7 E2E cancelación 1793187819592-998635,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:43:39.596707+00:00,1,1
+01a18252-b32d-7c46-a127-0db96556f5ef,P7 E2E reconexión 1793187820329-efbc7b,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:43:40.333816+00:00,1,1
+01a18252-db56-7454-9b03-2937bcf8438c,UI Redesign evidence 1793187830605,test_evidence,True,Captura o benchmark de validación,2026-10-28T11:43:50.614475+00:00,1,1
+01a18254-4890-7956-8326-491ac6b2cefb,P7 E2E conflicto 1793187924105-73a073,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:45:24.112776+00:00,1,2
+01a18254-4cd8-7ab2-aab5-15d59807372d,P7 E2E proyecto A 1793187925205-cdfa6c,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:45:25.208346+00:00,1,1
+01a18254-4cef-7d32-a9b5-eae2b48ef960,P7 E2E proyecto B 1793187925229-1aeb25,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:45:25.231703+00:00,1,1
+01a18254-4faa-78c1-b524-41bd18c08d6b,P7 E2E carga 1793187925926-7cc4f5,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:45:25.930271+00:00,1,1
+01a18254-55d4-77ac-9efa-4b6595fd285d,P7 E2E móvil 1793187927504-c85e3d,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:45:27.508691+00:00,1,1
+01a18254-585e-729a-843e-e2c1270d0fcf,P7 E2E a11y 1793187928154-6be801,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:45:28.158667+00:00,1,1
+01a18254-5fcc-7903-a74d-5486379dfd27,P7 E2E flujo 1793187930057-56a7e7,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:45:30.060930+00:00,1,3
+01a18254-795e-7904-9636-10a026f5e8e6,P7 E2E cancelación 1793187936601-ad042f,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:45:36.606148+00:00,1,1
+01a18254-7c44-70ec-b9d5-7a0c8995c7dc,P7 E2E reconexión 1793187937344-ca1fce,test_p7,True,Seed de la suite Playwright P7,2026-10-28T11:45:37.348185+00:00,1,1
+01a18254-a822-748b-89a2-88a2b686f15c,UI Redesign evidence 1793187948568,test_evidence,True,Captura o benchmark de validación,2026-10-28T11:45:48.578292+00:00,1,1
+01a182a6-b1b2-70a8-aad7-170e4ff066dd,UI Redesign evidence 1793193324963,test_evidence,True,Captura o benchmark de validación,2026-10-28T13:15:24.978522+00:00,1,1
+01a182a9-c999-7123-bf8f-660d6fba7aba,P7 E2E conflicto 1793193527696-b379ef,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:18:47.705596+00:00,1,2
+01a182a9-cd13-70b2-98cd-bd7963d345a2,P7 E2E proyecto A 1793193528591-afaad1,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:18:48.595941+00:00,1,1
+01a182a9-cd2a-75f4-aca4-c536e50eb477,P7 E2E proyecto B 1793193528615-4800fb,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:18:48.618765+00:00,1,1
+01a182a9-d00f-71e3-83a1-3a18b01966b1,P7 E2E carga 1793193529356-0ee1cf,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:18:49.359234+00:00,1,1
+01a182a9-d640-729b-be6f-16dbde679c18,P7 E2E móvil 1793193530940-2965e6,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:18:50.944431+00:00,1,1
+01a182a9-d8e1-718b-b509-3f7fdc475b43,P7 E2E área segura 1793193531613-513990,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:18:51.617278+00:00,1,1
+01a182a9-e6fe-76e6-8590-a19314a18085,P7 E2E a11y 1793193535226-fe6d21,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:18:55.230121+00:00,1,1
+01a182a9-eeba-7af7-89f6-1cc32ae7f91d,P7 E2E flujo 1793193537206-db9722,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:18:57.210869+00:00,1,3
+01a182aa-1482-7fe5-b3b1-ca92c363e0f8,P7 E2E cancelación 1793193546877-86a15c,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:19:06.882589+00:00,1,1
+01a182aa-1777-7598-b9af-c97b96d82b5f,P7 E2E reconexión 1793193547634-d79401,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:19:07.639080+00:00,1,1
+01a182aa-45ff-70d4-9edd-45b3a4be012e,UI Redesign evidence 1793193559542,test_evidence,True,Captura o benchmark de validación,2026-10-28T13:19:19.551507+00:00,1,1
+01a182af-fde4-7287-b4dd-8b5725aee1ba,P7 E2E conflicto 1793193934300-7fec62,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:25:34.308776+00:00,1,2
+01a182b0-0242-70f1-afa5-8169444a7af7,P7 E2E proyecto A 1793193935423-6d6ae9,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:25:35.426279+00:00,1,1
+01a182b0-025d-764b-b1fd-f5085142064e,P7 E2E proyecto B 1793193935451-a95de4,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:25:35.453475+00:00,1,1
+01a182b0-054f-73a9-8fa4-5517a0f60ce1,P7 E2E carga 1793193936204-3232a3,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:25:36.207504+00:00,1,1
+01a182b0-0b92-73f0-91d0-c9f3d3e28024,P7 E2E móvil 1793193937806-b1b598,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:25:37.810536+00:00,1,1
+01a182b0-0e7a-70de-9919-2a42195f585b,P7 E2E área segura 1793193938550-f78f82,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:25:38.554253+00:00,1,1
+01a182b0-2251-73a0-926b-da1737dd20ab,P7 E2E a11y 1793193943628-62b404,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:25:43.633001+00:00,1,1
+01a182b0-2a37-7c9a-90df-44ff6d303428,P7 E2E flujo 1793193945651-455da0,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:25:45.655745+00:00,1,3
+01a182b0-500d-7522-98c9-0da7fabc6e7e,P7 E2E cancelación 1793193955337-ef5237,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:25:55.341937+00:00,1,1
+01a182b0-531a-7fb4-b609-6d7db2539d42,P7 E2E reconexión 1793193956118-654b55,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:25:56.122718+00:00,1,1
+01a182b2-2652-7c7d-9db4-8532aba70db5,P7 E2E conflicto 1793194075722-8132bf,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:27:55.730771+00:00,1,2
+01a182b2-2ac2-74dd-a09f-53dc5cdbe822,P7 E2E proyecto A 1793194076861-e64c49,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:27:56.866402+00:00,1,1
+01a182b2-2ade-7fb3-969e-f0535d1347f1,P7 E2E proyecto B 1793194076892-8c0d13,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:27:56.894984+00:00,1,1
+01a182b2-2dd6-72d2-9055-69c0ec15ddac,P7 E2E carga 1793194077650-4b3326,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:27:57.654215+00:00,1,1
+01a182b2-3424-7357-a992-175efda6382a,P7 E2E móvil 1793194079263-87e190,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:27:59.268357+00:00,1,1
+01a182b2-373f-7056-b08b-42e45bd6fb3c,P7 E2E área segura 1793194080058-50a74f,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:28:00.063521+00:00,1,1
+01a182b2-4b17-771e-9a62-826ed5d89af0,P7 E2E a11y 1793194085139-6c5c07,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:28:05.143527+00:00,1,1
+01a182b2-52ce-74da-ae3f-00b7f78e59f9,P7 E2E flujo 1793194087114-130797,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:28:07.118687+00:00,1,3
+01a182b2-78ad-78d4-b1d2-dd0333f53dee,P7 E2E cancelación 1793194096808-a867a5,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:28:16.813903+00:00,1,1
+01a182b2-7ba8-7ecd-9722-a757a4ccddd6,P7 E2E reconexión 1793194097570-e393eb,test_p7,True,Seed de la suite Playwright P7,2026-10-28T13:28:17.576289+00:00,1,1
+01a182b2-baf7-7e05-8a86-d82aa818db7e,UI Redesign evidence 1793194113773,test_evidence,True,Captura o benchmark de validación,2026-10-28T13:28:33.783531+00:00,1,3
+01a1a5b6-731e-7e1a-8bc6-34d679c43be7,3D Fase 1 1793781560086-389476,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T08:39:20.094491+00:00,1,1
+01a1a5b6-bb98-73ae-ac9d-7701e4f7f565,3D Fase 1 evidence 1793781578639,test_evidence,True,Captura o benchmark de validación,2026-11-04T08:39:38.648455+00:00,1,1
+01a1a5b9-c295-70c7-a8f9-fca3a5802322,P7 E2E conflicto 1793781777038-b64660,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:42:57.045951+00:00,1,2
+01a1a5b9-c67d-737d-8240-18ef0d2c6439,P7 E2E proyecto A 1793781778041-2144ce,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:42:58.045146+00:00,1,1
+01a1a5b9-c691-7959-b226-78c90f29cce4,P7 E2E proyecto B 1793781778063-761e78,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:42:58.065757+00:00,1,1
+01a1a5b9-c93b-71e5-b24e-6e477afe557c,P7 E2E carga 1793781778744-63d304,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:42:58.747897+00:00,1,1
+01a1a5b9-cf7e-77a4-b3f5-4c133c4b8e22,P7 E2E móvil 1793781780346-3cb6c2,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:43:00.350748+00:00,1,1
+01a1a5b9-d20a-7714-a3e1-9324fdf9758c,P7 E2E área segura 1793781780997-e6053d,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:43:01.002208+00:00,1,1
+01a1a5b9-e5ca-78d5-97f0-f66713450967,P7 E2E a11y 1793781786054-407185,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:43:06.058992+00:00,1,1
+01a1a5b9-ed27-7c16-87dd-d2dfd612c6c5,P7 E2E flujo 1793781787938-4271bb,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:43:07.943513+00:00,1,3
+01a1a5ba-0690-72e4-a6c3-da7f7a3bcaa2,P7 E2E cancelación 1793781794443-d0305f,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:43:14.448405+00:00,1,1
+01a1a5ba-094e-77a2-906a-c6589d2f1554,P7 E2E reconexión 1793781795146-b5b64d,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:43:15.150957+00:00,1,1
+01a1a5ba-1dc7-75d5-ad4b-ae5da2ca9904,3D Fase 1 1793781800387-05d13c,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T08:43:20.391015+00:00,1,1
+01a1a5ba-274f-795f-b654-4a5bd48b899e,3D sin WebGL 1793781802828-0f4b67,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T08:43:22.831572+00:00,1,1
+01a1a5ba-6c5c-7423-bb0b-6e65c5f7cab1,3D Fase 1 evidence 1793781820499,test_evidence,True,Captura o benchmark de validación,2026-11-04T08:43:40.508425+00:00,1,1
+01a1a5ba-d5e9-7912-a1ec-713cf2eeb07d,3D fallback evidence 1793781847520,test_evidence,True,Captura o benchmark de validación,2026-11-04T08:44:07.529762+00:00,1,1
+01a1a5bd-42b7-7eaa-ae69-3affcaf92a6b,3D Fase 1 evidence 1793782006448,test_evidence,True,Captura o benchmark de validación,2026-11-04T08:46:46.455766+00:00,1,1
+01a1a5bd-42e4-7435-b369-4028525944c3,3D fallback evidence 1793782006492,test_evidence,True,Captura o benchmark de validación,2026-11-04T08:46:46.500144+00:00,1,1
+01a1a5be-310e-70b2-880f-c973ad4c939e,P7 E2E conflicto 1793782067464-ff4715,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:47:47.470253+00:00,1,2
+01a1a5be-352c-7509-902a-801608aefc21,P7 E2E proyecto A 1793782068522-ec11ca,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:47:48.524055+00:00,1,1
+01a1a5be-3540-7af4-9db4-77f736e3762d,P7 E2E proyecto B 1793782068543-8c5cd6,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:47:48.544296+00:00,1,1
+01a1a5be-37eb-7e71-92b5-8690f9571bb9,P7 E2E carga 1793782069226-4640f8,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:47:49.227635+00:00,1,1
+01a1a5be-3e22-7267-b5a9-d9dec6e67a86,P7 E2E móvil 1793782070816-b27fa8,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:47:50.818727+00:00,1,1
+01a1a5be-40b0-7a33-b7a2-a4a0c138408d,P7 E2E área segura 1793782071470-49a4cb,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:47:51.472633+00:00,1,1
+01a1a5be-5461-7815-a4e5-071856a71336,P7 E2E a11y 1793782076511-fe4bd8,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:47:56.513637+00:00,1,1
+01a1a5be-5bd7-7cd1-a22f-bb9edefdebd6,P7 E2E flujo 1793782078420-21f94b,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:47:58.423331+00:00,1,3
+01a1a5be-755a-75c0-b901-a687506c545f,P7 E2E cancelación 1793782084951-5d99df,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:48:04.954366+00:00,1,1
+01a1a5be-7849-741b-a2bd-9526fda754b8,P7 E2E reconexión 1793782085702-18a949,test_p7,True,Seed de la suite Playwright P7,2026-11-04T08:48:05.705550+00:00,1,1
+01a1a5be-8cac-76de-91c8-ae865ef949c6,3D Fase 1 1793782090921-19850e,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T08:48:10.924335+00:00,1,1
+01a1a5be-961a-72f1-9026-1a6d522b7ba6,3D sin WebGL 1793782093335-9b4ee8,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T08:48:13.338911+00:00,1,1
+01a1a5cc-50d7-7022-afad-bae7c2c0a2b0,3D Fase 2 evidence 1793782993101,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:03:13.111770+00:00,1,1
+01a1a5ce-b217-7a7d-aaec-0c5fb5504fda,3D Fase 2 evidence 1793783149072,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:05:49.079313+00:00,1,1
+01a1a5cf-94f8-7821-8ffc-14caf1520337,3D Fase 2 evidence 1793783207152,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:06:47.160162+00:00,1,1
+01a1a5d0-1ea5-7a88-bf07-e892a2a1483a,3D Fase 1 1793783242398-a6abb2,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:07:22.405531+00:00,1,1
+01a1a5d0-29b8-7b9e-aa4a-8a17843ff9de,3D sin WebGL 1793783245236-c128b7,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:07:25.240329+00:00,1,1
+01a1a5d0-78d8-79b9-88cd-5b9eeb5c6547,3D Fase 2 perf 1793783265486,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:07:45.496443+00:00,1,1
+01a1a5d4-6760-7353-aeea-0469fd9a24ff,3D Fase 2 perf 1793783523159,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:12:03.168607+00:00,1,1
+01a1a5d4-6761-7799-a545-469804d87860,3D Fase 2 evidence 1793783523159,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:12:03.169120+00:00,1,1
+01a1a5d4-cfd4-7c9b-b092-eced717744c0,P7 E2E conflicto 1793783549901-14561f,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:12:29.908750+00:00,1,2
+01a1a5d4-d3f6-70e9-a769-d43a0a804daf,P7 E2E proyecto A 1793783550962-2fbb34,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:12:30.966316+00:00,1,1
+01a1a5d4-d40a-753e-ae21-68578fedb60f,P7 E2E proyecto B 1793783550984-7d8226,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:12:30.986681+00:00,1,1
+01a1a5d4-d6c3-7ab9-a8ff-21584f2a9e51,P7 E2E carga 1793783551679-ffa81f,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:12:31.683667+00:00,1,1
+01a1a5d4-dd03-7bc9-80ef-246cabfceb53,P7 E2E móvil 1793783553278-fb2ec2,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:12:33.283117+00:00,1,1
+01a1a5d4-df74-7088-909c-fd0ccc371f74,P7 E2E área segura 1793783553904-7e746c,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:12:33.908879+00:00,1,1
+01a1a5d4-f313-7f5b-81c2-08b3a21ff31f,P7 E2E a11y 1793783558926-3120c5,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:12:38.931623+00:00,1,1
+01a1a5d4-faf4-7468-96e3-d01b5b2f593b,P7 E2E flujo 1793783560944-17ac48,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:12:40.948778+00:00,1,3
+01a1a5d5-2ade-7244-8033-31b050a9691f,P7 E2E cancelación 1793783573210-47dd53,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:12:53.214931+00:00,1,1
+01a1a5d5-2dd8-7c39-9c33-c370b9f225c6,P7 E2E reconexión 1793783573972-fb92c5,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:12:53.976647+00:00,1,1
+01a1a5d5-4fff-7c8b-86ec-8c7a5bc36a66,3D Fase 1 1793783582715-b9ffad,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:13:02.719885+00:00,1,1
+01a1a5d5-5ba0-73a0-85fc-96f2a563b89c,3D sin WebGL 1793783585692-0b14cc,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:13:05.696985+00:00,1,1
+01a1a5d6-ef5e-754a-ac90-94af0a7ac15d,P7 E2E conflicto 1793783689048-bbbf79,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:14:49.054401+00:00,1,2
+01a1a5d6-f33d-76e0-a02f-eac7c59d3708,P7 E2E proyecto A 1793783690043-1e3e5a,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:14:50.045404+00:00,1,1
+01a1a5d6-f354-7aa6-a2fb-d6dacbacf7f2,P7 E2E proyecto B 1793783690067-3d6876,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:14:50.068195+00:00,1,1
+01a1a5d6-f5e9-71e3-a5ca-232534c73641,P7 E2E carga 1793783690728-162906,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:14:50.729888+00:00,1,1
+01a1a5d6-fc01-7263-ac26-4db18f16ffb5,P7 E2E móvil 1793783692286-75fc9c,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:14:52.289262+00:00,1,1
+01a1a5d6-fe58-7d4a-b54d-5011b30cf8f1,P7 E2E área segura 1793783692886-1cf2b2,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:14:52.888775+00:00,1,1
+01a1a5d7-11ec-7b23-bbd4-4c8c7862d9b1,P7 E2E a11y 1793783697898-59631c,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:14:57.900866+00:00,1,1
+01a1a5d7-1960-7a3f-bbe3-1aacba1b87e2,P7 E2E flujo 1793783699805-57806c,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:14:59.808622+00:00,1,3
+01a1a5d7-32cc-7d76-a6ef-5fbf3abf65d3,P7 E2E cancelación 1793783706313-79610f,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:15:06.316255+00:00,1,1
+01a1a5d7-35ba-7f91-8092-3eb5e58c6fa2,P7 E2E reconexión 1793783707062-ade17f,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:15:07.066053+00:00,1,1
+01a1a5d7-4a23-7731-affa-61eb9014144e,3D Fase 1 1793783712287-4b2ae9,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:15:12.291817+00:00,1,1
+01a1a5d7-55cf-735c-a724-3d7abf82ffec,3D sin WebGL 1793783715275-1cfe97,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:15:15.279128+00:00,1,1
+01a1a5d7-7cb8-7f3e-b33e-6daa42d7bb54,3D Fase 2 evidence 1793783725232,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:15:25.240791+00:00,1,1
+01a1a5d7-7cb9-7664-985e-e9fa3d43b9c2,3D Fase 2 perf 1793783725232,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:15:25.241269+00:00,1,4
+01a1a5eb-66c8-7f48-a8d8-d571d25b5086,3D Fase 1 1793785030293-3d48a5,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:37:10.344830+00:00,1,1
+01a1a5eb-7214-7f87-8e5e-270b7552b0b0,3D edición 1793785033231-999136,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:37:13.236778+00:00,1,1
+01a1a5eb-7c79-7638-809e-b7b3521ce5b0,3D sin WebGL 1793785035888-48d344,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:37:15.897935+00:00,1,1
+01a1a5ec-2591-79b6-82e3-1e5f3e4e849a,3D Fase 1 1793785079177-738a95,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:37:59.185164+00:00,1,1
+01a1a5ec-304d-7a59-b252-4302bff13fd2,3D edición 1793785081929-5ba004,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:38:01.933393+00:00,1,2
+01a1a5ec-38ba-7188-9cf6-f6ea4aa3d1b3,3D sin WebGL 1793785084086-8e4d5c,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:38:04.090652+00:00,1,1
+01a1a5ed-8e70-7b40-99a9-67691104e68d,3D Fase 1 1793785171560-c693b8,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:39:31.568049+00:00,1,1
+01a1a5ed-98db-772e-b466-e2e9dae047f2,3D edición 1793785174230-13de67,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:39:34.235242+00:00,1,1
+01a1a5ed-a23e-73c8-98f3-062506d27576,3D sin WebGL 1793785176630-e9bdb1,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:39:36.638269+00:00,1,1
+01a1a5ee-6c64-74c8-b7a6-2c124ce8eabe,3D Fase 1 1793785228380-05f7e7,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:40:28.388845+00:00,1,1
+01a1a5ee-771d-74ed-8b84-78d6cfd5580c,3D edición 1793785231128-896a2b,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:40:31.133025+00:00,1,1
+01a1a5ee-82fb-7c0e-a139-11d14db43e8d,3D sin WebGL 1793785234164-a29030,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:40:34.171739+00:00,1,1
+01a1a5ef-422b-771e-b73b-8930d9e05a31,3D Fase 1 1793785283108-b44bcb,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:41:23.115054+00:00,1,1
+01a1a5ef-4ccf-7a4b-8a59-8468b56ccb9d,3D edición 1793785285835-5077e0,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:41:25.839491+00:00,1,1
+01a1a5ef-9b99-7ce4-a9f3-fe2fea550bcd,3D sin WebGL 1793785306002-a089f9,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:41:46.009968+00:00,1,1
+01a1a5f0-0863-7fdf-b19d-a456c0456a55,3D Fase 1 1793785333850-97a5ac,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:42:13.859001+00:00,1,1
+01a1a5f0-1367-70c2-be8e-1698f531ba8d,3D edición 1793785336675-d78752,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:42:16.679025+00:00,1,2
+01a1a5f0-1d26-73b4-9c41-73cf93679e19,3D sin WebGL 1793785339170-3389c0,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:42:19.174036+00:00,1,1
+01a1a5f0-8f91-73ba-849a-4ed956c42094,3D Fase 1 1793785368458-4c455e,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:42:48.465859+00:00,1,1
+01a1a5f0-9ce2-701a-b5b7-260d20117ec3,3D edición 1793785371870-561ab8,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:42:51.874685+00:00,1,2
+01a1a5f0-a66e-7c30-97da-28681a005967,3D sin WebGL 1793785374314-05b307,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:42:54.318596+00:00,1,1
+01a1a5f0-a899-75a8-9cef-9a2e1169775d,3D táctil 1793785374869-d07ed5,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:42:54.873425+00:00,1,1
+01a1a5f1-1d8a-7ff9-bb6e-90fa572967fa,3D Fase 3 evidence 1793785404801,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:43:24.810940+00:00,1,1
+01a1a5f2-25f1-7cd3-b601-630aae0a766b,3D Fase 2 perf 1793785472487,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:44:32.497647+00:00,1,1
+01a1a5f2-74d3-7d15-a9e5-d3db7125037c,P7 E2E conflicto 1793785492682-622a1a,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:44:52.691806+00:00,1,2
+01a1a5f2-7952-7181-a6e5-6f02e990c926,P7 E2E proyecto A 1793785493839-a165f8,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:44:53.842865+00:00,1,1
+01a1a5f2-796e-7b18-827a-39c8a6ec017a,P7 E2E proyecto B 1793785493868-036c68,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:44:53.870025+00:00,1,1
+01a1a5f2-7c82-7dee-8788-a71ec5bfd60a,P7 E2E carga 1793785494655-3dcca7,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:44:54.658074+00:00,1,1
+01a1a5f2-82d2-7069-9b50-8151a0d5c298,P7 E2E móvil 1793785496270-cd57a5,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:44:56.274087+00:00,1,1
+01a1a5f2-85d8-7a72-a2c0-3e7a0e31860f,P7 E2E área segura 1793785497042-f21af4,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:44:57.048580+00:00,1,1
+01a1a5f2-9a2b-7750-a175-71aeabe5eb76,P7 E2E a11y 1793785502247-fce775,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:45:02.251040+00:00,1,1
+01a1a5f2-a25b-7383-a6b4-6e71305246a8,P7 E2E flujo 1793785504342-6b2334,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:45:04.347151+00:00,1,3
+01a1a5f2-c6bd-7fd4-83f9-71d80e03e3d2,P7 E2E cancelación 1793785513657-35f823,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:45:13.661608+00:00,1,1
+01a1a5f2-c9de-72d2-9309-fce3817e87a2,P7 E2E reconexión 1793785514458-870cd6,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:45:14.462456+00:00,1,1
+01a1a5f2-de91-7b17-9525-8a56eb297463,3D Fase 1 1793785519758-9aadeb,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:45:19.761769+00:00,1,1
+01a1a5f2-ecb3-72ad-9c15-2372cfb3a5fe,3D edición 1793785523375-c2b30a,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:45:23.379281+00:00,1,2
+01a1a5f2-f6be-7de8-9d4a-32be6a2e18e6,3D sin WebGL 1793785525946-024bf6,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:45:25.950191+00:00,1,1
+01a1a5f2-f8ec-77ab-acd6-501c9221009a,3D táctil 1793785526505-8845ac,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:45:26.508608+00:00,1,1
+01a1a5fe-9ffc-7ce8-bb69-e740a085561a,P7 E2E conflicto 1793786290119-da1016,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:58:10.172791+00:00,1,2
+01a1a5fe-a423-7aff-bbbf-2090761b27b9,P7 E2E proyecto A 1793786291231-9fff9b,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:58:11.235277+00:00,1,1
+01a1a5fe-a438-7de5-9f56-c8aff4137d25,P7 E2E proyecto B 1793786291253-adb55a,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:58:11.256219+00:00,1,1
+01a1a5fe-a6f6-7474-96b9-f6033c9466d6,P7 E2E carga 1793786291954-4870dc,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:58:11.958847+00:00,1,1
+01a1a5fe-ad2f-7ad9-a14f-a767ad9bc224,P7 E2E móvil 1793786293546-844766,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:58:13.551249+00:00,1,1
+01a1a5fe-afc7-769e-b38b-8c639a487e3a,P7 E2E área segura 1793786294210-22b5e5,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:58:14.215527+00:00,1,1
+01a1a5fe-c384-7e92-9d60-b4fdb030a640,P7 E2E a11y 1793786299264-fd27dc,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:58:19.268106+00:00,1,1
+01a1a5fe-cb7c-7ed5-a070-1b0df401807c,P7 E2E flujo 1793786301304-086a07,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:58:21.308000+00:00,1,3
+01a1a5fe-f18b-7a76-8718-23a161cac736,P7 E2E cancelación 1793786311047-c966ae,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:58:31.051495+00:00,1,1
+01a1a5fe-f49d-7a5e-8273-f3b2168c4f98,P7 E2E reconexión 1793786311833-7df1d0,test_p7,True,Seed de la suite Playwright P7,2026-11-04T09:58:31.837381+00:00,1,1
+01a1a5ff-1694-7ddd-848e-6fca9dda1d9e,3D Fase 1 1793786320528-45ca8d,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:58:40.532913+00:00,1,1
+01a1a5ff-2410-72a9-99e7-ad195972be47,3D edición 1793786323979-9819d0,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:58:43.984282+00:00,1,2
+01a1a5ff-2d4d-79dd-98e7-bbd35d1d79d3,3D sin WebGL 1793786326346-adf36a,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:58:46.349727+00:00,1,1
+01a1a5ff-2f72-77c6-9766-ad8e1662ae11,3D táctil 1793786326895-5f916e,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T09:58:46.898583+00:00,1,1
+01a1a5ff-5d0c-7446-9b0c-4c8fad1a7102,3D Fase 3 evidence 1793786338562,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:58:58.572137+00:00,1,1
+01a1a5ff-f6c4-7829-9257-9cde92f8d51b,3D Fase 2 perf 1793786377914,test_evidence,True,Captura o benchmark de validación,2026-11-04T09:59:37.924150+00:00,1,1
+01a1a621-ee10-7336-a2c2-03da5e3d7983,P7 E2E flujo 1793788603908-dea6d3,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:36:43.920909+00:00,1,2
+01a1a623-14c4-7b19-9b14-2c1e26630cb8,P7 E2E flujo 1793788679355-bc66ea,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:37:59.364202+00:00,1,2
+01a1a625-1729-76a2-b0e8-4010af824051,P7 E2E flujo 1793788811040-50cdf5,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:40:11.049377+00:00,1,3
+01a1a625-9ed7-78be-a2a8-aeb28e8bb5c3,3D-4 evidencia 1793788845775-7210d5,test_evidence,True,Captura o benchmark de validación,2026-11-04T10:40:45.783801+00:00,1,1
+01a1a626-09a2-756b-a776-60d6585cfd60,3D-4 evidencia 1793788873114-f45d5e,test_evidence,True,Captura o benchmark de validación,2026-11-04T10:41:13.122614+00:00,1,1
+01a1a626-83b3-7973-ae90-f564c842ce1d,3D-4 evidencia 1793788904361-d89793,test_evidence,True,Captura o benchmark de validación,2026-11-04T10:41:44.371063+00:00,1,1
+01a1a627-5336-785e-a0c4-94f6b7098961,P7 E2E flujo 1793788957487-226326,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:42:37.494134+00:00,1,2
+01a1a628-34a2-7463-b327-fc9b48b1c276,P7 E2E flujo 1793789015194-d816c0,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:43:35.202503+00:00,1,2
+01a1a628-c66f-727d-8451-55b6f0015df7,P7 E2E flujo 1793789052519-935277,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:44:12.527837+00:00,1,3
+01a1a628-fe3a-7968-90e2-be62fd20e4e5,3D-4 evidencia 1793789066802-81b43f,test_evidence,True,Captura o benchmark de validación,2026-11-04T10:44:26.810213+00:00,1,1
+01a1a629-7f8f-7fa7-b47c-245d0bd5164c,P7 E2E conflicto 1793789099912-eaed15,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:44:59.919570+00:00,1,2
+01a1a629-82f1-7dfb-b41a-a54f8d81d9d6,P7 E2E proyecto A 1793789100782-76a66e,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:45:00.785754+00:00,1,1
+01a1a629-8307-7c4d-a19f-4fa1e4407078,P7 E2E proyecto B 1793789100805-30fdda,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:45:00.807902+00:00,1,1
+01a1a629-85d8-77d8-bec3-5ca96ca8aaee,P7 E2E carga 1793789101524-51d312,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:45:01.528071+00:00,1,1
+01a1a629-8c1d-76cc-85e0-9381eedd4ee1,P7 E2E móvil 1793789103128-74376a,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:45:03.133098+00:00,1,1
+01a1a629-8ec6-739f-b352-c40d458c99ae,P7 E2E área segura 1793789103810-25446a,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:45:03.814831+00:00,1,1
+01a1a629-a27e-714a-9b2c-0a39c12772ff,P7 E2E a11y 1793789108859-a079d1,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:45:08.862992+00:00,1,1
+01a1a629-aa73-7e5b-934f-67db8fd31642,P7 E2E flujo 1793789110895-367fd9,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:45:10.899968+00:00,1,3
+01a1a629-d95f-71e8-8869-e93c82e88371,P7 E2E cancelación 1793789122908-99c31c,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:45:22.911504+00:00,1,1
+01a1a629-dc51-727c-a601-051349d28e15,P7 E2E reconexión 1793789123662-a72f92,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:45:23.665272+00:00,1,1
+01a1a629-fe6c-77d9-8bc4-49c213f6f6dc,3D Fase 1 1793789132392-1ae3fa,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:45:32.396310+00:00,1,1
+01a1a62a-0abc-792e-bc28-89e92d2c7b1f,3D edición 1793789135544-70d123,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:45:35.548469+00:00,1,2
+01a1a62a-13ee-77a3-872a-7adb1dcf0365,3D sin WebGL 1793789137898-559031,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:45:37.902662+00:00,1,1
+01a1a62a-1620-7542-bd62-92bd06b277c5,3D táctil 1793789138460-23531e,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:45:38.464067+00:00,1,1
+01a1a62c-3141-71c3-8a9b-9965c4ac4d59,P7 E2E conflicto 1793789276473-7fae05,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:47:56.481452+00:00,1,2
+01a1a62c-347a-7a81-aeb1-86c5978141b8,P7 E2E proyecto A 1793789277302-a6347f,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:47:57.306208+00:00,1,1
+01a1a62c-3490-7efc-9d2a-648eb2ab0734,P7 E2E proyecto B 1793789277325-39331b,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:47:57.328165+00:00,1,1
+01a1a62c-3762-7950-be75-24d3dd079fad,P7 E2E carga 1793789278047-ae91a7,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:47:58.050540+00:00,1,1
+01a1a62c-3d9f-7bf9-ab7a-562755c61815,P7 E2E móvil 1793789279642-ae8b56,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:47:59.647022+00:00,1,1
+01a1a62c-403f-7e34-b0d1-96c5230246be,P7 E2E área segura 1793789280315-c3758f,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:48:00.319754+00:00,1,1
+01a1a62c-542c-7851-bf08-0097d61e77e2,P7 E2E a11y 1793789285416-65a8fa,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:48:05.420712+00:00,1,1
+01a1a62c-5c3a-784e-8f20-cb0dd544f5d8,P7 E2E flujo 1793789287477-499ff4,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:48:07.482413+00:00,1,3
+01a1a62c-8956-776d-8bd6-f9c95fa2c3bb,P7 E2E cancelación 1793789299026-355479,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:48:19.030201+00:00,1,1
+01a1a62c-8c42-738f-baf6-5f6d776bba91,P7 E2E reconexión 1793789299774-e7f6c2,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:48:19.778284+00:00,1,1
+01a1a62c-ae48-72b9-9728-53e6a33e55cf,3D Fase 1 1793789308484-70f37b,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:48:28.488907+00:00,1,1
+01a1a62c-ba72-7504-86cf-ac0507481c8d,3D edición 1793789311598-beee68,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:48:31.602770+00:00,1,2
+01a1a62c-c3be-7bde-9abb-97b255e876d7,3D sin WebGL 1793789313977-118fc7,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:48:33.982032+00:00,1,1
+01a1a62c-c5d1-7653-90f6-fa783fbddf7e,3D táctil 1793789314509-597c25,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:48:34.513935+00:00,1,1
+01a1a62d-c272-73c6-9423-ff522a750a8e,P7 E2E conflicto 1793789379177-1ee240,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:49:39.186865+00:00,1,2
+01a1a62d-c63d-7ecf-b76c-9fa70edc1292,P7 E2E proyecto A 1793789380152-f0ace2,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:49:40.157369+00:00,1,1
+01a1a62d-c656-7f6b-8272-9cf36c2b0a51,P7 E2E proyecto B 1793789380179-eba45e,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:49:40.182778+00:00,1,1
+01a1a62d-c948-724d-aaf3-c40fb5f7c938,P7 E2E carga 1793789380931-d1af33,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:49:40.936891+00:00,1,1
+01a1a62d-cf7e-797d-a05b-9e2bf3e452f0,P7 E2E móvil 1793789382520-85cc6b,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:49:42.526003+00:00,1,1
+01a1a62d-d245-76d4-9a59-1b985111ed23,P7 E2E área segura 1793789383232-725a18,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:49:43.237251+00:00,1,1
+01a1a62d-e643-7b38-80d0-89f07b0d8b82,P7 E2E a11y 1793789388351-2d5643,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:49:48.355397+00:00,1,1
+01a1a62d-ee6b-7dd7-9035-4d70ca72bd89,P7 E2E flujo 1793789390437-9b9401,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:49:50.443482+00:00,1,3
+01a1a62e-2783-71e2-b79c-1e11be8b6742,P7 E2E cancelación 1793789405054-85bdd0,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:50:05.059116+00:00,1,1
+01a1a62e-2a77-70e2-8a9c-1e384b31b331,P7 E2E reconexión 1793789405811-244bd7,test_p7,True,Seed de la suite Playwright P7,2026-11-04T10:50:05.815377+00:00,1,1
+01a1a62e-44b7-7d2d-81da-65f387f2cd41,3D Fase 1 1793789412529-852faa,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:50:12.535498+00:00,1,1
+01a1a62e-5153-7845-8748-bc3d89f65269,3D edición 1793789415758-e3180c,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:50:15.763108+00:00,1,2
+01a1a62e-5bd8-75f2-85e6-e55d407c0642,3D sin WebGL 1793789418452-658588,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:50:18.456534+00:00,1,1
+01a1a62e-5df6-7fe2-b0de-ea138f9ac4cd,3D táctil 1793789418995-9edeba,test_3d,True,Seed de las suites Playwright 3D,2026-11-04T10:50:18.998855+00:00,1,1
+01a1e8a5-420c-713b-bb30-305095bbdd0c,P7 E2E conflicto 1794904506883-2bfef6,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:35:06.892288+00:00,1,2
+01a1e8a5-4550-7c40-89b5-ecce0241147c,P7 E2E proyecto A 1794904507725-f0accc,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:35:07.728375+00:00,1,1
+01a1e8a5-456a-7fb5-8f33-67038080d727,P7 E2E proyecto B 1794904507752-a1cf6c,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:35:07.754843+00:00,1,1
+01a1e8a5-4846-76a2-acb1-fb8c713816b1,P7 E2E carga 1794904508483-72b5f4,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:35:08.486821+00:00,1,1
+01a1e8a5-4e9d-751c-b083-692d0846a772,P7 E2E móvil 1794904510104-1fa67b,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:35:10.109009+00:00,1,1
+01a1e8a5-5169-7424-853e-e0677ac2d0fc,P7 E2E área segura 1794904510820-44c114,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:35:10.825243+00:00,1,1
+01a1e8a5-57f9-7bc4-bd4f-e26043ff15e2,P7 E2E a11y 1794904512502-bef42a,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:35:12.505889+00:00,1,1
+01a1e8a5-99ef-7774-a27f-fe9af9d21c4e,P7 E2E flujo 1794904529383-f9038d,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:35:29.391341+00:00,1,3
+01a1e8a5-c899-740d-b4ab-2f6df5e9655e,P7 E2E cancelación 1794904541333-4a8e6c,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:35:41.337755+00:00,1,1
+01a1e8a5-cbad-7ce4-96b6-0ca2ebae7915,P7 E2E reconexión 1794904542122-b2e9ef,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:35:42.125616+00:00,1,1
+01a1e8a5-e5c6-75d5-bc24-b9182cefc464,3D Fase 1 1794904548803-852fa2,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:35:48.806972+00:00,1,1
+01a1e8a5-f276-7576-9b84-31365d6ecf85,3D edición 1794904552049-5eb263,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:35:52.054227+00:00,1,2
+01a1e8a5-fceb-760f-a96c-44e0d74a68ef,3D sin WebGL 1794904554727-902d9a,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:35:54.731408+00:00,1,1
+01a1e8a5-fef2-771e-8bf1-c6fbf5bc737e,3D táctil 1794904555247-a7a38a,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:35:55.250711+00:00,1,1
+01a1e8a6-b8e5-7819-8095-0d47b5cbac17,P7 E2E conflicto 1794904602845-ed8327,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:36:42.853068+00:00,1,2
+01a1e8a6-bc1b-7ffa-8d40-5469a6c9db8e,P7 E2E proyecto A 1794904603673-626140,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:36:43.675865+00:00,1,1
+01a1e8a6-bc33-70d3-8d31-19a6a1339a37,P7 E2E proyecto B 1794904603698-8661a8,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:36:43.699786+00:00,1,1
+01a1e8a6-bf11-7e2a-a2fb-316e7ee84070,P7 E2E carga 1794904604430-32815f,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:36:44.433512+00:00,1,1
+01a1e8a6-c539-70b8-bd06-49d77aab42b1,P7 E2E móvil 1794904606006-76ccf1,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:36:46.009459+00:00,1,1
+01a1e8a6-c7f6-77d6-bba8-a839dcc9711b,P7 E2E área segura 1794904606706-88530f,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:36:46.710093+00:00,1,1
+01a1e8a6-cea0-71cf-a53b-b301a225f779,P7 E2E a11y 1794904608412-03048d,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:36:48.416469+00:00,1,1
+01a1e8a7-7834-7ece-87e2-26c429f7ed53,P7 E2E conflicto 1794904651820-c3eeda,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:37:31.828528+00:00,1,2
+01a1e8a7-7c2b-7a7d-b6d0-703a09d272c4,P7 E2E proyecto A 1794904652840-7118fc,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:37:32.843958+00:00,1,1
+01a1e8a7-7c42-77f9-8922-aa4d19f17823,P7 E2E proyecto B 1794904652864-27f37c,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:37:32.866297+00:00,1,1
+01a1e8a7-7f0c-7de3-ac11-667a5b716a68,P7 E2E carga 1794904653576-be4499,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:37:33.580727+00:00,1,1
+01a1e8a7-8538-7505-8434-ee8459dc14ae,P7 E2E móvil 1794904655156-8a2fc0,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:37:35.160822+00:00,1,1
+01a1e8a7-87e0-75da-ad91-04a235561d48,P7 E2E área segura 1794904655835-0bf598,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:37:35.840204+00:00,1,1
+01a1e8a7-9f43-7717-a276-ad247bf664d3,P7 E2E a11y 1794904661822-996e49,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:37:41.827875+00:00,1,2
+01a1e8a9-1e6f-7bd7-8e90-04e10b3aed0c,P7 E2E conflicto 1794904759910-a83718,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:39:19.919162+00:00,1,2
+01a1e8a9-22e6-7986-91ee-5d2fcbc59b53,P7 E2E proyecto A 1794904761059-fdc5e5,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:39:21.062560+00:00,1,1
+01a1e8a9-2302-7790-b77d-f9d23d3f1ac5,P7 E2E proyecto B 1794904761088-d110bc,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:39:21.090129+00:00,1,1
+01a1e8a9-262e-77c4-ba7d-91cab0a9d392,P7 E2E carga 1794904761898-eea807,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:39:21.902835+00:00,1,1
+01a1e8a9-2c60-745c-bdfb-708773b05aec,P7 E2E móvil 1794904763484-137b88,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:39:23.488473+00:00,1,1
+01a1e8a9-2f0b-7328-8f83-4cd32b0d9821,P7 E2E área segura 1794904764167-955c28,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:39:24.171093+00:00,1,1
+01a1e8a9-42e4-7136-8bf5-883cd1e11dde,P7 E2E a11y 1794904769247-d9613c,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:39:29.252067+00:00,1,1
+01a1e8a9-8b05-7055-af9d-0c58349412f2,Vivienda ejemplo evidencia 1794904787709-6155b1,test_evidence,True,Captura o benchmark de validación,2026-11-17T08:39:47.717689+00:00,1,1
+01a1e8aa-2f56-7008-b24f-d4a37179a491,Vivienda ejemplo evidencia 1794904829771-529dfc,test_evidence,True,Captura o benchmark de validación,2026-11-17T08:40:29.782058+00:00,1,1
+01a1e8aa-b871-7f55-8c91-9ea921e4462b,Vivienda ejemplo evidencia 1794904864873-d3812e,test_evidence,True,Captura o benchmark de validación,2026-11-17T08:41:04.881709+00:00,1,1
+01a1e8ab-378b-7d85-bea2-882a35f24db1,Vivienda ejemplo evidencia 1794904897411-61aa9a,test_evidence,True,Captura o benchmark de validación,2026-11-17T08:41:37.419336+00:00,1,1
+01a1e8ab-7d6e-7a06-890e-3af00d5a3e74,P7 E2E conflicto 1794904915303-1c96e1,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:41:55.310790+00:00,1,2
+01a1e8ab-8089-7360-bb82-09bfd80ffe57,P7 E2E proyecto A 1794904916102-52a952,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:41:56.105824+00:00,1,1
+01a1e8ab-809f-7a50-8a33-6638340e0e01,P7 E2E proyecto B 1794904916124-757399,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:41:56.127079+00:00,1,1
+01a1e8ab-8369-7ab9-9636-50e7bb25bfc8,P7 E2E carga 1794904916837-9a8dd9,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:41:56.841408+00:00,1,1
+01a1e8ab-898b-7c98-a211-08a4c0c84a8f,P7 E2E móvil 1794904918407-6cb071,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:41:58.411399+00:00,1,1
+01a1e8ab-8c4a-7f05-b718-d48e3f26953b,P7 E2E área segura 1794904919109-bbfc44,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:41:59.114044+00:00,1,1
+01a1e8ab-a01e-7dce-a6c5-4176c2e4bb5e,P7 E2E a11y 1794904924186-e74dc2,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:42:04.190984+00:00,1,1
+01a1e8ab-a7cd-7bbd-b2c5-a5d08382446e,Vivienda ejemplo evidencia 1794904926152-06b399,test_evidence,True,Captura o benchmark de validación,2026-11-17T08:42:06.157086+00:00,1,1
+01a1e8ab-b493-771b-94fd-eb95d181fde2,P7 E2E flujo 1794904929423-e25f7c,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:42:09.427690+00:00,1,3
+01a1e8ab-d66b-7d9b-91e0-f6e9a31174ed,P7 E2E cancelación 1794904938087-7786e2,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:42:18.091479+00:00,1,1
+01a1e8ab-d928-7f68-8d20-88125e29d389,P7 E2E reconexión 1794904938789-3e48bf,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:42:18.792911+00:00,1,1
+01a1e8ab-fb5b-7496-a089-8609467ac901,3D Fase 1 1794904947542-009647,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:42:27.547426+00:00,1,1
+01a1e8ac-07c6-7d5c-b4ca-2b07cba0ede9,3D edición 1794904950722-6340e2,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:42:30.726838+00:00,1,2
+01a1e8ac-11d1-7055-80d6-9f0e243febb5,3D sin WebGL 1794904953293-bf22b5,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:42:33.297707+00:00,1,1
+01a1e8ac-13d6-7a6e-96a1-18aafb91dc85,3D táctil 1794904953810-c49e54,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:42:33.814814+00:00,1,1
+01a1e8b3-9e44-7d8e-b74e-f4f2a05679ad,Vivienda ejemplo evidencia 1794905447995-66956d,test_evidence,True,Captura o benchmark de validación,2026-11-17T08:50:48.004162+00:00,1,1
+01a1e8b4-64c9-748c-8c15-73fd76680682,P7 E2E conflicto 1794905498814-bac9a2,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:51:38.825890+00:00,1,2
+01a1e8b4-6909-7434-8043-bcece58884f7,P7 E2E proyecto A 1794905499908-771190,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:51:39.913178+00:00,1,1
+01a1e8b4-691f-7038-957e-ec1e45afb5b5,P7 E2E proyecto B 1794905499932-34dce4,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:51:39.935446+00:00,1,1
+01a1e8b4-6bf0-7ce6-a97a-bffe655e8c39,P7 E2E carga 1794905500652-a4ce8f,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:51:40.656415+00:00,1,1
+01a1e8b4-7211-73c1-bc57-761a93a1affa,P7 E2E móvil 1794905502222-7bc6c7,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:51:42.225732+00:00,1,1
+01a1e8b4-74ab-7021-a929-43f287cded21,P7 E2E área segura 1794905502888-2d1121,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:51:42.891627+00:00,1,1
+01a1e8b4-8870-7cd1-81b5-c9c8aea52431,P7 E2E a11y 1794905507949-932f1f,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:51:47.952685+00:00,1,1
+01a1e8b4-9085-735e-a2a2-51f0d7180b0d,P7 E2E flujo 1794905510017-aeaf5b,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:51:50.021625+00:00,1,3
+01a1e8b4-c972-71be-be33-c37ada18dd46,P7 E2E cancelación 1794905524589-4ce7aa,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:52:04.594001+00:00,1,1
+01a1e8b4-cc58-7704-b3fe-50d904d2dda7,P7 E2E reconexión 1794905525333-ba0dee,test_p7,True,Seed de la suite Playwright P7,2026-11-17T08:52:05.336879+00:00,1,1
+01a1e8b4-e121-7132-b8c5-9f5b23761433,3D Fase 1 1794905530653-748ff5,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:52:10.657576+00:00,1,1
+01a1e8b4-ed6f-7087-bb0a-1ca267be9a3e,3D edición 1794905533804-68e35c,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:52:13.807714+00:00,1,2
+01a1e8b4-f86d-7efd-aba3-480d2aaf11e3,3D sin WebGL 1794905536618-e50fab,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:52:16.621735+00:00,1,1
+01a1e8b4-fa83-7631-9129-df0ef9e1450c,3D táctil 1794905537152-934d34,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T08:52:17.155197+00:00,1,2
+01a1e8cb-338f-7db8-abe4-298625b5eca4,P7 E2E flujo 1794906993541-577883,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:16:33.551327+00:00,1,3
+01a1e8cf-7b63-7a1e-9a70-33b84c76cfd7,P7 E2E conflicto 1794907274075-ca3a98,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:21:14.083052+00:00,1,2
+01a1e8cf-7f79-7a92-9963-9b90bdfe4a9f,P7 E2E proyecto A 1794907275127-8e043f,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:21:15.129726+00:00,1,1
+01a1e8cf-7f90-756f-b171-93cc73de5916,P7 E2E proyecto B 1794907275151-e213ec,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:21:15.152168+00:00,1,1
+01a1e8cf-8268-7407-86df-62a71650bd05,P7 E2E carga 1794907275878-a6648b,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:21:15.880760+00:00,1,1
+01a1e8cf-8891-77ec-ae52-613ecbff28c6,P7 E2E móvil 1794907277454-4793e0,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:21:17.457267+00:00,1,1
+01a1e8cf-8a8d-7ced-b856-3cf72dbe00fc,P7 E2E área segura 1794907277962-6914ce,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:21:17.965465+00:00,1,1
+01a1e8cf-9de5-7fe7-bbe0-a0aecc1acd20,P7 E2E a11y 1794907282914-f5654c,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:21:22.917957+00:00,1,1
+01a1e8cf-a469-74f7-a194-a47cf2852da3,P7 E2E flujo 1794907284582-565364,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:21:24.585725+00:00,1,3
+01a1e8cf-cf99-7988-803e-ada4e1da35d4,P7 E2E cancelación 1794907295638-3d96a3,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:21:35.641973+00:00,1,1
+01a1e8cf-d24b-74de-81d1-ad562ba257f1,P7 E2E reconexión 1794907296327-5111d6,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:21:36.331793+00:00,1,1
+01a1e8cf-f37a-7c3f-b76e-7956bb1dc54b,3D Fase 1 1794907304824-3c7e39,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:21:44.826784+00:00,1,1
+01a1e8cf-fecb-7350-9a8c-aba1d106e941,3D edición 1794907307720-dae8b6,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:21:47.723515+00:00,1,2
+01a1e8d0-0888-7172-860f-e38dc485a05f,3D sin WebGL 1794907310213-8a8262,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:21:50.216436+00:00,1,1
+01a1e8d0-0a62-7861-a71c-e9cceac5c41d,3D táctil 1794907310688-cd04dd,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:21:50.690641+00:00,1,3
+01a1e8e4-a32e-77f7-a24c-e94bc31bb628,Ejemplos E2E 1794908660517-ce8bf7,test_examples,True,Seed de la suite Playwright de ejemplos,2026-11-17T09:44:20.526021+00:00,2,2
+01a1e8e5-64bd-7483-80fc-3b9783a5f63e,Ejemplos E2E 1794908710068-a050f8,test_examples,True,Seed de la suite Playwright de ejemplos,2026-11-17T09:45:10.077585+00:00,2,2
+01a1e8e7-95e3-7715-96d9-025b6345a709,Casa moderna evidencia 1794908853723-abb434,test_evidence,True,Captura o benchmark de validación,2026-11-17T09:47:33.731658+00:00,2,2
+01a1e8e8-a528-7ee3-9347-943b4979bf62,Casa moderna evidencia 1794908923169-6ef00d,test_evidence,True,Captura o benchmark de validación,2026-11-17T09:48:43.176752+00:00,2,2
+01a1e8ec-a2a6-7c0a-9594-b79af300cd3e,Ejemplos E2E 1794909184670-8ca68a,test_examples,True,Seed de la suite Playwright de ejemplos,2026-11-17T09:53:04.678294+00:00,2,2
+01a1e8ec-e64e-734e-a914-1158d9c81df8,P7 E2E conflicto 1794909201993-1564d4,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:53:21.998579+00:00,2,3
+01a1e8ec-e9c2-70fe-addc-58ceb561d0ed,P7 E2E proyecto A 1794909202879-1f4216,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:53:22.882485+00:00,2,2
+01a1e8ec-e9e7-76b6-9211-1dc9fbcc7e30,P7 E2E proyecto B 1794909202917-42aee8,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:53:22.919661+00:00,2,2
+01a1e8ec-ecc9-7e27-a59d-775fa615c473,P7 E2E carga 1794909203654-50965c,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:53:23.657542+00:00,2,2
+01a1e8ec-f2dd-7227-b7d8-b569fa6e7cc9,P7 E2E móvil 1794909205210-f620f5,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:53:25.213043+00:00,2,2
+01a1e8ec-f4a0-7e5a-84ec-07d0266b22c3,P7 E2E área segura 1794909205661-7c924d,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:53:25.664305+00:00,2,2
+01a1e8ed-0802-7a5c-8847-ad3fb717ea6d,P7 E2E a11y 1794909210623-2d7205,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:53:30.626773+00:00,2,2
+01a1e8ed-0e78-7e85-a66c-ece0be279879,P7 E2E flujo 1794909212277-56097d,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:53:32.280335+00:00,2,4
+01a1e8ed-2d47-7841-b1b8-50631127fb9d,P7 E2E cancelación 1794909220164-387a68,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:53:40.167963+00:00,2,2
+01a1e8ed-300b-7615-8bc4-a7e7b07ce42a,P7 E2E reconexión 1794909220871-267309,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:53:40.875375+00:00,2,2
+01a1e8ed-5137-799a-aa81-02e2fcd3fe2b,3D Fase 1 1794909229364-ffce51,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:53:49.367179+00:00,2,2
+01a1e8ed-5cb3-71be-97be-7d57f8302106,3D edición 1794909232304-59aab4,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:53:52.307134+00:00,2,3
+01a1e8ed-66aa-7e53-9e75-af134784819f,3D sin WebGL 1794909234855-aa3160,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:53:54.858110+00:00,2,2
+01a1e8ed-6898-73e5-ae66-e61eb41cda92,3D táctil 1794909235349-c5190e,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:53:55.352234+00:00,2,2
+01a1e8ef-a12d-7354-bc2f-03b7732ae338,Viviendas de ejemplo,legitimate_example,False,Proyecto de ejemplo del producto,2026-11-17T09:56:20.909163+00:00,2,2
+01a1e8f0-1941-7017-bd58-9bd7c280cdc9,Ejemplos E2E 1794909411642-28140a,test_examples,True,Seed de la suite Playwright de ejemplos,2026-11-17T09:56:51.649797+00:00,2,2
+01a1e8f1-97c0-7908-af47-d6f943f3fe9a,Ejemplos E2E 1794909509561-010a29,test_examples,True,Seed de la suite Playwright de ejemplos,2026-11-17T09:58:29.568393+00:00,2,2
+01a1e8f1-d037-7231-9f4f-09cd758a384e,P7 E2E conflicto 1794909524019-3b6fdd,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:58:44.023420+00:00,2,3
+01a1e8f1-d3b8-71ed-9e8d-f1920d6a628a,P7 E2E proyecto A 1794909524918-275c8f,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:58:44.920483+00:00,2,2
+01a1e8f1-d3de-74a6-a6ea-3e3f83f309f6,P7 E2E proyecto B 1794909524957-45fb76,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:58:44.958795+00:00,2,2
+01a1e8f1-d6bf-77d6-93f9-8b9bcd29e0cd,P7 E2E carga 1794909525693-7a2382,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:58:45.695703+00:00,2,2
+01a1e8f1-dcc8-7657-9dd7-a1da663673a4,P7 E2E móvil 1794909527238-db31e7,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:58:47.240080+00:00,2,2
+01a1e8f1-de98-7de8-9ad1-ab50def6f64f,P7 E2E área segura 1794909527702-8d1b1e,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:58:47.704931+00:00,2,2
+01a1e8f1-f202-7952-bf25-8c859127960d,P7 E2E a11y 1794909532671-cef3bf,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:58:52.674183+00:00,2,2
+01a1e8f1-f88d-751c-8efd-afd904643739,P7 E2E flujo 1794909534346-497336,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:58:54.349215+00:00,2,4
+01a1e8f2-1767-77ba-8bb7-db30873d6c65,P7 E2E cancelación 1794909542244-f0a1a6,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:59:02.247405+00:00,2,2
+01a1e8f2-1a3e-74dd-9736-cfebd1b65ce9,P7 E2E reconexión 1794909542972-ed801b,test_p7,True,Seed de la suite Playwright P7,2026-11-17T09:59:02.974744+00:00,2,2
+01a1e8f2-3b7d-7280-9462-3a65d33a78f9,3D Fase 1 1794909551482-fc39d5,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:59:11.485607+00:00,2,2
+01a1e8f2-46c8-7722-a698-9fd5805957ae,3D edición 1794909554374-42f4c0,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:59:14.376686+00:00,2,3
+01a1e8f2-50ca-7ab0-9639-08fec0507c20,3D sin WebGL 1794909556936-18d641,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:59:16.938641+00:00,2,2
+01a1e8f2-528c-705a-9132-523b884ad6cd,3D táctil 1794909557386-d2af39,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T09:59:17.388245+00:00,2,2
+01a1e8f2-f6cf-7aee-8e92-2fbc2689e553,Ejemplos E2E 1794909599430-99249c,test_examples,True,Seed de la suite Playwright de ejemplos,2026-11-17T09:59:59.439040+00:00,2,2
+01a1e8f3-ba04-7a23-a2be-90977a6f34c6,Ejemplos E2E 1794909649404-444190,test_examples,True,Seed de la suite Playwright de ejemplos,2026-11-17T10:00:49.412034+00:00,2,2
+01a1e8f4-b4a0-778d-8dd3-3c17ff2f1ad4,Ejemplos E2E 1794909713560-baf156,test_examples,True,Seed de la suite Playwright de ejemplos,2026-11-17T10:01:53.568185+00:00,2,2
+01a1e8f5-ac04-7666-80fc-b37cb6e3e95d,Ejemplos E2E 1794909776892-8eb826,test_examples,True,Seed de la suite Playwright de ejemplos,2026-11-17T10:02:56.900624+00:00,2,2
+01a1e8f6-a06e-71e8-928d-8063d008eeb8,Ejemplos E2E 1794909839461-a40e4a,test_examples,True,Seed de la suite Playwright de ejemplos,2026-11-17T10:03:59.470171+00:00,2,2
+01a1e8f7-0cd0-7bcd-b5b7-3c15630dbf50,Ejemplos E2E 1794909867208-8d7e45,test_examples,True,Seed de la suite Playwright de ejemplos,2026-11-17T10:04:27.216264+00:00,2,2
+01a1e8f7-524d-7b43-9239-421e0df58b12,P7 E2E conflicto 1794909885001-f9ebb4,test_p7,True,Seed de la suite Playwright P7,2026-11-17T10:04:45.005810+00:00,2,3
+01a1e8f7-55d9-7125-9588-644fa06fe081,P7 E2E proyecto A 1794909885910-6edb71,test_p7,True,Seed de la suite Playwright P7,2026-11-17T10:04:45.913192+00:00,2,2
+01a1e8f7-5602-70dc-9c21-42badfa4dc1d,P7 E2E proyecto B 1794909885953-93436e,test_p7,True,Seed de la suite Playwright P7,2026-11-17T10:04:45.954793+00:00,2,2
+01a1e8f7-58f9-7fe6-a9e0-a5427c140acb,P7 E2E carga 1794909886710-4b4963,test_p7,True,Seed de la suite Playwright P7,2026-11-17T10:04:46.713092+00:00,2,2
+01a1e8f7-5f0f-7998-be43-8efe50dcdcf2,P7 E2E móvil 1794909888268-721133,test_p7,True,Seed de la suite Playwright P7,2026-11-17T10:04:48.271209+00:00,2,2
+01a1e8f7-60d4-7ef6-8d0c-13e68a4ecfac,P7 E2E área segura 1794909888722-4e8718,test_p7,True,Seed de la suite Playwright P7,2026-11-17T10:04:48.724915+00:00,2,2
+01a1e8f7-7446-7f47-baea-fc49588e7480,P7 E2E a11y 1794909893699-059fe8,test_p7,True,Seed de la suite Playwright P7,2026-11-17T10:04:53.702656+00:00,2,2
+01a1e8f7-7ad6-7f1a-86de-283b1275220c,P7 E2E flujo 1794909895379-dab02b,test_p7,True,Seed de la suite Playwright P7,2026-11-17T10:04:55.382001+00:00,2,4
+01a1e8f7-9a41-7c78-8363-643e592e49f0,P7 E2E cancelación 1794909903422-91f6a6,test_p7,True,Seed de la suite Playwright P7,2026-11-17T10:05:03.425507+00:00,2,2
+01a1e8f7-9ce9-7cb8-b5f3-dfcbebe2dd89,P7 E2E reconexión 1794909904101-4a23cb,test_p7,True,Seed de la suite Playwright P7,2026-11-17T10:05:04.105270+00:00,2,2
+01a1e8f7-be21-7e90-a8a2-9472e4028375,3D Fase 1 1794909912607-8095bd,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T10:05:12.609841+00:00,2,2
+01a1e8f7-c9b4-7620-8e7d-b6f54077e0ad,3D edición 1794909915569-f09a5d,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T10:05:15.572533+00:00,2,3
+01a1e8f7-d3e3-7eb5-936b-7797d7edf45d,3D sin WebGL 1794909918177-4fee70,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T10:05:18.179349+00:00,2,2
+01a1e8f7-d5f4-7886-9d78-c24edb8e3ba3,3D táctil 1794909918706-204f43,test_3d,True,Seed de las suites Playwright 3D,2026-11-17T10:05:18.708816+00:00,2,3

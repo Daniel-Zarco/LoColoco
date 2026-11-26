@@ -36,12 +36,16 @@ def test_reference_generation_is_deterministic_and_filtered(
     assert first.ready_for_solver is True
     assert first.graph_complete is True
     assert first.stats.selected_rooms == 1
-    assert first.stats.selected_items == 3
+    assert first.stats.selected_items == 7
     assert first.stats.locked_items == 1
     assert set(first.candidates_by_furniture) == {
         "f_armchair_living",
+        "f_bookshelf_living",
         "f_coffee_living",
+        "f_dining_chair_1",
+        "f_dining_chair_2",
         "f_sofa_living",
+        "f_tv_living",
     }
     assert "f_dining_living" not in first.candidates_by_furniture
     assert len({candidate.id for candidate in first.candidates}) == len(first.candidates)
@@ -66,7 +70,7 @@ def test_reference_generation_is_deterministic_and_filtered(
         for candidate in first.candidates
         if candidate.furniture_id == "f_sofa_living" and candidate.anchor == "original"
     )
-    assert original_sofa.pose.center_mm == [1500, 1000]
+    assert original_sofa.pose.center_mm == [2600, 550]
 
     assert first.conflicts
     for conflict in first.conflicts:
@@ -74,7 +78,7 @@ def test_reference_generation_is_deterministic_and_filtered(
         assert conflict.first_candidate_id in by_id
         assert conflict.second_candidate_id in by_id
         assert conflict.first_furniture_id != conflict.second_furniture_id
-    assert first.quality_counts.get("WALL_AFFINITY", 0) > 0
+    assert first.quality_counts.get("CLEARANCE_BLOCKED", 0) > 0
 
 
 def test_rotations_snap_and_anchor_generation_are_configurable(
@@ -126,7 +130,7 @@ def test_locked_furniture_is_an_obstacle_and_never_generated(
     assert result.rejection_counts.get("OBSTACLE_COLLISION", 0) > 0
 
 
-def test_swap_generates_candidates_in_both_rooms(
+def test_swap_generates_candidates_only_in_the_opposite_room(
     reference_plan: PlanDocument,
     catalog: Catalog,
 ) -> None:
@@ -134,21 +138,24 @@ def test_swap_generates_candidates_in_both_rooms(
         reference_plan,
         catalog,
         CandidateOptions(
-            room_ids=["room_bed_2", "room_bed_3"],
+            room_ids=["room_bed_1", "room_bed_2"],
             mode="swap",
             limits=small_limits(),
         ),
     )
 
     assert result.mode == "swap"
-    assert result.room_ids == ["room_bed_2", "room_bed_3"]
+    assert result.room_ids == ["room_bed_1", "room_bed_2"]
     assert result.ready_for_solver is True
     assert result.candidates_by_furniture
-    for candidate_ids in result.candidates_by_furniture.values():
+    by_id = {item.id: item for item in reference_plan.furniture}
+    for furniture_id, candidate_ids in result.candidates_by_furniture.items():
+        source = by_id[furniture_id].room_id
+        expected = "room_bed_2" if source == "room_bed_1" else "room_bed_1"
         target_rooms = {
             candidate.room_id for candidate in result.candidates if candidate.id in candidate_ids
         }
-        assert target_rooms == {"room_bed_2", "room_bed_3"}
+        assert target_rooms == {expected}
 
 
 def test_redistribute_with_two_rooms_keeps_items_in_source_room(
@@ -159,7 +166,7 @@ def test_redistribute_with_two_rooms_keeps_items_in_source_room(
         reference_plan,
         catalog,
         CandidateOptions(
-            room_ids=["room_bed_2", "room_bed_3"],
+            room_ids=["room_bed_1", "room_bed_2"],
             limits=small_limits(),
         ),
     )
@@ -167,8 +174,8 @@ def test_redistribute_with_two_rooms_keeps_items_in_source_room(
     assert result.mode == "redistribute"
     assert all(candidate.room_id == candidate.source_room_id for candidate in result.candidates)
     assert {candidate.room_id for candidate in result.candidates} == {
+        "room_bed_1",
         "room_bed_2",
-        "room_bed_3",
     }
     assert result.ready_for_solver is True
 
@@ -187,18 +194,12 @@ def test_swap_enforces_room_type_compatibility(
         ),
     )
 
-    assert result.ready_for_solver is True
+    assert result.ready_for_solver is False
+    assert result.candidates == []
     assert result.stats.locked_items == 4
     assert result.rejection_counts.get("ROOM_TYPE_INCOMPATIBLE", 0) > 0
-    for furniture_id in ("f_dresser_1", "f_nightstand_1"):
-        candidate_ids = result.candidates_by_furniture[furniture_id]
-        assert {
-            candidate.room_id for candidate in result.candidates if candidate.id in candidate_ids
-        } == {"room_bed_1"}
-    shower_ids = result.candidates_by_furniture["f_shower_bath_1"]
-    assert {candidate.room_id for candidate in result.candidates if candidate.id in shower_ids} == {
-        "room_bath_1"
-    }
+    assert all(candidate_ids == [] for candidate_ids in result.candidates_by_furniture.values())
+    assert sum(diagnostic.code == "ITEM_NO_CANDIDATES" for diagnostic in result.diagnostics) == 3
 
 
 def test_candidate_limits_and_pruning_are_applied(
@@ -213,7 +214,7 @@ def test_candidate_limits_and_pruning_are_applied(
             limits=small_limits(max_per_item=2, max_total=100),
         ),
     )
-    assert per_item.stats.candidate_count == 6
+    assert per_item.stats.candidate_count == 14
     assert all(len(ids) <= 2 for ids in per_item.candidates_by_furniture.values())
     assert per_item.stats.pruned_count > 0
     assert per_item.ready_for_solver is True
@@ -223,10 +224,10 @@ def test_candidate_limits_and_pruning_are_applied(
         catalog,
         CandidateOptions(
             room_ids=["room_living"],
-            limits=small_limits(max_per_item=80, max_total=5),
+            limits=small_limits(max_per_item=80, max_total=8),
         ),
     )
-    assert total.stats.candidate_count == 5
+    assert total.stats.candidate_count == 8
     assert total.stats.pruned_count > 0
     assert total.ready_for_solver is True
 
@@ -240,7 +241,7 @@ def test_candidate_limits_and_pruning_are_applied(
     )
     assert starved.stats.candidate_count == 1
     assert starved.ready_for_solver is False
-    assert sum(diagnostic.code == "ITEM_NO_CANDIDATES" for diagnostic in starved.diagnostics) == 2
+    assert sum(diagnostic.code == "ITEM_NO_CANDIDATES" for diagnostic in starved.diagnostics) == 6
 
 
 def test_scope_and_rejection_limits_return_structured_diagnostics(
@@ -330,7 +331,7 @@ def test_missing_room_and_empty_scope_are_reported(
     assert missing.diagnostics[0].code == "ROOM_NOT_FOUND"
 
     empty = generate_candidates(
-        reference_plan,
+        reference_plan.model_copy(update={"furniture": []}),
         catalog,
         CandidateOptions(room_ids=["room_hall"]),
     )

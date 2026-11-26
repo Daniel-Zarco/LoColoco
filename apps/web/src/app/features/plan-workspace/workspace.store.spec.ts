@@ -70,6 +70,19 @@ const otherPlan: PlanDto = {
 const v1 = version('version_1', 1);
 const v2 = version('version_2', 2, v1.id);
 
+const modernPlan: PlanDto = {
+  ...plan,
+  id: 'plan_modern',
+  canonicalId: 'plan_modern_3_bedrooms',
+  name: 'Casa moderna — 3 dormitorios',
+};
+
+const modernV1: PlanVersionDto = {
+  ...v1,
+  id: 'version_modern_1',
+  planId: modernPlan.id,
+};
+
 function makeApi() {
   return {
     getMeta: vi.fn(() => of(meta)),
@@ -123,6 +136,105 @@ describe('WorkspaceStore', () => {
     expect(workspace.isHistorical()).toBe(false);
     expect(editor.plan()?.id).toBe('plan_editor_test');
     expect(editor.readOnly()).toBe(false);
+  });
+
+  it('filters projects marked as test and prefers the legitimate example project', async () => {
+    const api = makeApi();
+    const exampleProject: ProjectDto = {
+      ...project,
+      id: 'project_example',
+      name: 'Viviendas de ejemplo LoColoco',
+    };
+    const userProject: ProjectDto = {
+      ...project,
+      id: 'project_user',
+      name: '3D Proyecto legítimo 1793783573210-abcd',
+      isTest: false,
+    };
+    const testProject: ProjectDto = {
+      ...project,
+      id: 'project_test',
+      name: 'P7 E2E flujo 1793783573210-47dd53',
+      isTest: true,
+    };
+    const examplePlan: PlanDto = {
+      ...plan,
+      id: 'plan_example',
+      projectId: exampleProject.id,
+      canonicalId: 'plan_reference_home',
+      name: 'Vivienda de referencia residencial',
+    };
+    api.listProjects.mockReturnValue(of([userProject, exampleProject, testProject]));
+    api.getProject.mockReturnValue(of({ project: exampleProject, plans: [examplePlan] }));
+    api.getPlan.mockReturnValue(of({ plan: examplePlan, headVersion: v1 }));
+    api.listVersions.mockReturnValue(of([v1]));
+    api.getVersion.mockReturnValue(of(makeTestPlan()));
+    const { workspace } = setup(api);
+
+    await firstValueFrom(workspace.bootstrap());
+
+    expect(workspace.projects().map((item) => item.name)).toEqual([
+      '3D Proyecto legítimo 1793783573210-abcd',
+      'Viviendas de ejemplo',
+    ]);
+    expect(workspace.selectedProjectId()).toBe(exampleProject.id);
+    expect(workspace.selectedPlan()?.name).toBe('Vivienda clásica');
+    expect(api.getProject).toHaveBeenCalledWith(exampleProject.id);
+    expect(api.getProject).not.toHaveBeenCalledWith(testProject.id);
+  });
+
+  it('loads and switches between the two example plans of a project', async () => {
+    const api = makeApi();
+    const modernDocument = {
+      ...makeTestPlan(),
+      id: 'plan_modern_3_bedrooms',
+      name: 'Casa moderna — 3 dormitorios',
+    };
+    api.getProject.mockReturnValue(of({ project, plans: [modernPlan, plan] }));
+    const { workspace, editor } = setup(api);
+    await firstValueFrom(workspace.bootstrap());
+
+    expect(workspace.plans().map((item) => item.name)).toEqual([
+      'Vivienda moderna',
+      'Vivienda de prueba',
+    ]);
+    expect(workspace.selectedPlanId()).toBe(plan.id);
+
+    api.getPlan.mockReturnValue(of({ plan: modernPlan, headVersion: modernV1 }));
+    api.listVersions.mockReturnValue(of([modernV1]));
+    api.getVersion.mockReturnValue(of(modernDocument));
+    await firstValueFrom(workspace.selectPlan(modernPlan.id));
+
+    expect(workspace.selectedPlanId()).toBe(modernPlan.id);
+    expect(workspace.activeVersion()?.id).toBe(modernV1.id);
+    expect(editor.plan()?.id).toBe(modernDocument.id);
+    expect(editor.plan()?.name).toBe(modernDocument.name);
+  });
+
+  it('resets optimization state on context changes and blocks them while running', async () => {
+    const api = makeApi();
+    const targetDocument = { ...makeTestPlan(), id: 'plan_target', name: 'Plano destino' };
+    api.getProject.mockReturnValue(of({ project, plans: [modernPlan, plan] }));
+    const { workspace } = setup(api);
+    await firstValueFrom(workspace.bootstrap());
+
+    api.getPlan.mockReturnValue(of({ plan: otherPlan, headVersion: v1 }));
+    api.listVersions.mockReturnValue(of([v1]));
+    api.getVersion.mockReturnValue(of(targetDocument));
+
+    let running = false;
+    const reset = vi.fn();
+    workspace.registerOptimizationLifecycle(() => running, reset);
+
+    running = true;
+    expect(await firstValueFrom(workspace.selectPlan(otherPlan.id))).toBe(false);
+    expect(workspace.message()).toContain('generación en curso');
+    expect(reset).not.toHaveBeenCalled();
+
+    running = false;
+    expect(await firstValueFrom(workspace.selectPlan(otherPlan.id))).toBe(true);
+    expect(reset).toHaveBeenCalledOnce();
+    expect(workspace.message()).toBeNull();
   });
 
   it('falls back to an identified local demo when the API is unavailable', async () => {

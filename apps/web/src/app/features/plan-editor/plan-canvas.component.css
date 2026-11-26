@@ -384,96 +384,17 @@
   text-align: center;
 }
 
-.tool-divider {
-  width: 1px;
-  height: 26px;
-  margin: 0 2px;
-  background: var(--lc-line);
-}
-
-.generate-action {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 42px;
-  padding: 6px 15px 6px 7px;
-  border: 1px solid #0a5d57;
-  border-radius: 12px;
-  color: #ffffff;
-  background: linear-gradient(135deg, #118077 0%, #0b6c64 52%, #0a5d57 100%);
-  box-shadow:
-    0 10px 24px rgba(15, 118, 110, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  font-size: 0.72rem;
-  font-weight: 790;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition:
-    filter var(--lc-transition),
-    transform var(--lc-transition),
-    box-shadow var(--lc-transition);
-}
-
-.generate-action:hover:not(:disabled) {
-  filter: brightness(1.05);
-  box-shadow:
-    0 12px 30px rgba(15, 118, 110, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-.generate-action:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.generate-action:disabled {
-  border-color: var(--lc-line);
-  color: var(--lc-ink-faint);
-  background: #f0f3f1;
-  box-shadow: none;
-  cursor: default;
-}
-
-.generate-icon {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 auto;
-  border-radius: 9px;
-  place-items: center;
-  background: rgba(184, 240, 228, 0.18);
-  box-shadow: inset 0 0 0 1px rgba(184, 240, 228, 0.22);
-}
-
-.generate-action:disabled .generate-icon {
-  background: #e6ece8;
-  box-shadow: none;
-}
-
-.generate-action svg {
-  width: 16px;
-  height: 16px;
-  fill: rgba(223, 252, 245, 0.16);
-  stroke: currentColor;
-  stroke-linejoin: round;
-  stroke-width: 1.3;
-}
-
 .dock-reason {
-  position: absolute;
-  bottom: 76px;
-  left: 50%;
-  max-width: min(540px, calc(100% - 30px));
-  padding: 6px 10px;
+  flex: 1 0 100%;
+  order: -1;
+  max-width: none;
+  padding: 4px 8px 7px;
   margin: 0;
-  border: 1px solid #e8dcc3;
-  border-radius: 999px;
+  border-bottom: 1px solid #efe3cb;
   color: #7b5a2b;
-  background: rgba(255, 249, 238, 0.94);
   font-size: 0.62rem;
   font-weight: 650;
   text-align: center;
-  transform: translateX(-50%);
-  backdrop-filter: blur(10px);
 }
 
 @media (max-width: 700px) {
@@ -497,14 +418,8 @@
     transform: none;
   }
 
-  .generate-action {
-    flex: 1;
-    justify-content: center;
-  }
-
   .dock-reason {
-    bottom: 112px;
-    padding: 5px 8px;
+    padding: 4px 7px 6px;
     font-size: 0.58rem;
   }
 

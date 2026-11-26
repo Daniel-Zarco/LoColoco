@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-11-26T14:03:36.0749067Z",
+  "source_database": "spacemind",
+  "dump_file": "backups/spacemind_dev_20261126T150157Z.dump",
+  "dump_format": "PostgreSQL custom (gzip)",
+  "dump_bytes": 1321963,
+  "dump_sha256": "b9ab6fe6c99f52ef63698806b45cb43edcb45ce8829720abe63bc1995f3f8ac9",
+  "pg_restore_list": "OK",
+  "restore_verification": {
+    "temporary_database": "spacemind_m1_verify_20261126",
+    "restored": true,
+    "projects": 446,
+    "plans": 506,
+    "plan_versions": 631,
+    "rooms": 4810,
+    "walls": 5524,
+    "openings": 6891,
+    "furniture_instances": 18022,
+    "redistributions": 109,
+    "alternatives": 172,
+    "jobs": 109,
+    "orphan_plans": 4,
+    "is_test_projects": 445,
+    "legitimate_projects": 1,
+    "constraint_exception": "fk_plans_project_id_projects añadida NOT VALID en la BD temporal porque el origen contiene 4 planos huérfanos que incumplen la FK."
+  },
+  "inventory": {
+    "projects_csv": "docs/evidence/m1-inventory/projects.csv",
+    "projects_csv_sha256": "8eebb5b3ca3abc283340a717d9378cc2ee789db79058f797b1375a3e99a1dce4",
+    "orphan_plans_csv": "docs/evidence/m1-inventory/orphan-plans.csv",
+    "orphan_plans_csv_sha256": "38c2c41e8c26323efcaf1214ae0249a7148e3c9bb079181a80074e72f3e0e856"
+  },
+  "deleted_records": 0
+}

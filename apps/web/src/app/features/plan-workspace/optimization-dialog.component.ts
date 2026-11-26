@@ -5,13 +5,15 @@ import {
   effect,
   HostListener,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import type { ElementRef } from '@angular/core';
 
 import type { AlternativeDto, MoveDto, ScoreComponentDto } from '../../core/api/api.models';
+import { Plan3dComponent } from '../plan-3d/plan-3d.component';
 import { PlanEditorStore } from '../plan-editor/plan-editor.store';
-import type { Room } from '../plan-editor/plan.models';
+import type { PlanDocument, Room } from '../plan-editor/plan.models';
 import { PlanPreviewComponent } from '../plan-editor/plan-preview.component';
 import { OptimizationStore } from './optimization.store';
 import { WorkspaceStore } from './workspace.store';
@@ -23,7 +25,7 @@ interface ScoreRow {
 
 @Component({
   selector: 'app-optimization-dialog',
-  imports: [PlanPreviewComponent],
+  imports: [Plan3dComponent, PlanPreviewComponent],
   templateUrl: './optimization-dialog.component.html',
   styleUrl: './optimization-dialog.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +44,17 @@ export class OptimizationDialogComponent {
   protected readonly highlightIds = computed<ReadonlySet<string>>(
     () => new Set(this.movedFurniture().map((move) => move.furnitureId)),
   );
+  protected readonly comparisonMode = signal<'2d' | '3d'>('2d');
+  protected readonly comparisonScene = signal<'original' | string>('original');
+  protected readonly comparisonPlan = computed<PlanDocument | null>(() => {
+    const scene = this.comparisonScene();
+    if (scene === 'original') {
+      return this.originalPlan();
+    }
+    const alternative =
+      this.store.alternatives().find((item) => item.id === scene) ?? this.selectedAlternative();
+    return alternative?.proposedSnapshot ?? null;
+  });
   protected readonly furnitureLabels = computed(() => {
     const labels = new Map<string, string>();
     for (const item of this.originalPlan()?.furniture ?? []) {
@@ -134,10 +147,14 @@ export class OptimizationDialogComponent {
   });
 
   constructor() {
+    let wasOpen = false;
     effect(() => {
-      if (this.store.isOpen()) {
+      const isOpen = this.store.isOpen();
+      if (isOpen && !wasOpen) {
+        this.resetComparison();
         queueMicrotask(() => this.dialogRoot()?.nativeElement.focus());
       }
+      wasOpen = isOpen;
     });
   }
 
@@ -145,43 +162,69 @@ export class OptimizationDialogComponent {
   protected onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && this.store.isOpen() && !this.store.isRunning()) {
       event.preventDefault();
+      this.resetComparison();
       this.store.close();
     }
   }
 
   protected open(): void {
+    this.resetComparison();
     this.store.open();
   }
 
   protected close(): void {
+    this.resetComparison();
     this.store.close();
   }
 
   protected start(): void {
+    this.resetComparison();
     this.store.start();
   }
 
   protected cancel(): void {
+    this.resetComparison();
     this.store.cancel();
   }
 
   protected retryPolling(): void {
+    this.resetComparison();
     this.store.retryPolling();
   }
 
   protected startNew(): void {
+    this.resetComparison();
     this.store.startNew();
   }
 
   protected selectAlternative(alternative: AlternativeDto): void {
     this.store.selectAlternative(alternative.id);
+    if (this.comparisonMode() === '3d') {
+      this.comparisonScene.set(alternative.id);
+    }
+  }
+
+  protected setComparisonMode(mode: '2d' | '3d'): void {
+    this.comparisonMode.set(mode);
+    if (mode === '3d') {
+      this.comparisonScene.set(this.store.selectedAlternativeId() ?? 'original');
+    }
+  }
+
+  protected setComparisonScene(scene: 'original' | string): void {
+    if (scene !== 'original') {
+      this.store.selectAlternative(scene);
+    }
+    this.comparisonScene.set(scene);
   }
 
   protected accept(): void {
+    this.resetComparison();
     this.store.acceptSelected();
   }
 
   protected acceptAlternative(alternative: AlternativeDto): void {
+    this.resetComparison();
     this.store.acceptAlternative(alternative.id);
   }
 
@@ -260,5 +303,10 @@ export class OptimizationDialogComponent {
 
   protected scoreWidth(row: ScoreRow): string {
     return `${Math.max(0, Math.min(100, row.component.raw))}%`;
+  }
+
+  private resetComparison(): void {
+    this.comparisonMode.set('2d');
+    this.comparisonScene.set('original');
   }
 }

@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-11-26T14:57:36.860631+00:00",
+  "source_database": "spacemind",
+  "dump_file": "backups/spacemind_dev_clean_20261126T155707Z.dump",
+  "dump_format": "PostgreSQL custom (gzip)",
+  "dump_bytes": 52353,
+  "dump_sha256": "a609d625c574cdbc4dcae928a8c4e5c727fba71487dc03142ce7551c6fabdd8e",
+  "pg_restore_list": "OK",
+  "restore_verification": {
+    "temporary_database": "spacemind_m1_clean_verify",
+    "restored": true,
+    "projects": 1,
+    "plans": 2,
+    "plan_versions": 4,
+    "rooms": 28,
+    "walls": 40,
+    "openings": 66,
+    "furniture_instances": 124,
+    "redistributions": 0,
+    "alternatives": 0,
+    "jobs": 0,
+    "furniture_catalog": 26,
+    "orphan_plans": 0
+  },
+  "deleted_records": 0
+}

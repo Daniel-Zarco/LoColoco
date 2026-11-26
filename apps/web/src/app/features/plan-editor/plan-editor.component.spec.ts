@@ -134,7 +134,7 @@ describe('PlanEditorComponent', () => {
   });
 
   it('states clearly that changes are local and unsaved', () => {
-    expect(query('.connection-badge').textContent).toContain('Demo local');
+    expect(query('.connection-badge').getAttribute('aria-label')).toContain('demo local');
     expect(query('.save-state').textContent).toContain('Demo local');
     expect(query('.canvas-heading').textContent).toContain('Vivienda de prueba');
 
@@ -161,7 +161,7 @@ describe('PlanEditorComponent', () => {
   it('keeps generation disabled in demo mode and opens the accessible dialog', () => {
     store.selectRoom('room_living');
     fixture.detectChanges();
-    const generate = buttonByText('Generar distribuciones');
+    const generate = buttonByText('Optimizar distribución');
     expect(generate.disabled).toBe(true);
 
     TestBed.inject(OptimizationStore).open();

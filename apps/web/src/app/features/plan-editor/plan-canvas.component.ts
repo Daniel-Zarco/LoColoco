@@ -4,9 +4,11 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { ElementRef } from '@angular/core';
@@ -20,6 +22,7 @@ import {
   MIN_ZOOM,
   openingCenter,
   roomBounds,
+  wallFrame,
 } from './plan-geometry';
 import type { Bounds, Furniture, Opening, Room, RotationDeg, Wall } from './plan.models';
 import { PlanEditorStore } from './plan-editor.store';
@@ -56,6 +59,13 @@ interface WallView {
   y2: number;
 }
 
+interface OpeningLeaf {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
 interface OpeningView {
   opening: Opening;
   wall: Wall;
@@ -63,8 +73,7 @@ interface OpeningView {
   y: number;
   angleDeg: number;
   thicknessMm: number;
-  leafX: number;
-  leafDirection: number;
+  leaf: OpeningLeaf | null;
 }
 
 interface FurnitureView {
@@ -131,6 +140,11 @@ export class PlanCanvasComponent {
   readonly zoomPercent = computed(() => `${Math.round(this.zoom() * 100)} %`);
 
   constructor() {
+    effect(() => {
+      this.store.documentEpoch();
+      untracked(() => this.resetViewportState());
+    });
+
     afterNextRender(() => {
       const shell = this.canvasShellRef().nativeElement;
       const toolbar = this.toolbarRef().nativeElement;
@@ -146,6 +160,16 @@ export class PlanCanvasComponent {
     });
   }
 
+  private resetViewportState(): void {
+    this.zoom.set(1);
+    this.pan.set({ x: 0, y: 0 });
+    this.activePointers.clear();
+    this.panState = null;
+    this.dragState = null;
+    this.pinchState = null;
+    this.suppressClick = false;
+  }
+
   protected readonly baseView = computed<ViewBox>(() => {
     const bounds = this.store.bounds();
     if (bounds === null) {
@@ -159,7 +183,7 @@ export class PlanCanvasComponent {
       bounds,
       size,
       this.safeTop(),
-      Math.max(this.toolbarReserve() + (this.optimization.canStart() ? 0 : 54), this.safeBottom()),
+      Math.max(this.toolbarReserve(), this.safeBottom()),
     );
   });
 
@@ -234,9 +258,7 @@ export class PlanCanvasComponent {
           y: center.y,
           angleDeg: center.angleDeg,
           thicknessMm: wall.thicknessMm,
-          leafX:
-            opening.swing?.hinge === 'end' ? opening.offsetMm + opening.widthMm : opening.offsetMm,
-          leafDirection: opening.swing?.hinge === 'end' ? -1 : 1,
+          leaf: openingLeaf(wall, opening, plan.rooms),
         };
       }),
     );
@@ -274,10 +296,6 @@ export class PlanCanvasComponent {
 
   protected toggleSelectedLock(): void {
     this.store.toggleLock();
-  }
-
-  protected openOptimization(): void {
-    this.optimization.open();
   }
 
   zoomIn(): void {
@@ -402,6 +420,7 @@ export class PlanCanvasComponent {
     if (this.panState?.pointerId === event.pointerId) {
       this.panState = null;
     }
+    this.suppressClick = false;
     this.releasePointer(event.pointerId);
   }
 
@@ -521,7 +540,11 @@ export class PlanCanvasComponent {
     return `room-${type}`;
   }
 
-  protected openingClass(kind: string): string {
+  protected openingClass(opening: Opening): string {
+    const kind =
+      opening.kind === 'door' && (opening.swing === undefined || opening.swing === null)
+        ? 'passage'
+        : opening.kind;
     return `opening-${kind}`;
   }
 
@@ -830,4 +853,42 @@ function segmentIntersectsRect(
     }
   }
   return true;
+}
+
+function openingLeaf(wall: Wall, opening: Opening, rooms: Room[]): OpeningLeaf | null {
+  if (opening.kind !== 'door' || opening.swing === undefined || opening.swing === null) {
+    return null;
+  }
+  const width = opening.widthMm;
+  const hingeAtEnd = opening.swing.hinge === 'end';
+  const hingeX = (hingeAtEnd ? 1 : -1) * (width / 2);
+  const towardOpening = hingeAtEnd ? -1 : 1;
+  const angle = (clamp(opening.swing.angleDeg ?? 90, 0, 180) * Math.PI) / 180;
+  const side = swingSideSign(wall, opening, rooms);
+  return {
+    x1: hingeX,
+    y1: 0,
+    x2: hingeX + towardOpening * width * Math.cos(angle),
+    y2: side * width * Math.sin(angle),
+  };
+}
+
+function swingSideSign(wall: Wall, opening: Opening, rooms: Room[]): number {
+  const interior = interiorSideSign(wall, opening.roomId, rooms);
+  return opening.swing?.side === 'exterior' ? -interior : interior;
+}
+
+function interiorSideSign(wall: Wall, roomId: string | null | undefined, rooms: Room[]): number {
+  const room =
+    roomId === null || roomId === undefined ? undefined : rooms.find((item) => item.id === roomId);
+  if (room === undefined) {
+    return 1;
+  }
+  const bounds = roomBounds(room);
+  const centerX = (bounds.minX + bounds.maxX) / 2;
+  const centerY = (bounds.minY + bounds.maxY) / 2;
+  const frame = wallFrame(wall);
+  const dot =
+    (centerX - wall.startMm[0]) * -frame.unitY + (centerY - wall.startMm[1]) * frame.unitX;
+  return dot >= 0 ? 1 : -1;
 }
