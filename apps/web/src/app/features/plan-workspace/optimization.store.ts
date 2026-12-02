@@ -19,6 +19,7 @@ export type OptimizationPhase =
   | 'polling'
   | 'cancelling'
   | 'results'
+  | 'timeout'
   | 'infeasible'
   | 'failed'
   | 'cancelled'
@@ -38,7 +39,7 @@ const DEFAULT_OPTIONS: OptimizationOptions = {
   alternatives: 3,
   mode: 'redistribute',
   minDiversityMm: 300,
-  maxSolveSeconds: 90,
+  maxSolveSeconds: 60,
   minAisleMm: 600,
   doorClearanceMm: 800,
   seed: 42,
@@ -186,7 +187,7 @@ export class OptimizationStore {
   setMaxSolveSeconds(value: number): void {
     this.options.update((options) => ({
       ...options,
-      maxSolveSeconds: clamp(Math.round(value || DEFAULT_OPTIONS.maxSolveSeconds), 10, 120),
+      maxSolveSeconds: clamp(Math.round(value || DEFAULT_OPTIONS.maxSolveSeconds), 10, 60),
     }));
   }
 
@@ -434,10 +435,13 @@ export class OptimizationStore {
 
   private loadResults(next: RedistributionStateDto): void {
     if (next.resultStatus === 'infeasible') {
-      this.phase.set('infeasible');
+      const timedOut = next.errorCode === 'TIMEOUT';
+      this.phase.set(timedOut ? 'timeout' : 'infeasible');
       this.diagnostics.set(this.extractDiagnostics(next.errorDetail, next.errorCode));
       this.message.set(
-        'No existe una distribución válida con las restricciones actuales. Revisa el diagnóstico.',
+        timedOut
+          ? messageForError('TIMEOUT')
+          : 'No existe una distribución válida con las restricciones actuales. Revisa el diagnóstico.',
       );
       return;
     }

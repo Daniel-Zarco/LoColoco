@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "0.1.0",
+  "catalogVersion": "2026.10",
+  "units": "mm",
+  "coordinateSystem": {
+    "origin": "top-left",
+    "xAxis": "right",
+    "yAxis": "down",
+    "rotation": "clockwise"
+  },
+  "id": "plan_case_clearance_overlap",
+  "name": "Caso: clearance de dos sillas solapado sin solape de huellas",
+  "rooms": [
+    {
+      "id": "room_test",
+      "name": "Salón",
+      "type": "living_room",
+      "polygonMm": [
+        [
+          0,
+          0
+        ],
+        [
+          4000,
+          0
+        ],
+        [
+          4000,
+          3000
+        ],
+        [
+          0,
+          3000
+        ]
+      ],
+      "ceilingHeightMm": 2600
+    }
+  ],
+  "walls": [
+    {
+      "id": "wall_south",
+      "startMm": [
+        0,
+        3000
+      ],
+      "endMm": [
+        4000,
+        3000
+      ],
+      "thicknessMm": 200,
+      "heightMm": 2600,
+      "openings": [
+        {
+          "id": "door",
+          "kind": "door",
+          "offsetMm": 1500,
+          "widthMm": 900,
+          "heightMm": 2100,
+          "roomId": "room_test",
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        }
+      ]
+    }
+  ],
+  "furniture": [
+    {
+      "id": "f_chair_1",
+      "catalogId": "chair",
+      "roomId": "room_test",
+      "label": "f_chair_1",
+      "pose": {
+        "centerMm": [
+          1000,
+          1000
+        ],
+        "widthMm": 450,
+        "depthMm": 450,
+        "rotationDeg": 0
+      },
+      "heightMm": 900,
+      "locked": false
+    },
+    {
+      "id": "f_chair_2",
+      "catalogId": "chair",
+      "roomId": "room_test",
+      "label": "f_chair_2",
+      "pose": {
+        "centerMm": [
+          1000,
+          1800
+        ],
+        "widthMm": 450,
+        "depthMm": 450,
+        "rotationDeg": 180
+      },
+      "heightMm": 900,
+      "locked": false
+    }
+  ]
+}

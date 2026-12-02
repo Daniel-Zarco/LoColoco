@@ -1,0 +1,157 @@
+{
+  "schemaVersion": "0.1.0",
+  "catalogVersion": "2026.10",
+  "units": "mm",
+  "coordinateSystem": {
+    "origin": "top-left",
+    "xAxis": "right",
+    "yAxis": "down",
+    "rotation": "clockwise"
+  },
+  "id": "plan_case_door_shared",
+  "name": "Caso: puerta compartida protegida solo en un lado",
+  "rooms": [
+    {
+      "id": "room_a",
+      "name": "Salón",
+      "type": "living_room",
+      "polygonMm": [
+        [
+          0,
+          0
+        ],
+        [
+          4000,
+          0
+        ],
+        [
+          4000,
+          3000
+        ],
+        [
+          0,
+          3000
+        ]
+      ],
+      "ceilingHeightMm": 2600
+    },
+    {
+      "id": "room_b",
+      "name": "Dormitorio",
+      "type": "bedroom",
+      "polygonMm": [
+        [
+          4000,
+          0
+        ],
+        [
+          8000,
+          0
+        ],
+        [
+          8000,
+          3000
+        ],
+        [
+          4000,
+          3000
+        ]
+      ],
+      "ceilingHeightMm": 2600
+    }
+  ],
+  "walls": [
+    {
+      "id": "wall_shared",
+      "startMm": [
+        4000,
+        0
+      ],
+      "endMm": [
+        4000,
+        3000
+      ],
+      "thicknessMm": 100,
+      "heightMm": 2600,
+      "openings": [
+        {
+          "id": "door_shared",
+          "kind": "door",
+          "offsetMm": 1000,
+          "widthMm": 900,
+          "heightMm": 2100,
+          "roomId": "room_a",
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "wall_b_south",
+      "startMm": [
+        4000,
+        3000
+      ],
+      "endMm": [
+        8000,
+        3000
+      ],
+      "thicknessMm": 200,
+      "heightMm": 2600,
+      "openings": [
+        {
+          "id": "door_b",
+          "kind": "door",
+          "offsetMm": 1000,
+          "widthMm": 900,
+          "heightMm": 2100,
+          "roomId": "room_b",
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        }
+      ]
+    }
+  ],
+  "furniture": [
+    {
+      "id": "f_chair_a",
+      "catalogId": "chair",
+      "roomId": "room_a",
+      "label": "f_chair_a",
+      "pose": {
+        "centerMm": [
+          1000,
+          1000
+        ],
+        "widthMm": 450,
+        "depthMm": 450,
+        "rotationDeg": 0
+      },
+      "heightMm": 900,
+      "locked": false
+    },
+    {
+      "id": "f_wardrobe_b",
+      "catalogId": "wardrobe_1p",
+      "roomId": "room_b",
+      "label": "f_wardrobe_b",
+      "pose": {
+        "centerMm": [
+          4300,
+          1450
+        ],
+        "widthMm": 1000,
+        "depthMm": 600,
+        "rotationDeg": 90
+      },
+      "heightMm": 2200,
+      "locked": false
+    }
+  ]
+}

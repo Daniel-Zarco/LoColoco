@@ -36,12 +36,18 @@ class ProjectRepository:
     def __init__(self, session: Session) -> None:
         self.session = session
 
-    def create(self, name: str, description: str | None = None) -> ProjectEntity:
+    def create(
+        self,
+        name: str,
+        description: str | None = None,
+        owner_id: UUID | None = None,
+    ) -> ProjectEntity:
         now = _now()
         project = Project(
             id=uuid7(),
             name=name.strip(),
             description=description,
+            owner_id=owner_id,
             created_at=now,
             updated_at=now,
         )
@@ -55,9 +61,26 @@ class ProjectRepository:
             return None
         return ProjectEntity.model_validate(project)
 
-    def list(self) -> list[ProjectEntity]:
+    def get_for_owner(self, project_id: UUID, owner_id: UUID) -> ProjectEntity | None:
+        project = self.session.execute(
+            select(Project).where(Project.id == project_id, Project.owner_id == owner_id)
+        ).scalar_one_or_none()
+        return ProjectEntity.model_validate(project) if project is not None else None
+
+    def list_all(self) -> list[ProjectEntity]:
         projects = self.session.execute(select(Project).order_by(Project.created_at)).scalars()
         return [ProjectEntity.model_validate(project) for project in projects]
+
+    def list_for_owner(self, owner_id: UUID) -> list[ProjectEntity]:
+        projects = self.session.execute(
+            select(Project).where(Project.owner_id == owner_id).order_by(Project.created_at)
+        ).scalars()
+        return [ProjectEntity.model_validate(project) for project in projects]
+
+    def find_template(self) -> Project | None:
+        return self.session.execute(
+            select(Project).where(Project.owner_id.is_(None)).order_by(Project.created_at).limit(1)
+        ).scalar_one_or_none()
 
 
 class CatalogRepository:

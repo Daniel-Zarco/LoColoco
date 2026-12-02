@@ -150,7 +150,7 @@ def test_scoring_uses_fixed_weights_and_returns_breakdown(
         + score.visual_balance * weights.visual_balance,
         1,
     )
-    assert "CLEARANCE_BLOCKED" in score.soft_violation_codes
+    assert score.soft_violation_codes == []
 
 
 def test_solver_generates_valid_deterministic_alternatives(

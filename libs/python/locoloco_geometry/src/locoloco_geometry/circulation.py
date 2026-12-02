@@ -1,13 +1,13 @@
 import math
-from collections import deque
 from dataclasses import dataclass
 
+import numpy as np
+import shapely
 from shapely.geometry import MultiPolygon, Point, Polygon
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
 from locoloco_geometry.models import GeometryConfig
-from locoloco_geometry.shapes import cell_box
 
 
 @dataclass(frozen=True)
@@ -22,57 +22,94 @@ class CirculationMetrics:
     door_access_missing: bool
 
 
-def _neighbors(row: int, col: int, rows: int, cols: int) -> list[tuple[int, int]]:
-    result: list[tuple[int, int]] = []
-    if row > 0:
-        result.append((row - 1, col))
-    if row + 1 < rows:
-        result.append((row + 1, col))
-    if col > 0:
-        result.append((row, col - 1))
-    if col + 1 < cols:
-        result.append((row, col + 1))
-    return result
+def _shift_or(mask: np.ndarray) -> np.ndarray:
+    """Return the 4-neighbour dilation of a boolean grid."""
+
+    expanded = np.zeros_like(mask)
+    expanded[1:, :] |= mask[:-1, :]
+    expanded[:-1, :] |= mask[1:, :]
+    expanded[:, 1:] |= mask[:, :-1]
+    expanded[:, :-1] |= mask[:, 1:]
+    return expanded
+
+
+def _distance_from_blocked(blocked: np.ndarray) -> np.ndarray:
+    distance = np.full(blocked.shape, -1, dtype=np.int32)
+    distance[blocked] = 0
+    current = blocked.copy()
+    level = 0
+    while current.any():
+        level += 1
+        newly = _shift_or(current) & (distance < 0)
+        if not newly.any():
+            break
+        distance[newly] = level
+        current = newly
+    return distance
 
 
 def _connected_cells(
-    passable: list[list[bool]],
+    passable: np.ndarray,
     target: tuple[int, int],
     rows: int,
     cols: int,
 ) -> set[tuple[int, int]]:
-    if not passable[target[0]][target[1]]:
+    del rows, cols
+    if not passable[target[0], target[1]]:
         return set()
-    visited = {target}
-    queue = deque([target])
-    while queue:
-        row, col = queue.popleft()
-        for next_row, next_col in _neighbors(row, col, rows, cols):
-            next_cell = (next_row, next_col)
-            if passable[next_row][next_col] and next_cell not in visited:
-                visited.add(next_cell)
-                queue.append(next_cell)
-    return visited
+    visited = np.zeros_like(passable, dtype=bool)
+    visited[target] = True
+    current = visited.copy()
+    while current.any():
+        newly = _shift_or(current) & passable & ~visited
+        if not newly.any():
+            break
+        visited |= newly
+        current = newly
+    return {(int(row), int(col)) for row, col in np.argwhere(visited).tolist()}
 
 
 def _nearest_cell(
-    candidates: set[tuple[int, int]],
+    candidates: np.ndarray,
     anchor: Point,
     x0: float,
     y0: float,
     resolution: int,
 ) -> tuple[int, int] | None:
-    if not candidates:
+    if candidates.size == 0:
         return None
-    return min(
-        candidates,
-        key=lambda cell: (
-            (x0 + (cell[1] + 0.5) * resolution - anchor.x) ** 2
-            + (y0 + (cell[0] + 0.5) * resolution - anchor.y) ** 2,
-            cell[0],
-            cell[1],
-        ),
-    )
+    columns = candidates[:, 1]
+    rows = candidates[:, 0]
+    distances = (x0 + (columns + 0.5) * resolution - anchor.x) ** 2 + (
+        y0 + (rows + 0.5) * resolution - anchor.y
+    ) ** 2
+    # Match the previous deterministic tie-break: nearest, then row, then col.
+    order = np.lexsort((columns, rows, distances))
+    selected = candidates[order[0]]
+    return int(selected[0]), int(selected[1])
+
+
+def _cell_boxes(
+    x0: float,
+    y0: float,
+    rows: int,
+    cols: int,
+    resolution: int,
+) -> np.ndarray:
+    xs = x0 + np.arange(cols, dtype=float) * resolution
+    ys = y0 + np.arange(rows, dtype=float) * resolution
+    xmin, ymin = np.meshgrid(xs, ys)
+    return shapely.box(xmin, ymin, xmin + resolution, ymin + resolution)
+
+
+def _covered_cells(
+    zone: BaseGeometry, cells: np.ndarray, x0: float, y0: float, resolution: int
+) -> np.ndarray:
+    if cells.size == 0:
+        return np.zeros(0, dtype=bool)
+    xs = x0 + (cells[:, 1] + 0.5) * resolution
+    ys = y0 + (cells[:, 0] + 0.5) * resolution
+    return np.asarray(shapely.covers(zone, shapely.points(xs, ys)), dtype=bool)
 
 
 def evaluate_circulation(
@@ -90,71 +127,31 @@ def evaluate_circulation(
     cols = math.ceil((maxx - minx) / resolution) + 2 * border
     rows = math.ceil((maxy - miny) / resolution) + 2 * border
 
-    inside = [[False for _ in range(cols)] for _ in range(rows)]
-    blocked = [[False for _ in range(cols)] for _ in range(rows)]
-    for row in range(rows):
-        for col in range(cols):
-            cell = cell_box(
-                x0 + col * resolution,
-                y0 + row * resolution,
-                resolution,
-            )
-            covered = room.covers(cell)
-            inside[row][col] = covered
-            blocked[row][col] = not covered
+    # Vectorised grid construction: one Shapely call per room instead of one
+    # Python/Shapely call per cell. This is the hot path under 0.1 CPU.
+    boxes = _cell_boxes(x0, y0, rows, cols, resolution)
+    inside = shapely.covers(room, boxes)
+    blocked = ~inside
 
     for obstacle in obstacles:
         if not room.intersects(obstacle):
             continue
         obstacle_minx, obstacle_miny, obstacle_maxx, obstacle_maxy = obstacle.bounds
         start_col = max(0, math.floor((obstacle_minx - x0) / resolution) - 1)
-        end_col = min(
-            cols - 1,
-            math.ceil((obstacle_maxx - x0) / resolution) + 1,
-        )
+        end_col = min(cols - 1, math.ceil((obstacle_maxx - x0) / resolution) + 1)
         start_row = max(0, math.floor((obstacle_miny - y0) / resolution) - 1)
-        end_row = min(
-            rows - 1,
-            math.ceil((obstacle_maxy - y0) / resolution) + 1,
-        )
-        for row in range(start_row, end_row + 1):
-            for col in range(start_col, end_col + 1):
-                if not inside[row][col]:
-                    continue
-                cell = cell_box(
-                    x0 + col * resolution,
-                    y0 + row * resolution,
-                    resolution,
-                )
-                if obstacle.intersection(cell).area > 0:
-                    blocked[row][col] = True
+        end_row = min(rows - 1, math.ceil((obstacle_maxy - y0) / resolution) + 1)
+        window = boxes[start_row : end_row + 1, start_col : end_col + 1]
+        hits = shapely.area(shapely.intersection(obstacle, window)) > 0
+        blocked[start_row : end_row + 1, start_col : end_col + 1] |= hits
 
-    distance = [[-1 for _ in range(cols)] for _ in range(rows)]
-    queue: deque[tuple[int, int]] = deque()
-    for row in range(rows):
-        for col in range(cols):
-            if blocked[row][col]:
-                distance[row][col] = 0
-                queue.append((row, col))
-    while queue:
-        row, col = queue.popleft()
-        for next_row, next_col in _neighbors(row, col, rows, cols):
-            if distance[next_row][next_col] == -1:
-                distance[next_row][next_col] = distance[row][col] + 1
-                queue.append((next_row, next_col))
+    distance = _distance_from_blocked(blocked)
 
-    free = [
-        [inside[row][col] and not blocked[row][col] for col in range(cols)] for row in range(rows)
-    ]
-    passable = [
-        [free[row][col] and distance[row][col] >= radius_cells for col in range(cols)]
-        for row in range(rows)
-    ]
+    free = inside & ~blocked
+    passable = free & (distance >= radius_cells)
 
-    free_cells = {(row, col) for row in range(rows) for col in range(cols) if free[row][col]}
-    passable_cells = {
-        (row, col) for row in range(rows) for col in range(cols) if passable[row][col]
-    }
+    free_cells = np.argwhere(free)
+    passable_cells = np.argwhere(passable)
 
     centroid = room.centroid
     free_target = _nearest_cell(free_cells, centroid, x0, y0, resolution)
@@ -170,17 +167,8 @@ def evaluate_circulation(
 
     door_sources: list[set[tuple[int, int]]] = []
     for zone in door_zones:
-        sources = {
-            (row, col)
-            for row, col in free_cells
-            if zone.covers(
-                Point(
-                    x0 + (col + 0.5) * resolution,
-                    y0 + (row + 0.5) * resolution,
-                )
-            )
-        }
-        door_sources.append(sources)
+        covered = _covered_cells(zone, free_cells, x0, y0, resolution)
+        door_sources.append({(int(row), int(col)) for row, col in free_cells[covered].tolist()})
 
     no_doors = len(door_zones) == 0
     reachable_doors = sum(
@@ -210,7 +198,7 @@ def evaluate_circulation(
     connected = bool(door_sources) and min_aisle_sources_ok
     min_aisle_ok = connected and geometric_aisle_ok
 
-    passable_area = len(passable_cells) * resolution * resolution
+    passable_area = int(np.count_nonzero(passable)) * resolution * resolution
     passable_ratio = passable_area / room.area if room.area > 0 else 0.0
 
     return CirculationMetrics(

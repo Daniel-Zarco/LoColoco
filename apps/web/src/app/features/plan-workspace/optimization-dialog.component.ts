@@ -91,6 +91,7 @@ export class OptimizationDialogComponent {
   protected readonly showResults = computed(
     () =>
       this.store.phase() === 'results' ||
+      this.store.phase() === 'timeout' ||
       this.store.phase() === 'infeasible' ||
       this.store.phase() === 'failed' ||
       this.store.phase() === 'cancelled',
@@ -117,15 +118,18 @@ export class OptimizationDialogComponent {
   protected readonly resultSummary = computed(() => {
     const count = this.store.alternatives().length;
     const alternatives = count === 1 ? '1 alternativa' : `${count} alternativas`;
-    const status = this.store.state()?.resultStatus;
+    const state = this.store.state();
+    const status = state?.resultStatus;
     const label =
-      status === 'complete'
-        ? 'completado'
-        : status === 'partial'
-          ? 'parcial'
-          : status === 'infeasible'
-            ? 'sin propuestas'
-            : 'sin resultado';
+      state?.errorCode === 'TIMEOUT'
+        ? 'tiempo agotado'
+        : status === 'complete'
+          ? 'completado'
+          : status === 'partial'
+            ? 'parcial'
+            : status === 'infeasible'
+              ? 'sin propuestas'
+              : 'sin resultado';
     return `${alternatives} · ${label}`;
   });
   protected readonly jobSummary = computed(() => {
@@ -136,7 +140,9 @@ export class OptimizationDialogComponent {
         : state?.status === 'running'
           ? 'En curso'
           : state?.status === 'succeeded'
-            ? 'Completado'
+            ? state.errorCode === 'TIMEOUT'
+              ? 'Tiempo agotado'
+              : 'Completado'
             : state?.status === 'cancelled'
               ? 'Cancelado'
               : state?.status === 'failed'

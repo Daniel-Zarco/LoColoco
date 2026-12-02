@@ -386,6 +386,7 @@ Fuera del alcance de P7:
 - 3D Fase 3: [`docs/3D-PHASE3.md`](docs/3D-PHASE3.md).
 - 3D Fase 4: [`docs/3D-PHASE4.md`](docs/3D-PHASE4.md).
 - Auditoría M1: [`docs/M1-AUDIT.md`](docs/M1-AUDIT.md).
+- Despliegue público gratuito: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 - Vivienda de referencia: [`docs/HOME-EXAMPLE.md`](docs/HOME-EXAMPLE.md).
 - Vivienda moderna de ejemplo: [`docs/MODERN-HOME.md`](docs/MODERN-HOME.md).
 - Intercambio entre habitaciones: [`docs/SWAP-BEHAVIOR.md`](docs/SWAP-BEHAVIOR.md).

@@ -1,0 +1,72 @@
+# Render Free: one web service running the FastAPI API and the solver worker.
+# PostgreSQL is external (Neon Free). Render provides HTTPS and the public URL.
+#
+# Deploy from the Render dashboard (Blueprint) after setting the three secret
+# variables marked `sync: false`. Do not put real secrets in this file.
+services:
+  - type: web
+    name: locoloco
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./infra/docker/python.Dockerfile
+    dockerContext: .
+    dockerCommand: sh /app/scripts/render_start.sh
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: LOCOLOCO_ENVIRONMENT
+        value: production
+      - key: LOCOLOCO_CATALOG_PATH
+        value: data/catalog/furniture-catalog.json
+      - key: LOCOLOCO_MAX_ROOMS_PER_PLAN
+        value: "10"
+      - key: LOCOLOCO_MAX_FURNITURE_PER_PLAN
+        value: "50"
+      - key: LOCOLOCO_MIN_DIVERSITY_MM
+        value: "300"
+      - key: LOCOLOCO_DEFAULT_SOLVE_SECONDS
+        value: "60"
+      - key: LOCOLOCO_MAX_SOLVE_SECONDS
+        value: "60"
+      - key: LOCOLOCO_POLL_AFTER_MS
+        value: "1000"
+      - key: LOCOLOCO_CANDIDATE_LIMIT_PER_ITEM
+        value: "30"
+      - key: LOCOLOCO_CANDIDATE_LIMIT_TOTAL
+        value: "600"
+      - key: LOCOLOCO_DEMO_MODE
+        value: "true"
+      - key: LOCOLOCO_DEMO_SESSION_HEADER
+        value: X-Demo-Session
+      - key: LOCOLOCO_DEMO_MAX_ACTIVE_JOBS
+        value: "1"
+      - key: LOCOLOCO_DEMO_GLOBAL_QUEUE_LIMIT
+        value: "2"
+      - key: LOCOLOCO_DEMO_JOBS_PER_HOUR
+        value: "20"
+      - key: LOCOLOCO_DEMO_MAX_SESSIONS
+        value: "200"
+      - key: LOCOLOCO_DEMO_CLEANUP_TTL_HOURS
+        value: "24"
+      - key: LOCOLOCO_DEMO_CLEANUP_INTERVAL_SECONDS
+        value: "3600"
+      - key: LOCOLOCO_WORKER_POLL_SECONDS
+        value: "1"
+      - key: LOCOLOCO_WORKER_LOCK_TIMEOUT_SECONDS
+        value: "30"
+      - key: LOCOLOCO_WORKER_HEARTBEAT_SECONDS
+        value: "5"
+      - key: LOCOLOCO_WORKER_BACKOFF_SECONDS
+        value: "5"
+      - key: LOCOLOCO_WORKER_MAX_ATTEMPTS
+        value: "2"
+      - key: LOCOLOCO_WORKER_HARD_TIMEOUT_MARGIN_SECONDS
+        value: "20"
+      # Set these in the Render dashboard; they are not stored in Git.
+      - key: LOCOLOCO_DATABASE_URL
+        sync: false
+      - key: LOCOLOCO_CORS_ORIGINS
+        sync: false
+      - key: LOCOLOCO_DEMO_ADMIN_TOKEN
+        sync: false

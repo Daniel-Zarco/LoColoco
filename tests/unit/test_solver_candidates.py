@@ -336,9 +336,12 @@ def test_missing_room_and_empty_scope_are_reported(
         CandidateOptions(room_ids=["room_hall"]),
     )
     assert empty.candidates == []
-    assert empty.ready_for_solver is True
+    assert empty.ready_for_solver is False
     assert empty.stats.selected_items == 0
-    assert any(diagnostic.code == "NO_ITEMS_IN_SCOPE" for diagnostic in empty.diagnostics)
+    assert any(
+        diagnostic.code == "NO_ITEMS_IN_SCOPE" and diagnostic.severity == "hard"
+        for diagnostic in empty.diagnostics
+    )
 
 
 def test_item_without_candidates_is_diagnosed(
@@ -378,7 +381,11 @@ def test_candidate_quality_records_clearance_conflicts(
     )
 
     assert result.ready_for_solver is True
-    assert result.quality_counts.get("CLEARANCE_BLOCKED", 0) > 0
+    assert (
+        result.rejection_counts.get("USE_SPACE_BLOCKED", 0)
+        + result.rejection_counts.get("USE_SPACE_OVERLAP", 0)
+        > 0
+    )
 
 
 def test_external_fixed_obstacles_are_filtered(

@@ -1,0 +1,597 @@
+{
+  "generated_at": "2026-12-02T09:19:37.518337+00:00",
+  "api": "http://127.0.0.1:8090/api/v1",
+  "stack": "locoloco-e2e",
+  "plans": {
+    "Vivienda moderna": {
+      "plan_id": "01a2360c-60c1-762d-a41a-c120552ac36c",
+      "version_id": "01a2360c-60c1-762e-9704-7a4f15f8fdc4",
+      "furniture": 34,
+      "rooms": [
+        "room_bath_1",
+        "room_bed_1",
+        "room_bed_2",
+        "room_bed_3",
+        "room_hall",
+        "room_kitchen",
+        "room_living"
+      ]
+    },
+    "Vivienda clásica": {
+      "plan_id": "01a2360c-60f4-71a0-ab99-78d521cc54ae",
+      "version_id": "01a2360c-60f4-71a1-bed0-42ac8f4bfa81",
+      "furniture": 28,
+      "rooms": [
+        "room_bath_1",
+        "room_bath_2",
+        "room_bed_1",
+        "room_bed_2",
+        "room_hall",
+        "room_kitchen",
+        "room_living"
+      ]
+    }
+  },
+  "idle": {
+    "locoloco-e2e-web-1": {
+      "cpu_percent": 0.0,
+      "memory_mib": 23.12
+    },
+    "locoloco-e2e-api-1": {
+      "cpu_percent": 0.09,
+      "memory_mib": 95.52
+    },
+    "locoloco-e2e-db-1": {
+      "cpu_percent": 1.78,
+      "memory_mib": 42.89
+    },
+    "locoloco-e2e-worker-1": {
+      "cpu_percent": 0.0,
+      "memory_mib": 104.0
+    }
+  },
+  "jobs": [
+    {
+      "home": "Vivienda moderna",
+      "label": "room-room_bath_1",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_bath_1"
+      ],
+      "alternatives_requested": 2,
+      "max_solve_seconds": 30,
+      "job_id": "01a2360d-7614-7e62-8fc9-cf6c8e64c2e4",
+      "redistribution_id": "01a2360d-7614-7e61-a0d1-50c185434129",
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "queue_until_running_seconds": 1.564,
+      "elapsed_seconds": 4.628,
+      "alternatives": [
+        {
+          "rank": 1,
+          "score": 100.0,
+          "soft": []
+        },
+        {
+          "rank": 2,
+          "score": 100.0,
+          "soft": []
+        }
+      ],
+      "peaks": {
+        "locoloco-e2e-web-1": {
+          "cpu_peak_percent": 0.11,
+          "cpu_p95_percent": 0.11,
+          "memory_peak_mib": 23.41,
+          "samples": 2
+        },
+        "locoloco-e2e-api-1": {
+          "cpu_peak_percent": 8.1,
+          "cpu_p95_percent": 8.1,
+          "memory_peak_mib": 105.3,
+          "samples": 2
+        },
+        "locoloco-e2e-db-1": {
+          "cpu_peak_percent": 1.07,
+          "cpu_p95_percent": 1.07,
+          "memory_peak_mib": 43.92,
+          "samples": 2
+        },
+        "locoloco-e2e-worker-1": {
+          "cpu_peak_percent": 280.11,
+          "cpu_p95_percent": 280.11,
+          "memory_peak_mib": 196.6,
+          "samples": 2
+        }
+      }
+    },
+    {
+      "home": "Vivienda moderna",
+      "label": "room-room_bed_1",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_bed_1"
+      ],
+      "alternatives_requested": 2,
+      "max_solve_seconds": 30,
+      "job_id": "01a2360d-89de-7fcf-aef0-dc0c86ab2de0",
+      "redistribution_id": "01a2360d-89de-7fce-83a6-f7668fdb000e",
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "queue_until_running_seconds": 4.118,
+      "elapsed_seconds": 7.165,
+      "alternatives": [
+        {
+          "rank": 1,
+          "score": 100.0,
+          "soft": []
+        },
+        {
+          "rank": 2,
+          "score": 100.0,
+          "soft": []
+        }
+      ],
+      "peaks": {
+        "locoloco-e2e-web-1": {
+          "cpu_peak_percent": 0.09,
+          "cpu_p95_percent": 0.09,
+          "memory_peak_mib": 23.93,
+          "samples": 3
+        },
+        "locoloco-e2e-api-1": {
+          "cpu_peak_percent": 7.96,
+          "cpu_p95_percent": 7.96,
+          "memory_peak_mib": 96.96,
+          "samples": 3
+        },
+        "locoloco-e2e-db-1": {
+          "cpu_peak_percent": 2.12,
+          "cpu_p95_percent": 2.12,
+          "memory_peak_mib": 44.52,
+          "samples": 3
+        },
+        "locoloco-e2e-worker-1": {
+          "cpu_peak_percent": 305.66,
+          "cpu_p95_percent": 305.66,
+          "memory_peak_mib": 187.1,
+          "samples": 3
+        }
+      }
+    },
+    {
+      "home": "Vivienda moderna",
+      "label": "room-room_bed_2",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_bed_2"
+      ],
+      "alternatives_requested": 2,
+      "max_solve_seconds": 30,
+      "job_id": "01a2360d-a96d-7fed-b72d-aada222dede6",
+      "redistribution_id": "01a2360d-a96d-7fec-9eed-7c8c9449ab8b",
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "queue_until_running_seconds": 4.089,
+      "elapsed_seconds": 7.127,
+      "alternatives": [
+        {
+          "rank": 1,
+          "score": 98.5,
+          "soft": []
+        },
+        {
+          "rank": 2,
+          "score": 94.7,
+          "soft": []
+        }
+      ],
+      "peaks": {
+        "locoloco-e2e-web-1": {
+          "cpu_peak_percent": 1.74,
+          "cpu_p95_percent": 1.74,
+          "memory_peak_mib": 23.89,
+          "samples": 3
+        },
+        "locoloco-e2e-api-1": {
+          "cpu_peak_percent": 0.79,
+          "cpu_p95_percent": 0.79,
+          "memory_peak_mib": 96.59,
+          "samples": 3
+        },
+        "locoloco-e2e-db-1": {
+          "cpu_peak_percent": 1.96,
+          "cpu_p95_percent": 1.96,
+          "memory_peak_mib": 44.6,
+          "samples": 3
+        },
+        "locoloco-e2e-worker-1": {
+          "cpu_peak_percent": 100.02,
+          "cpu_p95_percent": 100.02,
+          "memory_peak_mib": 256.7,
+          "samples": 3
+        }
+      }
+    },
+    {
+      "home": "Vivienda clásica",
+      "label": "room-room_bath_1",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_bath_1"
+      ],
+      "alternatives_requested": 2,
+      "max_solve_seconds": 30,
+      "job_id": "01a2360d-c920-7bc4-806e-4bdf12c31e0a",
+      "redistribution_id": "01a2360d-c920-7bc3-bdd1-91319b09ccdb",
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "queue_until_running_seconds": 4.125,
+      "elapsed_seconds": 6.162,
+      "alternatives": [
+        {
+          "rank": 1,
+          "score": 100.0,
+          "soft": []
+        },
+        {
+          "rank": 2,
+          "score": 100.0,
+          "soft": []
+        }
+      ],
+      "peaks": {
+        "locoloco-e2e-web-1": {
+          "cpu_peak_percent": 0.07,
+          "cpu_p95_percent": 0.07,
+          "memory_peak_mib": 23.74,
+          "samples": 3
+        },
+        "locoloco-e2e-api-1": {
+          "cpu_peak_percent": 8.93,
+          "cpu_p95_percent": 8.93,
+          "memory_peak_mib": 96.85,
+          "samples": 3
+        },
+        "locoloco-e2e-db-1": {
+          "cpu_peak_percent": 0.17,
+          "cpu_p95_percent": 0.17,
+          "memory_peak_mib": 44.77,
+          "samples": 3
+        },
+        "locoloco-e2e-worker-1": {
+          "cpu_peak_percent": 18.68,
+          "cpu_p95_percent": 18.68,
+          "memory_peak_mib": 182.9,
+          "samples": 3
+        }
+      }
+    },
+    {
+      "home": "Vivienda clásica",
+      "label": "room-room_bath_2",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_bath_2"
+      ],
+      "alternatives_requested": 2,
+      "max_solve_seconds": 30,
+      "job_id": "01a2360d-e8cb-7db2-b84e-1495ed34c11e",
+      "redistribution_id": "01a2360d-e8cb-7db1-8af0-5353770d959c",
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "queue_until_running_seconds": 3.085,
+      "elapsed_seconds": 5.14,
+      "alternatives": [
+        {
+          "rank": 1,
+          "score": 96.0,
+          "soft": []
+        },
+        {
+          "rank": 2,
+          "score": 95.9,
+          "soft": []
+        }
+      ],
+      "peaks": {
+        "locoloco-e2e-web-1": {
+          "cpu_peak_percent": 0.15,
+          "cpu_p95_percent": 0.15,
+          "memory_peak_mib": 23.27,
+          "samples": 2
+        },
+        "locoloco-e2e-api-1": {
+          "cpu_peak_percent": 0.99,
+          "cpu_p95_percent": 0.99,
+          "memory_peak_mib": 96.61,
+          "samples": 2
+        },
+        "locoloco-e2e-db-1": {
+          "cpu_peak_percent": 0.41,
+          "cpu_p95_percent": 0.41,
+          "memory_peak_mib": 44.62,
+          "samples": 2
+        },
+        "locoloco-e2e-worker-1": {
+          "cpu_peak_percent": 83.4,
+          "cpu_p95_percent": 83.4,
+          "memory_peak_mib": 165.9,
+          "samples": 2
+        }
+      }
+    },
+    {
+      "home": "Vivienda clásica",
+      "label": "room-room_bed_1",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_bed_1"
+      ],
+      "alternatives_requested": 2,
+      "max_solve_seconds": 30,
+      "job_id": "01a2360d-fd02-72d0-ab60-e8696f893d87",
+      "redistribution_id": "01a2360d-fd02-72cf-9076-c5fbd9f594bb",
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "queue_until_running_seconds": 5.173,
+      "elapsed_seconds": 7.2,
+      "alternatives": [
+        {
+          "rank": 1,
+          "score": 100.0,
+          "soft": []
+        },
+        {
+          "rank": 2,
+          "score": 100.0,
+          "soft": []
+        }
+      ],
+      "peaks": {
+        "locoloco-e2e-web-1": {
+          "cpu_peak_percent": 0.16,
+          "cpu_p95_percent": 0.16,
+          "memory_peak_mib": 23.55,
+          "samples": 3
+        },
+        "locoloco-e2e-api-1": {
+          "cpu_peak_percent": 1.66,
+          "cpu_p95_percent": 1.66,
+          "memory_peak_mib": 96.63,
+          "samples": 3
+        },
+        "locoloco-e2e-db-1": {
+          "cpu_peak_percent": 2.71,
+          "cpu_p95_percent": 2.71,
+          "memory_peak_mib": 44.95,
+          "samples": 3
+        },
+        "locoloco-e2e-worker-1": {
+          "cpu_peak_percent": 19.42,
+          "cpu_p95_percent": 19.42,
+          "memory_peak_mib": 185.0,
+          "samples": 3
+        }
+      }
+    },
+    {
+      "home": "clásica",
+      "label": "swap-room_bed_1-room_bed_2",
+      "mode": "swap",
+      "room_ids": [
+        "room_bed_1",
+        "room_bed_2"
+      ],
+      "alternatives_requested": 1,
+      "max_solve_seconds": 90,
+      "job_id": "01a2360e-1c5e-71c2-a19c-c788083b42e4",
+      "redistribution_id": "01a2360e-1c5e-71c1-be8a-4769d1328a9e",
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "queue_until_running_seconds": 4.165,
+      "elapsed_seconds": 6.261,
+      "alternatives": [
+        {
+          "rank": 1,
+          "score": 95.8,
+          "soft": []
+        }
+      ],
+      "peaks": {
+        "locoloco-e2e-web-1": {
+          "cpu_peak_percent": 0.12,
+          "cpu_p95_percent": 0.12,
+          "memory_peak_mib": 23.58,
+          "samples": 3
+        },
+        "locoloco-e2e-api-1": {
+          "cpu_peak_percent": 0.96,
+          "cpu_p95_percent": 0.96,
+          "memory_peak_mib": 96.89,
+          "samples": 3
+        },
+        "locoloco-e2e-db-1": {
+          "cpu_peak_percent": 2.68,
+          "cpu_p95_percent": 2.68,
+          "memory_peak_mib": 45.36,
+          "samples": 3
+        },
+        "locoloco-e2e-worker-1": {
+          "cpu_peak_percent": 0.0,
+          "cpu_p95_percent": 0.0,
+          "memory_peak_mib": 166.0,
+          "samples": 3
+        }
+      }
+    },
+    {
+      "home": "moderna",
+      "label": "swap-room_bed_2-room_bed_3",
+      "mode": "swap",
+      "room_ids": [
+        "room_bed_2",
+        "room_bed_3"
+      ],
+      "alternatives_requested": 1,
+      "max_solve_seconds": 90,
+      "job_id": "01a2360e-3bf6-769b-a377-5415d3b88e96",
+      "redistribution_id": "01a2360e-3bf6-769a-9c96-43bf75703489",
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "queue_until_running_seconds": 3.072,
+      "elapsed_seconds": 25.932,
+      "alternatives": [
+        {
+          "rank": 1,
+          "score": 96.6,
+          "soft": []
+        }
+      ],
+      "peaks": {
+        "locoloco-e2e-web-1": {
+          "cpu_peak_percent": 0.12,
+          "cpu_p95_percent": 0.12,
+          "memory_peak_mib": 23.88,
+          "samples": 9
+        },
+        "locoloco-e2e-api-1": {
+          "cpu_peak_percent": 7.48,
+          "cpu_p95_percent": 7.48,
+          "memory_peak_mib": 96.95,
+          "samples": 9
+        },
+        "locoloco-e2e-db-1": {
+          "cpu_peak_percent": 1.98,
+          "cpu_p95_percent": 1.98,
+          "memory_peak_mib": 45.58,
+          "samples": 9
+        },
+        "locoloco-e2e-worker-1": {
+          "cpu_peak_percent": 100.42,
+          "cpu_p95_percent": 100.42,
+          "memory_peak_mib": 295.7,
+          "samples": 9
+        }
+      }
+    }
+  ],
+  "concurrency": {
+    "submitted": 3,
+    "completed": 3,
+    "elapsed_seconds": 14.25,
+    "states": [
+      {
+        "status": "succeeded",
+        "result_status": "complete",
+        "error_code": null
+      },
+      {
+        "status": "succeeded",
+        "result_status": "complete",
+        "error_code": null
+      },
+      {
+        "status": "succeeded",
+        "result_status": "complete",
+        "error_code": null
+      }
+    ],
+    "peaks": {
+      "locoloco-e2e-web-1": {
+        "cpu_peak_percent": 0.17,
+        "cpu_p95_percent": 0.17,
+        "memory_peak_mib": 24.46,
+        "samples": 5
+      },
+      "locoloco-e2e-api-1": {
+        "cpu_peak_percent": 1.43,
+        "cpu_p95_percent": 1.43,
+        "memory_peak_mib": 97.32,
+        "samples": 5
+      },
+      "locoloco-e2e-db-1": {
+        "cpu_peak_percent": 2.13,
+        "cpu_p95_percent": 2.13,
+        "memory_peak_mib": 50.29,
+        "samples": 5
+      },
+      "locoloco-e2e-worker-1": {
+        "cpu_peak_percent": 313.28,
+        "cpu_p95_percent": 313.28,
+        "memory_peak_mib": 232.4,
+        "samples": 5
+      }
+    }
+  },
+  "timeout": {
+    "home": "modern",
+    "label": "timeout-1s",
+    "mode": "redistribute",
+    "room_ids": [
+      "room_living"
+    ],
+    "alternatives_requested": 1,
+    "max_solve_seconds": 1,
+    "job_id": "01a2360e-dac5-7824-b41f-9825bc293c5b",
+    "redistribution_id": "01a2360e-dac5-7823-b4b3-1532ddd7cfd0",
+    "status": "succeeded",
+    "result_status": "infeasible",
+    "error_code": "TIMEOUT",
+    "queue_until_running_seconds": 4.082,
+    "elapsed_seconds": 6.139,
+    "alternatives": [],
+    "peaks": {
+      "locoloco-e2e-web-1": {
+        "cpu_peak_percent": 0.09,
+        "cpu_p95_percent": 0.09,
+        "memory_peak_mib": 23.8,
+        "samples": 3
+      },
+      "locoloco-e2e-api-1": {
+        "cpu_peak_percent": 10.8,
+        "cpu_p95_percent": 10.8,
+        "memory_peak_mib": 110.2,
+        "samples": 3
+      },
+      "locoloco-e2e-db-1": {
+        "cpu_peak_percent": 2.17,
+        "cpu_p95_percent": 2.17,
+        "memory_peak_mib": 49.94,
+        "samples": 3
+      },
+      "locoloco-e2e-worker-1": {
+        "cpu_peak_percent": 10.18,
+        "cpu_p95_percent": 10.18,
+        "memory_peak_mib": 182.0,
+        "samples": 3
+      }
+    }
+  },
+  "idle_after_warm": {
+    "locoloco-e2e-web-1": {
+      "cpu_percent": 0.0,
+      "memory_mib": 23.38
+    },
+    "locoloco-e2e-api-1": {
+      "cpu_percent": 0.21,
+      "memory_mib": 95.52
+    },
+    "locoloco-e2e-db-1": {
+      "cpu_percent": 0.02,
+      "memory_mib": 42.8
+    },
+    "locoloco-e2e-worker-1": {
+      "cpu_percent": 0.0,
+      "memory_mib": 104.0
+    }
+  }
+}

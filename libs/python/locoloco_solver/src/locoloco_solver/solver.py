@@ -6,7 +6,7 @@ from typing import Any
 from locoloco_domain.canonical import content_hash, structure_hash
 from locoloco_domain.catalog import Catalog
 from locoloco_domain.plan import Furniture, PlanDocument
-from locoloco_geometry.models import FixedObstacle
+from locoloco_geometry.models import FixedObstacle, GeometryReport
 from locoloco_geometry.shapes import furniture_footprint, room_polygon
 from locoloco_geometry.validator import validate_plan_geometry
 from ortools.sat.python import cp_model
@@ -256,29 +256,28 @@ def _build_model(
     return model, variables
 
 
-def _solve_model(
+def _forbid_assignment(
+    model: Any,
+    variables: dict[tuple[str, str], Any],
+    assignment: Assignment,
+) -> None:
+    selected = [
+        variables[(item_id, candidate_id)]
+        for item_id, candidate_id in assignment.items()
+        if (item_id, candidate_id) in variables
+    ]
+    if selected:
+        model.Add(sum(selected) <= len(assignment) - 1)
+
+
+def _solve_built_model(
+    model: Any,
+    variables: dict[tuple[str, str], Any],
     items: Sequence[Furniture],
     candidates_by_item: dict[str, list[Candidate]],
-    candidates_by_id: dict[str, Candidate],
-    conflicts: Sequence[CandidateConflict],
-    item_areas: dict[str, int],
-    room_capacities: dict[str, int],
     options: SolverOptions,
-    forbidden: Sequence[Assignment],
-    diversity_targets: Sequence[Assignment],
     max_time_seconds: float,
 ) -> tuple[Assignment | None, int, str]:
-    model, variables = _build_model(
-        items,
-        candidates_by_item,
-        candidates_by_id,
-        conflicts,
-        item_areas,
-        room_capacities,
-        options,
-        forbidden,
-        diversity_targets,
-    )
     solver = cp_model.CpSolver()
     solver.parameters.num_search_workers = 1
     solver.parameters.random_seed = options.random_seed
@@ -383,6 +382,7 @@ def _alternative(
     obstacles: Sequence[FixedObstacle],
     objective_value: int,
     previous: Sequence[Alternative],
+    base_report: GeometryReport | None = None,
 ) -> tuple[Alternative | None, SolverDiagnostic | None]:
     proposed = _proposed_plan(plan, assignment, candidates_by_id)
     if structure_hash(proposed) != structure_hash(plan):
@@ -406,12 +406,20 @@ def _alternative(
                     item.id,
                     item.room_id,
                 )
+    changed_rooms = {item.room_id for item in items if item.id in assignment}
+    changed_rooms.update(
+        candidates_by_id[candidate_id].room_id for candidate_id in assignment.values()
+    )
     report = validate_plan_geometry(
         proposed,
         catalog,
         previous_plan=plan,
         obstacles=obstacles,
         config=options.candidates.geometry_config,
+        focus_room_ids=(
+            sorted(changed_rooms) if base_report is not None and base_report.valid else None
+        ),
+        baseline_report=base_report,
     )
     if not report.valid:
         codes = sorted({violation.code for violation in report.hard_violations})
@@ -455,6 +463,7 @@ def solve_redistribution(
     catalog: Catalog,
     options: SolverOptions,
     obstacles: Sequence[FixedObstacle] = (),
+    _allow_fallback: bool = True,
 ) -> SolverResult:
     started = time.perf_counter()
     candidate_set = generate_candidates(
@@ -520,28 +529,45 @@ def solve_redistribution(
     no_diverse = False
     invalid_solution = False
     deadline = started + options.time_limit_seconds
+    # Validate the untouched plan once. Alternative probes then only recompute
+    # the rooms whose furniture actually moved; the other room metrics are
+    # copied from this baseline. If the base plan is not valid, fall back to a
+    # full validation for every probe.
+    base_report = validate_plan_geometry(
+        plan,
+        catalog,
+        obstacles=obstacles,
+        config=options.candidates.geometry_config,
+    )
 
     for index in range(options.alternatives):
         if time.perf_counter() >= deadline:
             timed_out = True
             break
         accepted = False
+        model, variables = _build_model(
+            items,
+            candidates_by_item,
+            candidates_by_id,
+            candidate_set.conflicts,
+            item_areas,
+            room_capacities,
+            options,
+            forbidden,
+            assignments,
+        )
         for attempt in range(options.max_validation_retries + 1):
             remaining = deadline - time.perf_counter()
             if remaining <= 0:
                 timed_out = True
                 break
             slice_seconds = remaining / (options.alternatives - index)
-            assignment, objective, status_name = _solve_model(
+            assignment, objective, status_name = _solve_built_model(
+                model,
+                variables,
                 items,
                 candidates_by_item,
-                candidates_by_id,
-                candidate_set.conflicts,
-                item_areas,
-                room_capacities,
                 options,
-                forbidden,
-                assignments,
                 min(slice_seconds, remaining),
             )
             if assignment is None:
@@ -563,6 +589,7 @@ def solve_redistribution(
                 obstacles,
                 objective,
                 alternatives,
+                base_report,
             )
             if alternative is None:
                 if problem is not None:
@@ -570,6 +597,7 @@ def solve_redistribution(
                 if attempt < options.max_validation_retries and assignment:
                     validation_retries += 1
                     forbidden.append(assignment)
+                    _forbid_assignment(model, variables, assignment)
                     invalid_solution = True
                     continue
                 break
@@ -698,7 +726,7 @@ def solve_redistribution(
         ): diagnostic
         for diagnostic in diagnostics
     }
-    return _result(
+    result = _result(
         plan,
         options,
         status,
@@ -708,3 +736,47 @@ def solve_redistribution(
         stats,
         round((time.perf_counter() - started) * 1000, 3),
     )
+
+    # A very large candidate pool can make CP-SAT walk many high-scoring but
+    # geometrically invalid assignments before reaching a valid one. If that
+    # happens, spend the remaining time on a focused pool (the production
+    # setting) instead of returning a false infeasible. The fallback keeps all
+    # hard constraints and the same validator.
+    if (
+        _allow_fallback
+        and not result.alternatives
+        and result.reason in {"INVALID_SOLUTION", "TIMEOUT"}
+        and options.candidates.limits.max_candidates_per_item > 30
+    ):
+        remaining = options.time_limit_seconds - (time.perf_counter() - started)
+        if remaining >= 5.0:
+            reduced_limits = options.candidates.limits.model_copy(
+                update={
+                    "max_candidates_per_item": 30,
+                    "max_total_candidates": min(
+                        options.candidates.limits.max_total_candidates,
+                        600,
+                    ),
+                }
+            )
+            reduced_options = options.model_copy(
+                update={
+                    "candidates": options.candidates.model_copy(update={"limits": reduced_limits}),
+                    "time_limit_seconds": remaining,
+                }
+            )
+            fallback = solve_redistribution(
+                plan,
+                catalog,
+                reduced_options,
+                obstacles,
+                _allow_fallback=False,
+            )
+            if fallback.alternatives:
+                return fallback.model_copy(
+                    update={
+                        "options": options,
+                        "elapsed_ms": round((time.perf_counter() - started) * 1000, 3),
+                    }
+                )
+    return result

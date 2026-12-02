@@ -22,6 +22,8 @@ class WorkerSettings:
     backoff_seconds: int = 5
     max_attempts: int = 2
     hard_timeout_margin_seconds: int = 30
+    demo_cleanup_ttl_hours: int = 24
+    demo_cleanup_interval_seconds: int = 3600
 
     @classmethod
     def from_env(cls) -> "WorkerSettings":
@@ -39,4 +41,6 @@ class WorkerSettings:
             backoff_seconds=int(_env("WORKER_BACKOFF_SECONDS", "5")),
             max_attempts=int(_env("WORKER_MAX_ATTEMPTS", "2")),
             hard_timeout_margin_seconds=int(_env("WORKER_HARD_TIMEOUT_MARGIN_SECONDS", "30")),
+            demo_cleanup_ttl_hours=int(_env("DEMO_CLEANUP_TTL_HOURS", "24")),
+            demo_cleanup_interval_seconds=int(_env("DEMO_CLEANUP_INTERVAL_SECONDS", "3600")),
         )

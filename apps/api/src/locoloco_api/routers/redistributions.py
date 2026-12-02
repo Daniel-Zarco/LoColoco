@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Header, status
+from fastapi import APIRouter, Header, HTTPException, status
 from locoloco_domain.canonical import payload_hash
 from locoloco_domain.entities import JobEntity, RedistributionEntity
 from locoloco_domain.errors import (
@@ -14,6 +14,14 @@ from locoloco_domain.validation import validate_plan
 from locoloco_persistence.jobs import RedistributionRepository
 from locoloco_persistence.repositories import PlanRepository
 
+from locoloco_api.demo import (
+    DemoAccessDep,
+    active_jobs_for_owner,
+    active_jobs_total,
+    assert_redistribution_access,
+    assert_version_access,
+    demo_rate_limiter,
+)
 from locoloco_api.deps import CatalogDep, LimitsDep, SessionDep, SettingsDep
 from locoloco_api.schemas import (
     EffectiveGenerationOptions,
@@ -103,6 +111,7 @@ def create_redistribution(
     settings: SettingsDep,
     catalog: CatalogDep,
     limits: LimitsDep,
+    demo: DemoAccessDep,
     idempotency_key: Annotated[
         str | None,
         Header(alias="Idempotency-Key", max_length=128),
@@ -110,6 +119,7 @@ def create_redistribution(
 ) -> RedistributionCreateResponse:
     plan_repository = PlanRepository(session)
     version = plan_repository.get_version(payload.plan_version_id)
+    assert_version_access(session, demo, payload.plan_version_id)
     plan = plan_repository.get_document(payload.plan_version_id)
     validate_plan(plan, catalog, limits)
 
@@ -172,6 +182,25 @@ def create_redistribution(
             ],
         )
 
+    if settings.demo_mode and not demo.is_admin:
+        assert demo.token is not None
+        assert demo.owner_id is not None
+        if not demo_rate_limiter.allow(
+            f"job:{demo.token}",
+            settings.demo_jobs_per_hour,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Demasiadas optimizaciones; espera antes de reintentar.",
+            )
+        if (
+            active_jobs_for_owner(session, demo.owner_id) >= settings.demo_max_active_jobs
+            or active_jobs_total(session) >= settings.demo_global_queue_limit
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Ya hay una optimización en curso; espera a que termine.",
+            )
     requested_solve = payload.options.max_solve_seconds or settings.default_solve_seconds
     if requested_solve > settings.max_solve_seconds:
         raise ScopeExceededError(
@@ -205,6 +234,11 @@ def create_redistribution(
         "candidateLimits": {
             "maxRooms": settings.max_rooms_per_plan,
             "maxItems": settings.max_furniture_per_plan,
+            # Render Free has 0.1 CPU. A focused candidate pool keeps the
+            # CP-SAT model and conflict graph small without dropping any hard
+            # geometric constraint.
+            "maxCandidatesPerItem": settings.candidate_limit_per_item,
+            "maxTotalCandidates": settings.candidate_limit_total,
         },
     }
     request_hash = _request_hash(
@@ -238,7 +272,9 @@ def create_redistribution(
 def get_redistribution(
     redistribution_id: UUID,
     session: SessionDep,
+    demo: DemoAccessDep,
 ) -> RedistributionState:
+    assert_redistribution_access(session, demo, redistribution_id)
     pair = RedistributionRepository(session).get_with_job(redistribution_id)
     if pair is None:
         raise NotFoundError(f"no existe la redistribución {redistribution_id}")
@@ -253,7 +289,9 @@ def get_redistribution(
 def cancel_redistribution(
     redistribution_id: UUID,
     session: SessionDep,
+    demo: DemoAccessDep,
 ) -> RedistributionState:
+    assert_redistribution_access(session, demo, redistribution_id)
     pair = RedistributionRepository(session).cancel(redistribution_id)
     session.commit()
     return _state(*pair)

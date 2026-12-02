@@ -11,6 +11,7 @@ class GeometryConfig(BaseModel):
     wall_tolerance_mm: int = Field(default=10, ge=0)
     overlap_tolerance_mm2: float = Field(default=1.0, ge=0)
     door_clearance_mm: int = Field(default=800, gt=0)
+    passage_clearance_mm: int = Field(default=600, gt=0)
     min_aisle_mm: int = Field(default=600, gt=0)
     window_access_mm: int = Field(default=300, ge=0)
     grid_resolution_mm: int = Field(default=50, gt=0)

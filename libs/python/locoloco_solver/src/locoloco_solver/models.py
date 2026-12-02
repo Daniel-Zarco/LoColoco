@@ -182,7 +182,10 @@ class SolverOptions(SolverModel):
     min_diversity_mm: int = Field(default=300, gt=0)
     time_limit_seconds: float = Field(default=10.0, gt=0, le=120)
     random_seed: int = Field(default=0, ge=0)
-    max_validation_retries: int = Field(default=2, ge=0, le=2)
+    # A geometrically valid assignment can still fail the independent validator
+    # (for example, a narrow aisle). Retry enough times to find the next valid
+    # assignment instead of declaring a feasible case impossible.
+    max_validation_retries: int = Field(default=32, ge=0, le=50)
 
 
 class Move(SolverModel):

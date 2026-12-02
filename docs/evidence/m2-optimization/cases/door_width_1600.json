@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "0.1.0",
+  "catalogVersion": "2026.10",
+  "units": "mm",
+  "coordinateSystem": {
+    "origin": "top-left",
+    "xAxis": "right",
+    "yAxis": "down",
+    "rotation": "clockwise"
+  },
+  "id": "plan_case_door_width",
+  "name": "Caso: puerta ancha y zona de acceso de 800 mm",
+  "rooms": [
+    {
+      "id": "room_test",
+      "name": "Salón",
+      "type": "living_room",
+      "polygonMm": [
+        [
+          0,
+          0
+        ],
+        [
+          6000,
+          0
+        ],
+        [
+          6000,
+          4000
+        ],
+        [
+          0,
+          4000
+        ]
+      ],
+      "ceilingHeightMm": 2600
+    }
+  ],
+  "walls": [
+    {
+      "id": "wall_south",
+      "startMm": [
+        0,
+        4000
+      ],
+      "endMm": [
+        6000,
+        4000
+      ],
+      "thicknessMm": 200,
+      "heightMm": 2600,
+      "openings": [
+        {
+          "id": "door_wide",
+          "kind": "door",
+          "offsetMm": 2200,
+          "widthMm": 1600,
+          "heightMm": 2100,
+          "roomId": "room_test",
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        }
+      ]
+    }
+  ],
+  "furniture": [
+    {
+      "id": "f_chair",
+      "catalogId": "chair",
+      "roomId": "room_test",
+      "label": "f_chair",
+      "pose": {
+        "centerMm": [
+          2300,
+          3600
+        ],
+        "widthMm": 450,
+        "depthMm": 450,
+        "rotationDeg": 0
+      },
+      "heightMm": 900,
+      "locked": false
+    }
+  ]
+}

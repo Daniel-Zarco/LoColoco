@@ -3,17 +3,19 @@ import math
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import cast
 
 from locoloco_domain.canonical import structure_hash
 from locoloco_domain.catalog import Catalog, CatalogItem
 from locoloco_domain.plan import Furniture, PlanDocument, Pose, Room, RotationDeg
 from locoloco_geometry.models import FixedObstacle
 from locoloco_geometry.shapes import (
-    clearance_zones,
-    door_access_zone,
-    effective_clearance,
+    door_swing_zone,
     furniture_footprint,
+    opening_access_zone,
     room_polygon,
+    use_space_sharing_compatible,
+    use_space_zones,
     window_access_zone,
 )
 from shapely.geometry import Polygon
@@ -58,14 +60,29 @@ class _WindowAccess:
 class _PreparedRoom:
     room: Room
     polygon: Polygon
-    door_zones: tuple[BaseGeometry, ...]
+    buffered_polygon: Polygon
+    access_zones: tuple[BaseGeometry, ...]
+    swing_zones: tuple[BaseGeometry, ...]
     window_zones: tuple[_WindowAccess, ...]
+
+
+@dataclass(frozen=True)
+class _FixedUseSpace:
+    item: Furniture
+    footprint: Polygon
+    zones: dict[str, Polygon]
+    catalog_item: CatalogItem | None
 
 
 @dataclass(frozen=True)
 class _ValidatedCandidate:
     candidate: Candidate
+    item: Furniture
     footprint: Polygon
+    use_zones: dict[str, Polygon]
+    catalog_item: CatalogItem | None
+    bounds: tuple[float, float, float, float]
+    use_bounds: tuple[float, float, float, float] | None
 
 
 class _RejectionLog:
@@ -185,6 +202,64 @@ def candidate_footprint(candidate: Candidate) -> Polygon:
     return _footprint(candidate.pose)
 
 
+def _bounds_overlap(
+    first: tuple[float, float, float, float],
+    second: tuple[float, float, float, float],
+) -> bool:
+    return (
+        first[0] <= second[2]
+        and second[0] <= first[2]
+        and first[1] <= second[3]
+        and second[1] <= first[3]
+    )
+
+
+def _geometry_bounds(geometry: BaseGeometry) -> tuple[float, float, float, float]:
+    minx, miny, maxx, maxy = geometry.bounds
+    return (minx, miny, maxx, maxy)
+
+
+def _union_bounds(
+    geometries: Sequence[BaseGeometry],
+) -> tuple[float, float, float, float] | None:
+    if not geometries:
+        return None
+    minx = min(geometry.bounds[0] for geometry in geometries)
+    miny = min(geometry.bounds[1] for geometry in geometries)
+    maxx = max(geometry.bounds[2] for geometry in geometries)
+    maxy = max(geometry.bounds[3] for geometry in geometries)
+    return (minx, miny, maxx, maxy)
+
+
+def _combined_bounds(
+    entry: _ValidatedCandidate,
+) -> tuple[float, float, float, float]:
+    if entry.use_bounds is None:
+        return entry.bounds
+    footprint = entry.bounds
+    use = entry.use_bounds
+    return (
+        min(footprint[0], use[0]),
+        min(footprint[1], use[1]),
+        max(footprint[2], use[2]),
+        max(footprint[3], use[3]),
+    )
+
+
+def _clipped_use_zones(
+    item: Furniture,
+    catalog_item: CatalogItem | None,
+    room_polygon_value: Polygon,
+    tolerance_mm2: float,
+) -> dict[str, Polygon]:
+    zones: dict[str, Polygon] = {}
+    for direction, zone in use_space_zones(item, catalog_item).items():
+        clipped = zone.intersection(room_polygon_value)
+        if clipped.area > tolerance_mm2:
+            zones[direction] = cast(Polygon, clipped)
+    return zones
+
+
 def _pose(
     center: tuple[int, int],
     item: Furniture,
@@ -200,18 +275,22 @@ def _pose(
 
 def _prepare_room(plan: PlanDocument, room: Room, options: CandidateOptions) -> _PreparedRoom:
     polygon = room_polygon(room)
-    door_zones: list[BaseGeometry] = []
+    access_zones: list[BaseGeometry] = []
+    swing_zones: list[BaseGeometry] = []
     window_zones: list[_WindowAccess] = []
     for wall in plan.walls:
         for opening in wall.openings:
-            if opening.room_id != room.id:
-                continue
-            if opening.kind == "door":
-                zone = door_access_zone(wall, opening, room, options.geometry_config)
+            if opening.kind in {"door", "passage"}:
+                zone = opening_access_zone(wall, opening, room, options.geometry_config)
                 if zone is not None:
                     clipped = zone.intersection(polygon)
                     if clipped.area > 0:
-                        door_zones.append(clipped)
+                        access_zones.append(clipped)
+                swing = door_swing_zone(wall, opening, room, options.geometry_config)
+                if swing is not None:
+                    clipped_swing = swing.intersection(polygon)
+                    if clipped_swing.area > 0:
+                        swing_zones.append(clipped_swing)
             elif opening.kind == "window" and opening.sill_mm is not None:
                 zone = window_access_zone(wall, opening, room, options.geometry_config)
                 if zone is not None:
@@ -221,7 +300,9 @@ def _prepare_room(plan: PlanDocument, room: Room, options: CandidateOptions) -> 
     return _PreparedRoom(
         room=room,
         polygon=polygon,
-        door_zones=tuple(door_zones),
+        buffered_polygon=polygon.buffer(options.geometry_config.wall_tolerance_mm),
+        access_zones=tuple(access_zones),
+        swing_zones=tuple(swing_zones),
         window_zones=tuple(window_zones),
     )
 
@@ -382,18 +463,21 @@ def _preflight(
 
 def _hard_rejection(
     item: Furniture,
+    catalog_item: CatalogItem | None,
     target_room: Room,
     pose: Pose,
     anchor: CandidateAnchor,
     anchor_id: str | None,
     prepared: _PreparedRoom,
     obstacles: Sequence[FixedObstacle],
+    fixed_use_spaces: Sequence[_FixedUseSpace],
     options: CandidateOptions,
     rejections: _RejectionLog,
-) -> bool:
+) -> tuple[bool, Polygon, dict[str, Polygon], dict[str, Polygon]]:
     footprint = _footprint(pose)
+    footprint_bounds = _geometry_bounds(footprint)
     tolerance = options.geometry_config
-    if not prepared.polygon.buffer(tolerance.wall_tolerance_mm).covers(footprint):
+    if not prepared.buffered_polygon.covers(footprint):
         outside_area = footprint.difference(prepared.polygon).area
         rejections.add(
             item,
@@ -407,10 +491,20 @@ def _hard_rejection(
             float(tolerance.wall_tolerance_mm),
             "mm2",
         )
-        return True
+        return True, footprint, {}, {}
+
+    candidate_item = item.model_copy(update={"pose": pose}, deep=False)
+    raw_use_zones = use_space_zones(candidate_item, catalog_item)
+    use_zones: dict[str, Polygon] = {}
+    for direction, zone in raw_use_zones.items():
+        if not _bounds_overlap(_geometry_bounds(zone), _geometry_bounds(prepared.polygon)):
+            continue
+        clipped = zone.intersection(prepared.polygon)
+        if clipped.area > tolerance.overlap_tolerance_mm2:
+            use_zones[direction] = cast(Polygon, clipped)
 
     for obstacle in obstacles:
-        if not footprint.intersects(obstacle.polygon):
+        if not _bounds_overlap(footprint_bounds, _geometry_bounds(obstacle.polygon)):
             continue
         overlap = footprint.intersection(obstacle.polygon).area
         if overlap > tolerance.overlap_tolerance_mm2:
@@ -426,10 +520,91 @@ def _hard_rejection(
                 tolerance.overlap_tolerance_mm2,
                 "mm2",
             )
-            return True
+            return True, footprint, raw_use_zones, use_zones
 
-    for door_zone in prepared.door_zones:
-        overlap = footprint.intersection(door_zone).area
+    fixed_use_ids = {fixed.item.id for fixed in fixed_use_spaces}
+    for zone in use_zones.values():
+        zone_bounds = _geometry_bounds(zone)
+        for obstacle in obstacles:
+            if obstacle.id in fixed_use_ids:
+                continue
+            if not _bounds_overlap(zone_bounds, _geometry_bounds(obstacle.polygon)):
+                continue
+            overlap = zone.intersection(obstacle.polygon).area
+            if overlap > tolerance.overlap_tolerance_mm2:
+                rejections.add(
+                    item,
+                    target_room,
+                    pose,
+                    anchor,
+                    anchor_id,
+                    "USE_SPACE_BLOCKED",
+                    "El espacio de uso del mueble choca con un obstáculo fijo.",
+                    overlap,
+                    tolerance.overlap_tolerance_mm2,
+                    "mm2",
+                )
+                return True, footprint, raw_use_zones, use_zones
+
+    for fixed in fixed_use_spaces:
+        if fixed.item.id == item.id:
+            continue
+        fixed_bounds = _geometry_bounds(fixed.footprint)
+        footprint_hits = any(
+            _bounds_overlap(footprint_bounds, _geometry_bounds(zone))
+            and footprint.intersection(zone).area > tolerance.overlap_tolerance_mm2
+            for zone in fixed.zones.values()
+        )
+        fixed_hits = any(
+            _bounds_overlap(fixed_bounds, _geometry_bounds(zone))
+            and fixed.footprint.intersection(zone).area > tolerance.overlap_tolerance_mm2
+            for zone in use_zones.values()
+        )
+        zone_hits = any(
+            _bounds_overlap(_geometry_bounds(zone), _geometry_bounds(fixed_zone))
+            and zone.intersection(fixed_zone).area > tolerance.overlap_tolerance_mm2
+            for zone in use_zones.values()
+            for fixed_zone in fixed.zones.values()
+        )
+        if not (footprint_hits or fixed_hits or zone_hits):
+            continue
+        if use_space_sharing_compatible(
+            candidate_item,
+            footprint,
+            use_zones,
+            catalog_item,
+            fixed.item,
+            fixed.footprint,
+            fixed.zones,
+            fixed.catalog_item,
+            tolerance.overlap_tolerance_mm2,
+        ):
+            continue
+        code = "USE_SPACE_OVERLAP" if zone_hits else "USE_SPACE_BLOCKED"
+        message = (
+            "El espacio de uso del mueble se solapa con el de un bloqueado."
+            if zone_hits
+            else (
+                "El mueble ocupa el espacio de uso de un mueble bloqueado."
+                if footprint_hits
+                else "El mueble bloqueado ocupa el espacio de uso del mueble."
+            )
+        )
+        rejections.add(
+            item,
+            target_room,
+            pose,
+            anchor,
+            anchor_id,
+            code,
+            message,
+        )
+        return True, footprint, raw_use_zones, use_zones
+
+    for access_zone in prepared.access_zones:
+        if not _bounds_overlap(footprint_bounds, _geometry_bounds(access_zone)):
+            continue
+        overlap = footprint.intersection(access_zone).area
         if overlap > tolerance.overlap_tolerance_mm2:
             rejections.add(
                 item,
@@ -437,25 +612,65 @@ def _hard_rejection(
                 pose,
                 anchor,
                 anchor_id,
-                "DOOR_BLOCKED",
-                "El mueble invade la zona de acceso de una puerta.",
+                "OPENING_BLOCKED",
+                "El mueble invade una puerta o un paso accesible.",
                 overlap,
                 tolerance.overlap_tolerance_mm2,
                 "mm2",
             )
-            return True
-    return False
+            return True, footprint, raw_use_zones, use_zones
+
+    for swing_zone in prepared.swing_zones:
+        if not _bounds_overlap(footprint_bounds, _geometry_bounds(swing_zone)):
+            continue
+        overlap = footprint.intersection(swing_zone).area
+        if overlap > tolerance.overlap_tolerance_mm2:
+            rejections.add(
+                item,
+                target_room,
+                pose,
+                anchor,
+                anchor_id,
+                "DOOR_SWING_BLOCKED",
+                "El mueble invade el barrido de la hoja de una puerta.",
+                overlap,
+                tolerance.overlap_tolerance_mm2,
+                "mm2",
+            )
+            return True, footprint, raw_use_zones, use_zones
+
+    for window in prepared.window_zones:
+        if item.height_mm <= window.sill_mm:
+            continue
+        if not _bounds_overlap(footprint_bounds, _geometry_bounds(window.zone)):
+            continue
+        overlap = footprint.intersection(window.zone).area
+        if overlap > tolerance.overlap_tolerance_mm2:
+            rejections.add(
+                item,
+                target_room,
+                pose,
+                anchor,
+                anchor_id,
+                "WINDOW_BLOCKED",
+                "El mueble alto invade la zona de acceso de una ventana.",
+                overlap,
+                tolerance.overlap_tolerance_mm2,
+                "mm2",
+            )
+            return True, footprint, raw_use_zones, use_zones
+    return False, footprint, raw_use_zones, use_zones
 
 
 def _quality(
     item: Furniture,
     catalog_item: CatalogItem,
-    pose: Pose,
     footprint: Polygon,
     anchor: CandidateAnchor,
     prepared: _PreparedRoom,
     obstacles: Sequence[FixedObstacle],
     options: CandidateOptions,
+    use_zones: dict[str, Polygon],
 ) -> tuple[list[str], LocalCandidateScores]:
     codes: list[str] = []
     config = options.geometry_config
@@ -465,22 +680,26 @@ def _quality(
         if distance > config.wall_tolerance_mm:
             codes.append("WALL_AFFINITY")
 
-    clearance = effective_clearance(item, catalog_item)
     clearance_blocked = False
-    for zone in clearance_zones(item, clearance).values():
+    for zone in use_zones.values():
+        zone_bounds = _geometry_bounds(zone)
         for obstacle in obstacles:
-            if zone.intersects(obstacle.polygon):
-                overlap = zone.intersection(obstacle.polygon).area
-                if overlap > config.overlap_tolerance_mm2:
-                    clearance_blocked = True
-                    break
+            if not _bounds_overlap(zone_bounds, _geometry_bounds(obstacle.polygon)):
+                continue
+            overlap = zone.intersection(obstacle.polygon).area
+            if overlap > config.overlap_tolerance_mm2:
+                clearance_blocked = True
+                break
         if clearance_blocked:
             break
     if clearance_blocked:
         codes.append("CLEARANCE_BLOCKED")
 
+    footprint_bounds = _geometry_bounds(footprint)
     for window in prepared.window_zones:
         if item.height_mm <= window.sill_mm:
+            continue
+        if not _bounds_overlap(footprint_bounds, _geometry_bounds(window.zone)):
             continue
         overlap = footprint.intersection(window.zone).area
         if overlap > config.overlap_tolerance_mm2:
@@ -488,7 +707,7 @@ def _quality(
             break
 
     door_distance = min(
-        (footprint.distance(zone) for zone in prepared.door_zones),
+        (footprint.distance(zone) for zone in prepared.access_zones),
         default=0.0,
     )
     return sorted(set(codes)), local_candidate_scores(
@@ -640,30 +859,160 @@ def _prune_total(
     }
 
 
+def _validated_candidate(
+    candidate: Candidate,
+    catalog: Catalog | None,
+    room_polygon_value: Polygon | None = None,
+) -> _ValidatedCandidate:
+    catalog_item = catalog.item_by_code(candidate.catalog_id) if catalog is not None else None
+    footprint = candidate_footprint(candidate)
+    item = Furniture(
+        id=candidate.furniture_id,
+        catalog_id=candidate.catalog_id,
+        room_id=candidate.room_id,
+        label=candidate.label,
+        pose=candidate.pose,
+        height_mm=candidate.height_mm,
+    )
+    use_zones: dict[str, Polygon] = {}
+    if catalog_item is not None:
+        use_zones = use_space_zones(item, catalog_item)
+        if room_polygon_value is not None:
+            use_zones = {
+                direction: cast(Polygon, zone.intersection(room_polygon_value))
+                for direction, zone in use_zones.items()
+                if zone.intersection(room_polygon_value).area > 1.0
+            }
+    return _ValidatedCandidate(
+        candidate=candidate,
+        item=item,
+        footprint=footprint,
+        use_zones=use_zones,
+        catalog_item=catalog_item,
+        bounds=_geometry_bounds(footprint),
+        use_bounds=_union_bounds(list(use_zones.values())),
+    )
+
+
+def _pair_has_use_space_conflict(
+    first: _ValidatedCandidate,
+    second: _ValidatedCandidate,
+    tolerance_mm2: float,
+) -> tuple[bool, float]:
+    if not first.use_zones or not second.use_zones:
+        return False, 0.0
+    if use_space_sharing_compatible(
+        first.item,
+        first.footprint,
+        first.use_zones,
+        first.catalog_item,
+        second.item,
+        second.footprint,
+        second.use_zones,
+        second.catalog_item,
+        tolerance_mm2,
+    ):
+        return False, 0.0
+
+    overlaps: list[float] = []
+    second_footprint_bounds = second.bounds
+    first_footprint_bounds = first.bounds
+    for zone in first.use_zones.values():
+        zone_bounds = _geometry_bounds(zone)
+        if _bounds_overlap(zone_bounds, second_footprint_bounds):
+            overlaps.append(zone.intersection(second.footprint).area)
+        for other_zone in second.use_zones.values():
+            if _bounds_overlap(zone_bounds, _geometry_bounds(other_zone)):
+                overlaps.append(zone.intersection(other_zone).area)
+    for zone in second.use_zones.values():
+        if _bounds_overlap(_geometry_bounds(zone), first_footprint_bounds):
+            overlaps.append(zone.intersection(first.footprint).area)
+    significant = [value for value in overlaps if value > tolerance_mm2]
+    return bool(significant), max(significant, default=0.0)
+
+
 def build_conflict_graph(
     candidates: Sequence[Candidate],
     max_pairs: int = 2_000_000,
     overlap_tolerance_mm2: float = 1.0,
+    catalog: Catalog | None = None,
+    room_polygons: dict[str, Polygon] | None = None,
+    validated: Sequence[_ValidatedCandidate] | None = None,
 ) -> tuple[list[CandidateConflict], bool]:
+    """Build inter-furniture candidate conflicts.
+
+    ``validated`` lets ``generate_candidates`` reuse the footprints and use
+    zones it already computed. Without it this function keeps its public,
+    self-contained behaviour.
+    """
+
     by_room: dict[str, list[_ValidatedCandidate]] = {}
-    for candidate in sorted(candidates, key=lambda entry: entry.id):
-        by_room.setdefault(candidate.room_id, []).append(
-            _ValidatedCandidate(candidate=candidate, footprint=candidate_footprint(candidate))
-        )
+    prepared = (
+        list(validated)
+        if validated is not None
+        else [
+            _validated_candidate(
+                candidate,
+                catalog,
+                None if room_polygons is None else room_polygons.get(candidate.room_id),
+            )
+            for candidate in sorted(candidates, key=lambda entry: entry.id)
+        ]
+    )
+    for entry in prepared:
+        by_room.setdefault(entry.candidate.room_id, []).append(entry)
 
     conflicts: list[CandidateConflict] = []
     for room_id in sorted(by_room):
-        room_candidates = by_room[room_id]
+        # Sweep on the x axis so pairs whose bounding boxes cannot touch are
+        # never sent to Shapely. Rooms commonly have hundreds of candidates,
+        # which makes the naive O(n²) loop the dominant cost.
+        room_candidates = sorted(
+            by_room[room_id],
+            key=lambda entry: (
+                _combined_bounds(entry)[0],
+                _combined_bounds(entry)[1],
+                entry.candidate.id,
+            ),
+        )
         for first_index, first in enumerate(room_candidates):
-            first_footprint = first.footprint
+            first_bounds = first.bounds
+            first_use_bounds = first.use_bounds
+            first_combined = _combined_bounds(first)
             for second in room_candidates[first_index + 1 :]:
+                if _combined_bounds(second)[0] > first_combined[2]:
+                    break
                 if first.candidate.furniture_id == second.candidate.furniture_id:
                     continue
-                if not first_footprint.intersects(second.footprint):
+                second_use_bounds = second.use_bounds
+                use_bounds_possible = (
+                    (
+                        first_use_bounds is not None
+                        and _bounds_overlap(first_use_bounds, second.bounds)
+                    )
+                    or (
+                        second_use_bounds is not None
+                        and _bounds_overlap(second_use_bounds, first_bounds)
+                    )
+                    or (
+                        first_use_bounds is not None
+                        and second_use_bounds is not None
+                        and _bounds_overlap(first_use_bounds, second_use_bounds)
+                    )
+                )
+                if not _bounds_overlap(first_bounds, second.bounds) and not use_bounds_possible:
                     continue
-                overlap = first_footprint.intersection(second.footprint).area
-                if overlap <= overlap_tolerance_mm2:
+                footprint_overlap = 0.0
+                if _bounds_overlap(first_bounds, second.bounds):
+                    footprint_overlap = first.footprint.intersection(second.footprint).area
+                use_conflict, use_overlap = _pair_has_use_space_conflict(
+                    first,
+                    second,
+                    overlap_tolerance_mm2,
+                )
+                if footprint_overlap <= overlap_tolerance_mm2 and not use_conflict:
                     continue
+                overlap = max(footprint_overlap, use_overlap)
                 if len(conflicts) >= max_pairs:
                     return conflicts, False
                 first_id, second_id = sorted([first.candidate.id, second.candidate.id])
@@ -823,7 +1172,7 @@ def generate_candidates(
         diagnostics.append(
             _diagnostic(
                 "NO_ITEMS_IN_SCOPE",
-                "quality",
+                "hard",
                 "Las habitaciones seleccionadas no contienen muebles móviles.",
             )
         )
@@ -831,9 +1180,25 @@ def generate_candidates(
     catalog_by_code = {item.code: item for item in catalog.items}
     prepared_rooms = {room.id: _prepare_room(plan, room, options) for room in selected_rooms}
     fixed_obstacles = list(obstacles)
+    fixed_use_spaces: list[_FixedUseSpace] = []
     for item in plan.furniture:
         if item.locked:
-            fixed_obstacles.append(FixedObstacle(id=item.id, polygon=furniture_footprint(item)))
+            locked_footprint = furniture_footprint(item)
+            fixed_obstacles.append(FixedObstacle(id=item.id, polygon=locked_footprint))
+            locked_catalog = catalog_by_code.get(item.catalog_id)
+            fixed_use_spaces.append(
+                _FixedUseSpace(
+                    item=item,
+                    footprint=locked_footprint,
+                    zones=_clipped_use_zones(
+                        item,
+                        locked_catalog,
+                        room_polygon(rooms_by_id[item.room_id]),
+                        options.geometry_config.overlap_tolerance_mm2,
+                    ),
+                    catalog_item=locked_catalog,
+                )
+            )
 
     rejections = _RejectionLog(limits.max_rejections_per_item)
     valid_by_item: dict[str, list[_ValidatedCandidate]] = {}
@@ -859,28 +1224,30 @@ def generate_candidates(
                 prepared,
                 options,
             ):
-                if _hard_rejection(
+                rejected, footprint, raw_use_zones, _clipped_zones = _hard_rejection(
                     item,
+                    catalog_item,
                     target_room,
                     pose,
                     anchor,
                     anchor_id,
                     prepared,
                     fixed_obstacles,
+                    fixed_use_spaces,
                     options,
                     rejections,
-                ):
+                )
+                if rejected:
                     continue
-                footprint = _footprint(pose)
                 quality_codes, local_scores = _quality(
                     item,
                     catalog_item,
-                    pose,
                     footprint,
                     anchor,
                     prepared,
                     fixed_obstacles,
                     options,
+                    raw_use_zones,
                 )
                 item_candidates.append(
                     _ValidatedCandidate(
@@ -903,7 +1270,12 @@ def generate_candidates(
                             visual_balance_score=local_scores.visual_balance,
                             objective_score=local_scores.objective_score,
                         ),
+                        item=item,
                         footprint=footprint,
+                        use_zones=_clipped_zones,
+                        catalog_item=catalog_item,
+                        bounds=_geometry_bounds(footprint),
+                        use_bounds=_union_bounds(list(_clipped_zones.values())),
                     )
                 )
 
@@ -938,14 +1310,22 @@ def generate_candidates(
             )
         )
 
+    kept_validated = [
+        candidate for candidates in valid_by_item.values() for candidate in candidates
+    ]
     kept_candidates = sorted(
-        [candidate.candidate for candidates in valid_by_item.values() for candidate in candidates],
+        [candidate.candidate for candidate in kept_validated],
         key=lambda candidate: candidate.id,
     )
+    # Reuse the validated candidates and their room-clipped use zones so the
+    # conflict graph mirrors the validator instead of adding false conflicts
+    # from zones that lie outside the room.
     conflicts, graph_complete = build_conflict_graph(
         kept_candidates,
         max_pairs=limits.max_conflict_pairs,
         overlap_tolerance_mm2=options.geometry_config.overlap_tolerance_mm2,
+        catalog=catalog,
+        validated=kept_validated,
     )
     if not graph_complete:
         diagnostics.append(

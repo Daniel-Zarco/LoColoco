@@ -372,6 +372,44 @@ describe('OptimizationStore', () => {
     expect(store.error()).toBeNull();
   });
 
+  it('distinguishes a solver timeout from an infeasible result', async () => {
+    const api = makeApi();
+    api.getRedistribution.mockReturnValue(
+      of(
+        state({
+          status: 'succeeded',
+          resultStatus: 'infeasible',
+          errorCode: 'TIMEOUT',
+          errorDetail: { diagnostics: [] },
+        }),
+      ),
+    );
+    const { store } = setup(api);
+    store.open();
+    store.start();
+
+    await vi.waitFor(() => expect(store.phase()).toBe('timeout'));
+    expect(store.message()).toContain('tiempo');
+    expect(store.state()?.errorCode).toBe('TIMEOUT');
+
+    api.getRedistribution.mockReturnValue(
+      of(
+        state({
+          status: 'succeeded',
+          resultStatus: 'infeasible',
+          errorCode: 'INFEASIBLE',
+          errorDetail: { diagnostics: [] },
+        }),
+      ),
+    );
+    store.startNew();
+    store.open();
+    store.start();
+
+    await vi.waitFor(() => expect(store.phase()).toBe('infeasible'));
+    expect(store.message()).toContain('No existe');
+  });
+
   it('retries polling and then reports a recoverable connection loss', async () => {
     const api = makeApi();
     api.getRedistribution.mockReturnValue(

@@ -21,6 +21,7 @@ from locoloco_domain.entities import (
 )
 from locoloco_domain.plan import PlanDocument
 from locoloco_geometry.models import GeometryConfig
+from locoloco_persistence.demo_cleanup import cleanup_demo_sessions
 from locoloco_persistence.jobs import (
     AlternativeMoveWrite,
     AlternativeWrite,
@@ -187,17 +188,22 @@ def _solver_options(
             geometry_config=GeometryConfig(
                 min_aisle_mm=int(request["minAisleMm"]),
                 door_clearance_mm=int(request["doorClearanceMm"]),
+                # A passage uses the same configured clear width as the
+                # room-to-room aisle; it is not a fixed 800 mm square.
+                passage_clearance_mm=int(request["minAisleMm"]),
             ),
             limits=CandidateLimits(
                 max_rooms=int(limits.get("maxRooms", 10)),
                 max_items=int(limits.get("maxItems", 50)),
+                max_candidates_per_item=int(limits.get("maxCandidatesPerItem", 30)),
+                max_total_candidates=int(limits.get("maxTotalCandidates", 600)),
             ),
         ),
         alternatives=int(request["alternatives"]),
         min_diversity_mm=int(request["minDiversityMm"]),
         time_limit_seconds=float(request["maxSolveSeconds"]),
         random_seed=int(request["seed"]),
-        max_validation_retries=2,
+        max_validation_retries=40,
     )
 
 
@@ -560,6 +566,8 @@ def run_worker(
             backoff_seconds=resolved.backoff_seconds,
             max_attempts=resolved.max_attempts,
             hard_timeout_margin_seconds=resolved.hard_timeout_margin_seconds,
+            demo_cleanup_ttl_hours=resolved.demo_cleanup_ttl_hours,
+            demo_cleanup_interval_seconds=resolved.demo_cleanup_interval_seconds,
         )
 
     if not wait_for_database(engine):
@@ -575,6 +583,21 @@ def run_worker(
         solver_version,
         resolved.worker_id,
     )
+
+    def run_demo_cleanup() -> None:
+        try:
+            with session_factory() as session:
+                deleted = cleanup_demo_sessions(
+                    session,
+                    ttl_hours=resolved.demo_cleanup_ttl_hours,
+                )
+            if deleted:
+                logger.info("Removed %s inactive demo clones", deleted)
+        except Exception:
+            logger.exception("Demo cleanup failed; worker will retry later")
+
+    run_demo_cleanup()
+    next_cleanup = time.monotonic() + resolved.demo_cleanup_interval_seconds
     while not stop.is_set():
         try:
             processed = process_next_job(session_factory, resolved, stop)
@@ -584,6 +607,9 @@ def run_worker(
         except Exception:
             logger.exception("Worker job error")
             processed = False
+        if time.monotonic() >= next_cleanup:
+            run_demo_cleanup()
+            next_cleanup = time.monotonic() + resolved.demo_cleanup_interval_seconds
         if not processed and stop.wait(poll_seconds):
             break
     logger.info("LoColoco worker stopped")

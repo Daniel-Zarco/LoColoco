@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "0.1.0",
+  "catalogVersion": "2026.10",
+  "units": "mm",
+  "coordinateSystem": {
+    "origin": "top-left",
+    "xAxis": "right",
+    "yAxis": "down",
+    "rotation": "clockwise"
+  },
+  "id": "plan_case_passage_blocked",
+  "name": "Caso: passage bloqueado con otra puerta disponible",
+  "rooms": [
+    {
+      "id": "room_test",
+      "name": "Salón",
+      "type": "living_room",
+      "polygonMm": [
+        [
+          0,
+          0
+        ],
+        [
+          6000,
+          0
+        ],
+        [
+          6000,
+          4000
+        ],
+        [
+          0,
+          4000
+        ]
+      ],
+      "ceilingHeightMm": 2600
+    }
+  ],
+  "walls": [
+    {
+      "id": "wall_south",
+      "startMm": [
+        0,
+        4000
+      ],
+      "endMm": [
+        6000,
+        4000
+      ],
+      "thicknessMm": 200,
+      "heightMm": 2600,
+      "openings": [
+        {
+          "id": "passage",
+          "kind": "passage",
+          "offsetMm": 2000,
+          "widthMm": 2000,
+          "heightMm": 2400,
+          "roomId": "room_test"
+        }
+      ]
+    },
+    {
+      "id": "wall_north",
+      "startMm": [
+        0,
+        0
+      ],
+      "endMm": [
+        6000,
+        0
+      ],
+      "thicknessMm": 200,
+      "heightMm": 2600,
+      "openings": [
+        {
+          "id": "door_north",
+          "kind": "door",
+          "offsetMm": 2500,
+          "widthMm": 900,
+          "heightMm": 2100,
+          "roomId": "room_test",
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        }
+      ]
+    }
+  ],
+  "furniture": [
+    {
+      "id": "f_sofa",
+      "catalogId": "sofa_3p",
+      "roomId": "room_test",
+      "label": "f_sofa",
+      "pose": {
+        "centerMm": [
+          3000,
+          3500
+        ],
+        "widthMm": 2200,
+        "depthMm": 900,
+        "rotationDeg": 0
+      },
+      "heightMm": 850,
+      "locked": false
+    }
+  ]
+}

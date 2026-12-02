@@ -291,22 +291,71 @@ def test_fixed_obstacle_collision_is_hard(sample_plan: PlanDocument, catalog: Ca
     assert any(v.code == "OBSTACLE_COLLISION" for v in report.hard_violations)
 
 
-def test_clearance_blocked_is_quality(sample_plan: PlanDocument, catalog: Catalog) -> None:
+def test_fixed_obstacle_in_use_space_is_hard(sample_plan: PlanDocument, catalog: Catalog) -> None:
+    report = validate_plan_geometry(
+        valid_plan([furniture("f_table", center=(3000, 1500))]),
+        catalog,
+        obstacles=[FixedObstacle("use_space_column", box(2200, 1850, 3800, 1900))],
+    )
+
+    assert report.valid is False
+    assert any(v.code == "USE_SPACE_BLOCKED" for v in report.hard_violations)
+
+
+def test_compatible_companions_can_share_use_space(
+    sample_plan: PlanDocument, catalog: Catalog
+) -> None:
     report = validate_plan_geometry(
         valid_plan(
             [
-                furniture("f_left", center=(2000, 1000)),
-                furniture("f_right", center=(3200, 1000)),
+                furniture(
+                    "f_table",
+                    center=(3000, 1500),
+                    width=1600,
+                    depth=900,
+                    height=750,
+                    catalog_id="dining_table",
+                ),
+                furniture(
+                    "f_chair",
+                    center=(3000, 2300),
+                    width=450,
+                    depth=450,
+                    height=900,
+                    catalog_id="dining_chair",
+                ),
             ]
         ),
         catalog,
     )
 
     assert report.valid is True
-    assert any(v.code == "CLEARANCE_BLOCKED" for v in report.quality_violations)
+    assert report.hard_violations == []
 
 
-def test_window_access_is_quality_not_hard(sample_plan: PlanDocument, catalog: Catalog) -> None:
+def test_clearance_blocked_is_hard(sample_plan: PlanDocument, catalog: Catalog) -> None:
+    report = validate_plan_geometry(
+        valid_plan(
+            [
+                furniture("f_left", center=(2000, 1000)),
+                furniture(
+                    "f_right",
+                    center=(3200, 1000),
+                    width=900,
+                    depth=350,
+                    height=2000,
+                    catalog_id="bookshelf",
+                ),
+            ]
+        ),
+        catalog,
+    )
+
+    assert report.valid is False
+    assert any(v.code in {"USE_SPACE_BLOCKED", "USE_SPACE_OVERLAP"} for v in report.hard_violations)
+
+
+def test_window_access_is_hard(sample_plan: PlanDocument, catalog: Catalog) -> None:
     tall = furniture(
         "f_bookshelf",
         center=(2800, 200),
@@ -317,8 +366,8 @@ def test_window_access_is_quality_not_hard(sample_plan: PlanDocument, catalog: C
     )
     report = validate_plan_geometry(valid_plan([tall]), catalog)
 
-    assert report.valid is True
-    assert any(v.code == "WINDOW_BLOCKED" for v in report.quality_violations)
+    assert report.valid is False
+    assert any(v.code == "WINDOW_BLOCKED" for v in report.hard_violations)
 
 
 def test_blocked_circulation_and_narrow_aisle(sample_plan: PlanDocument, catalog: Catalog) -> None:

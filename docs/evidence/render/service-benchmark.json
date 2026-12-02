@@ -1,0 +1,91 @@
+{
+  "generated_at": "2026-12-02T12:06:38.727943+00:00",
+  "api": "http://127.0.0.1:8100/api/v1",
+  "container": "locoloco-render",
+  "cpu_limit": "0.1 vCPU",
+  "memory_limit_mib": 512,
+  "cases": [
+    {
+      "elapsed_seconds": 24.199,
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "alternatives": 3,
+      "scores": [
+        96.5,
+        96.5,
+        95.6
+      ],
+      "memory_mib": 207.9,
+      "home": "moderna",
+      "label": "living",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_living"
+      ],
+      "alternatives_requested": 3
+    },
+    {
+      "elapsed_seconds": 32.919,
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "alternatives": 3,
+      "scores": [
+        96.0,
+        95.9,
+        95.5
+      ],
+      "memory_mib": 207.9,
+      "home": "moderna",
+      "label": "swap_bed2_bed3",
+      "mode": "swap",
+      "room_ids": [
+        "room_bed_2",
+        "room_bed_3"
+      ],
+      "alternatives_requested": 3
+    },
+    {
+      "elapsed_seconds": 23.169,
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "alternatives": 3,
+      "scores": [
+        97.0,
+        97.0,
+        97.0
+      ],
+      "memory_mib": 208.0,
+      "home": "clasica",
+      "label": "living",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_living"
+      ],
+      "alternatives_requested": 3
+    },
+    {
+      "elapsed_seconds": 15.692,
+      "status": "succeeded",
+      "result_status": "complete",
+      "error_code": null,
+      "alternatives": 3,
+      "scores": [
+        95.8,
+        95.8,
+        95.8
+      ],
+      "memory_mib": 208.3,
+      "home": "clasica",
+      "label": "swap_bed1_bed2",
+      "mode": "swap",
+      "room_ids": [
+        "room_bed_1",
+        "room_bed_2"
+      ],
+      "alternatives_requested": 3
+    }
+  ]
+}

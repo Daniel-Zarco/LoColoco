@@ -21,11 +21,15 @@ EXAMPLES = [
 
 def request(method: str, path: str, payload: dict | None = None) -> dict | list:
     data = None if payload is None else json.dumps(payload).encode("utf-8")
+    headers = {"Content-Type": "application/json"}
+    admin_token = os.getenv("LOCOLOCO_ADMIN_TOKEN") or os.getenv("LOCOLOCO_DEMO_ADMIN_TOKEN")
+    if admin_token:
+        headers["X-Admin-Token"] = admin_token
     req = urllib.request.Request(
         f"{API_BASE}{path}",
         data=data,
         method=method,
-        headers={"Content-Type": "application/json"},
+        headers=headers,
     )
     try:
         with urllib.request.urlopen(req, timeout=30) as response:

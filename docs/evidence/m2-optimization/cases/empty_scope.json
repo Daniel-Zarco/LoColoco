@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "0.1.0",
+  "catalogVersion": "2026.10",
+  "units": "mm",
+  "coordinateSystem": {
+    "origin": "top-left",
+    "xAxis": "right",
+    "yAxis": "down",
+    "rotation": "clockwise"
+  },
+  "id": "plan_case_empty_scope",
+  "name": "Caso: habitación sin muebles móviles",
+  "rooms": [
+    {
+      "id": "room_test",
+      "name": "Dormitorio",
+      "type": "bedroom",
+      "polygonMm": [
+        [
+          0,
+          0
+        ],
+        [
+          4000,
+          0
+        ],
+        [
+          4000,
+          3000
+        ],
+        [
+          0,
+          3000
+        ]
+      ],
+      "ceilingHeightMm": 2600
+    }
+  ],
+  "walls": [
+    {
+      "id": "wall_south",
+      "startMm": [
+        0,
+        3000
+      ],
+      "endMm": [
+        4000,
+        3000
+      ],
+      "thicknessMm": 200,
+      "heightMm": 2600,
+      "openings": [
+        {
+          "id": "door",
+          "kind": "door",
+          "offsetMm": 1500,
+          "widthMm": 900,
+          "heightMm": 2100,
+          "roomId": "room_test",
+          "swing": {
+            "hinge": "start",
+            "side": "interior",
+            "angleDeg": 90
+          }
+        }
+      ]
+    }
+  ],
+  "furniture": [
+    {
+      "id": "f_wardrobe",
+      "catalogId": "wardrobe_1p",
+      "roomId": "room_test",
+      "label": "f_wardrobe",
+      "pose": {
+        "centerMm": [
+          1000,
+          500
+        ],
+        "widthMm": 1000,
+        "depthMm": 600,
+        "rotationDeg": 0
+      },
+      "heightMm": 2200,
+      "locked": true
+    }
+  ]
+}

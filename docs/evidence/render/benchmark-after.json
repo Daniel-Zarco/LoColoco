@@ -1,0 +1,326 @@
+{
+  "generated_at": "2026-12-02T12:03:19.088226+00:00",
+  "label": "after",
+  "cpu_limit": "0.1 vCPU",
+  "memory_limit_mib": 512,
+  "candidate_limits": {
+    "per_item": 30,
+    "total": 600
+  },
+  "max_validation_retries": 40,
+  "cases": [
+    {
+      "home": "moderna",
+      "label": "living",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_living"
+      ],
+      "alternatives_requested": 3,
+      "time_limit_seconds": 30,
+      "elapsed_seconds": 13.699,
+      "solver_elapsed_ms": 13698.008,
+      "cpu_user_seconds": 1.326,
+      "cpu_system_seconds": 0.044,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 3,
+      "valid_alternatives": 3,
+      "scores": [
+        96.5,
+        96.5,
+        95.6
+      ],
+      "candidate_count": 240,
+      "conflict_count": 4832,
+      "validation_retries": 0
+    },
+    {
+      "home": "moderna",
+      "label": "kitchen",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_kitchen"
+      ],
+      "alternatives_requested": 3,
+      "time_limit_seconds": 30,
+      "elapsed_seconds": 14.302,
+      "solver_elapsed_ms": 14301.556,
+      "cpu_user_seconds": 1.426,
+      "cpu_system_seconds": 0.007,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 3,
+      "valid_alternatives": 3,
+      "scores": [
+        100.0,
+        94.1,
+        92.8
+      ],
+      "candidate_count": 240,
+      "conflict_count": 4991,
+      "validation_retries": 0
+    },
+    {
+      "home": "moderna",
+      "label": "bed_1",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_bed_1"
+      ],
+      "alternatives_requested": 3,
+      "time_limit_seconds": 30,
+      "elapsed_seconds": 5.297,
+      "solver_elapsed_ms": 5296.808,
+      "cpu_user_seconds": 0.527,
+      "cpu_system_seconds": 0.0,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 3,
+      "valid_alternatives": 3,
+      "scores": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "candidate_count": 90,
+      "conflict_count": 442,
+      "validation_retries": 0
+    },
+    {
+      "home": "moderna",
+      "label": "bath_1",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_bath_1"
+      ],
+      "alternatives_requested": 3,
+      "time_limit_seconds": 30,
+      "elapsed_seconds": 6.003,
+      "solver_elapsed_ms": 6002.608,
+      "cpu_user_seconds": 0.604,
+      "cpu_system_seconds": 0.0,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 3,
+      "valid_alternatives": 3,
+      "scores": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "candidate_count": 150,
+      "conflict_count": 1605,
+      "validation_retries": 0
+    },
+    {
+      "home": "moderna",
+      "label": "swap_bed2_bed3",
+      "mode": "swap",
+      "room_ids": [
+        "room_bed_2",
+        "room_bed_3"
+      ],
+      "alternatives_requested": 1,
+      "time_limit_seconds": 60,
+      "elapsed_seconds": 16.299,
+      "solver_elapsed_ms": 16297.666,
+      "cpu_user_seconds": 1.629,
+      "cpu_system_seconds": 0.0,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 1,
+      "valid_alternatives": 1,
+      "scores": [
+        95.9
+      ],
+      "candidate_count": 240,
+      "conflict_count": 4224,
+      "validation_retries": 12
+    },
+    {
+      "home": "moderna",
+      "label": "swap_bed2_bed3_3",
+      "mode": "swap",
+      "room_ids": [
+        "room_bed_2",
+        "room_bed_3"
+      ],
+      "alternatives_requested": 3,
+      "time_limit_seconds": 60,
+      "elapsed_seconds": 23.901,
+      "solver_elapsed_ms": 23899.847,
+      "cpu_user_seconds": 2.392,
+      "cpu_system_seconds": 0.0,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 3,
+      "valid_alternatives": 3,
+      "scores": [
+        96.0,
+        95.9,
+        95.5
+      ],
+      "candidate_count": 240,
+      "conflict_count": 4224,
+      "validation_retries": 19
+    },
+    {
+      "home": "clasica",
+      "label": "living",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_living"
+      ],
+      "alternatives_requested": 3,
+      "time_limit_seconds": 30,
+      "elapsed_seconds": 14.002,
+      "solver_elapsed_ms": 14000.901,
+      "cpu_user_seconds": 1.399,
+      "cpu_system_seconds": 0.0,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 3,
+      "valid_alternatives": 3,
+      "scores": [
+        97.0,
+        97.0,
+        97.0
+      ],
+      "candidate_count": 210,
+      "conflict_count": 4081,
+      "validation_retries": 0
+    },
+    {
+      "home": "clasica",
+      "label": "kitchen",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_kitchen"
+      ],
+      "alternatives_requested": 3,
+      "time_limit_seconds": 30,
+      "elapsed_seconds": 5.799,
+      "solver_elapsed_ms": 5798.792,
+      "cpu_user_seconds": 0.578,
+      "cpu_system_seconds": 0.003,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 3,
+      "valid_alternatives": 3,
+      "scores": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "candidate_count": 120,
+      "conflict_count": 976,
+      "validation_retries": 0
+    },
+    {
+      "home": "clasica",
+      "label": "bed_1",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_bed_1"
+      ],
+      "alternatives_requested": 3,
+      "time_limit_seconds": 30,
+      "elapsed_seconds": 4.297,
+      "solver_elapsed_ms": 4297.09,
+      "cpu_user_seconds": 0.427,
+      "cpu_system_seconds": 0.0,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 3,
+      "valid_alternatives": 3,
+      "scores": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "candidate_count": 60,
+      "conflict_count": 180,
+      "validation_retries": 0
+    },
+    {
+      "home": "clasica",
+      "label": "bath_1",
+      "mode": "redistribute",
+      "room_ids": [
+        "room_bath_1"
+      ],
+      "alternatives_requested": 3,
+      "time_limit_seconds": 30,
+      "elapsed_seconds": 2.797,
+      "solver_elapsed_ms": 2797.122,
+      "cpu_user_seconds": 0.275,
+      "cpu_system_seconds": 0.0,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 3,
+      "valid_alternatives": 3,
+      "scores": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "candidate_count": 30,
+      "conflict_count": 0,
+      "validation_retries": 0
+    },
+    {
+      "home": "clasica",
+      "label": "swap_bed1_bed2",
+      "mode": "swap",
+      "room_ids": [
+        "room_bed_1",
+        "room_bed_2"
+      ],
+      "alternatives_requested": 1,
+      "time_limit_seconds": 60,
+      "elapsed_seconds": 5.902,
+      "solver_elapsed_ms": 5901.937,
+      "cpu_user_seconds": 0.592,
+      "cpu_system_seconds": 0.0,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 1,
+      "valid_alternatives": 1,
+      "scores": [
+        95.8
+      ],
+      "candidate_count": 152,
+      "conflict_count": 937,
+      "validation_retries": 0
+    },
+    {
+      "home": "clasica",
+      "label": "swap_bed1_bed2_3",
+      "mode": "swap",
+      "room_ids": [
+        "room_bed_1",
+        "room_bed_2"
+      ],
+      "alternatives_requested": 3,
+      "time_limit_seconds": 60,
+      "elapsed_seconds": 7.202,
+      "solver_elapsed_ms": 7201.788,
+      "cpu_user_seconds": 0.722,
+      "cpu_system_seconds": 0.0,
+      "status": "complete",
+      "reason": "OK",
+      "alternatives": 3,
+      "valid_alternatives": 3,
+      "scores": [
+        95.8,
+        95.8,
+        95.8
+      ],
+      "candidate_count": 152,
+      "conflict_count": 937,
+      "validation_retries": 0
+    }
+  ],
+  "peak_rss_mib": 136.87
+}

@@ -186,13 +186,170 @@ def door_access_zone(
     room: Room,
     config: GeometryConfig,
 ) -> Polygon | None:
+    # A hinged door must keep its full leaf width clear. A sliding/open door
+    # (no swing metadata) only needs a usable clear band of door_clearance_mm.
+    width = (
+        float(opening.width_mm)
+        if opening.swing is not None
+        else float(min(opening.width_mm, config.door_clearance_mm))
+    )
     return _opening_zone(
         wall,
         opening,
         room,
-        width=float(config.door_clearance_mm),
+        width=width,
         depth=float(config.door_clearance_mm),
     )
+
+
+def passage_access_zone(
+    wall: Wall,
+    opening: Opening,
+    room: Room,
+    config: GeometryConfig,
+) -> Polygon | None:
+    return _opening_zone(
+        wall,
+        opening,
+        room,
+        width=float(min(opening.width_mm, config.passage_clearance_mm)),
+        depth=float(config.passage_clearance_mm),
+    )
+
+
+def opening_access_zone(
+    wall: Wall,
+    opening: Opening,
+    room: Room,
+    config: GeometryConfig,
+) -> Polygon | None:
+    if opening.kind == "door":
+        return door_access_zone(wall, opening, room, config)
+    if opening.kind == "passage":
+        return passage_access_zone(wall, opening, room, config)
+    return None
+
+
+def _rotate(vector: tuple[float, float], angle_deg: float) -> tuple[float, float]:
+    radians = math.radians(angle_deg)
+    cos = math.cos(radians)
+    sin = math.sin(radians)
+    return (
+        vector[0] * cos - vector[1] * sin,
+        vector[0] * sin + vector[1] * cos,
+    )
+
+
+def door_swing_zone(
+    wall: Wall,
+    opening: Opening,
+    room: Room,
+    config: GeometryConfig,
+) -> Polygon | None:
+    """Sector swept by the door leaf on the side where it actually opens.
+
+    The sector starts at the closed leaf (along the wall) and ends at the
+    declared opening angle, always towards the room being checked. The room
+    whose geometry is being protected must be the room into which the leaf
+    opens; the other side is handled by the access zone and by the other room
+    call.
+    """
+
+    del config  # kept in the signature to mirror the other opening helpers
+    if opening.swing is None or opening.room_id is None:
+        return None
+    if opening.swing.angle_deg <= 0:
+        return None
+    if opening.swing.side == "interior" and room.id != opening.room_id:
+        return None
+    if opening.swing.side == "exterior" and room.id == opening.room_id:
+        return None
+
+    normal = _inward_normal(wall, opening, room)
+    if normal is None:
+        return None
+    unit, _ = _wall_basis(wall)
+    hinge_distance = (
+        opening.offset_mm
+        if opening.swing.hinge == "start"
+        else opening.offset_mm + opening.width_mm
+    )
+    hinge = (
+        wall.start_mm[0] + unit[0] * hinge_distance,
+        wall.start_mm[1] + unit[1] * hinge_distance,
+    )
+    closed = unit if opening.swing.hinge == "start" else (-unit[0], -unit[1])
+    cross = closed[0] * normal[1] - closed[1] * normal[0]
+    sign = 1.0 if cross >= 0 else -1.0
+    end = _rotate(closed, sign * opening.swing.angle_deg)
+    if end[0] * normal[0] + end[1] * normal[1] < 0:
+        sign = -sign
+    radius = float(opening.width_mm)
+    steps = max(2, math.ceil(opening.swing.angle_deg / 10))
+    points = [hinge]
+    for index in range(steps + 1):
+        fraction = index / steps
+        vector = _rotate(closed, sign * opening.swing.angle_deg * fraction)
+        points.append((hinge[0] + vector[0] * radius, hinge[1] + vector[1] * radius))
+    return Polygon(points)
+
+
+def use_space_zones(
+    furniture: Furniture,
+    catalog_item: CatalogItem | None,
+) -> dict[str, Polygon]:
+    return clearance_zones(furniture, effective_clearance(furniture, catalog_item))
+
+
+# Minimum physical sharing matrix. It only says which categories may share a
+# use zone when they are already close enough to overlap; it does not impose
+# proximity or grouping. Categories not listed here never share.
+_SHARED_USE_PAIRS = {
+    frozenset({"table", "chair"}),
+    frozenset({"table", "armchair"}),
+    frozenset({"table", "sofa"}),
+    frozenset({"table", "tv_stand"}),
+    frozenset({"table"}),
+    frozenset({"bed", "nightstand"}),
+    frozenset({"bed", "dresser"}),
+    frozenset({"sofa", "armchair"}),
+    frozenset({"sofa", "tv_stand"}),
+    frozenset({"sofa", "table"}),
+    frozenset({"armchair", "tv_stand"}),
+    frozenset({"desk", "chair"}),
+    frozenset({"counter", "appliance"}),
+    frozenset({"counter", "chair"}),
+    frozenset({"counter"}),
+    frozenset({"appliance"}),
+    frozenset({"bathroom_fixture"}),
+}
+
+
+def use_space_sharing_compatible(
+    first: Furniture,
+    first_footprint: Polygon,
+    first_zones: dict[str, Polygon],
+    first_catalog: CatalogItem | None,
+    second: Furniture,
+    second_footprint: Polygon,
+    second_zones: dict[str, Polygon],
+    second_catalog: CatalogItem | None,
+    tolerance_mm2: float,
+) -> bool:
+    """Whether two already-overlapping use spaces may share the same area.
+
+    The test is category-based and deliberately narrow. It does not move,
+    group, or rank furniture; it only prevents unrelated categories (for
+    example a wardrobe and a bed) from being treated as compatible users of the
+    same space. Fixed obstacles have no category and never share.
+    """
+
+    del first_footprint, first_zones, second_footprint, second_zones, tolerance_mm2
+    if first.id == second.id:
+        return True
+    if first_catalog is None or second_catalog is None:
+        return False
+    return frozenset({first_catalog.category, second_catalog.category}) in _SHARED_USE_PAIRS
 
 
 def window_access_zone(

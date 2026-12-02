@@ -31,6 +31,15 @@ class Settings(BaseSettings):
     default_solve_seconds: int = Field(default=90, gt=0, le=120)
     max_solve_seconds: int = Field(default=120, gt=0, le=120)
     poll_after_ms: int = Field(default=1000, ge=100)
+    demo_mode: bool = False
+    demo_session_header: str = "X-Demo-Session"
+    demo_admin_token: str | None = None
+    demo_max_active_jobs: int = Field(default=1, ge=1)
+    demo_global_queue_limit: int = Field(default=2, ge=1)
+    demo_jobs_per_hour: int = Field(default=20, ge=1)
+    demo_max_sessions: int = Field(default=200, ge=1)
+    candidate_limit_per_item: int = Field(default=30, ge=1)
+    candidate_limit_total: int = Field(default=600, ge=1)
 
     @property
     def allowed_origins(self) -> list[str]:

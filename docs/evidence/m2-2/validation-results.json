@@ -1,0 +1,1150 @@
+{
+  "generated_at": "2026-12-02T12:18:52.241387+00:00",
+  "catalog_version": "2026.10",
+  "homes": {
+    "reference": {
+      "plan": "plan_reference_home",
+      "name": "Vivienda clásica",
+      "baseline_valid": true,
+      "baseline_hard": [],
+      "baseline_quality": {},
+      "baseline_functional": [],
+      "rooms": {
+        "room_living": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_living"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 560,
+          "conflict_count": 16818,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 97.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay",
+                "stay",
+                "stay",
+                "stay",
+                "move",
+                "stay",
+                "move"
+              ]
+            },
+            {
+              "score": 97.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay",
+                "stay",
+                "stay",
+                "stay",
+                "move",
+                "stay",
+                "move"
+              ]
+            }
+          ]
+        },
+        "room_kitchen": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_kitchen"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 320,
+          "conflict_count": 5735,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move",
+                "stay",
+                "move",
+                "stay"
+              ]
+            },
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move",
+                "stay",
+                "stay",
+                "stay"
+              ]
+            }
+          ]
+        },
+        "room_bed_1": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_bed_1"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 160,
+          "conflict_count": 1050,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move",
+                "stay"
+              ]
+            },
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move",
+                "stay"
+              ]
+            }
+          ]
+        },
+        "room_bed_2": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_bed_2"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 320,
+          "conflict_count": 12996,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 98.6,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay",
+                "move",
+                "stay",
+                "move"
+              ]
+            },
+            {
+              "score": 98.2,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay",
+                "move",
+                "stay",
+                "move"
+              ]
+            }
+          ]
+        },
+        "room_bath_1": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_bath_1"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 80,
+          "conflict_count": 0,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move"
+              ]
+            },
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay"
+              ]
+            }
+          ]
+        },
+        "room_bath_2": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_bath_2"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 44,
+          "conflict_count": 0,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 96.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay"
+              ]
+            },
+            {
+              "score": 95.9,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move"
+              ]
+            }
+          ]
+        },
+        "room_hall": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_hall"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 79,
+          "conflict_count": 0,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay"
+              ]
+            },
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move"
+              ]
+            }
+          ]
+        }
+      },
+      "swaps": {
+        "room_bed_1__room_bed_2": {
+          "mode": "swap",
+          "room_ids": [
+            "room_bed_1",
+            "room_bed_2"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 402,
+          "conflict_count": 5702,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 95.8,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "modern": {
+      "plan": "plan_modern_3_bedrooms",
+      "name": "Vivienda moderna",
+      "baseline_valid": true,
+      "baseline_hard": [],
+      "baseline_quality": {
+        "WALL_AFFINITY": 3
+      },
+      "baseline_functional": [],
+      "rooms": {
+        "room_living": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_living"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 640,
+          "conflict_count": 21042,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 96.5,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay",
+                "move",
+                "stay",
+                "stay",
+                "stay",
+                "move",
+                "stay",
+                "move"
+              ]
+            },
+            {
+              "score": 95.6,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay",
+                "move",
+                "stay",
+                "stay",
+                "stay",
+                "move",
+                "stay",
+                "move"
+              ]
+            }
+          ]
+        },
+        "room_kitchen": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_kitchen"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 640,
+          "conflict_count": 28515,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move",
+                "stay",
+                "move",
+                "move",
+                "move",
+                "move",
+                "move",
+                "move"
+              ]
+            },
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move",
+                "stay",
+                "move",
+                "move",
+                "move",
+                "move",
+                "move",
+                "move"
+              ]
+            }
+          ]
+        },
+        "room_bed_1": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_bed_1"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 240,
+          "conflict_count": 2460,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay",
+                "move",
+                "move"
+              ]
+            },
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay",
+                "move",
+                "move"
+              ]
+            }
+          ]
+        },
+        "room_bed_3": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_bed_3"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 320,
+          "conflict_count": 14438,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move",
+                "move",
+                "stay",
+                "stay"
+              ]
+            },
+            {
+              "score": 97.7,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move",
+                "move",
+                "stay",
+                "stay"
+              ]
+            }
+          ]
+        },
+        "room_bath_1": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_bath_1"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 400,
+          "conflict_count": 7879,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay",
+                "move",
+                "stay",
+                "stay",
+                "move"
+              ]
+            },
+            {
+              "score": 100.0,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "stay",
+                "move",
+                "stay",
+                "stay",
+                "stay"
+              ]
+            }
+          ]
+        },
+        "room_bed_2": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_bed_2"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 320,
+          "conflict_count": 16699,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 98.1,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move",
+                "move",
+                "move",
+                "move"
+              ]
+            },
+            {
+              "score": 94.7,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "move",
+                "stay",
+                "move",
+                "move"
+              ]
+            }
+          ]
+        },
+        "room_hall": {
+          "mode": "redistribute",
+          "room_ids": [
+            "room_hall"
+          ],
+          "status": "infeasible",
+          "reason": "INFEASIBLE",
+          "diagnostics": [
+            {
+              "code": "NO_ITEMS_IN_SCOPE",
+              "furniture_id": null
+            }
+          ],
+          "candidate_count": 0,
+          "conflict_count": 0,
+          "validation_retries": 0,
+          "alternatives": []
+        }
+      },
+      "swaps": {
+        "room_bed_1__room_bed_3": {
+          "mode": "swap",
+          "room_ids": [
+            "room_bed_1",
+            "room_bed_3"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 536,
+          "conflict_count": 13921,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 97.8,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap"
+              ]
+            }
+          ]
+        },
+        "room_bed_1__room_bed_2": {
+          "mode": "swap",
+          "room_ids": [
+            "room_bed_1",
+            "room_bed_2"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [],
+          "candidate_count": 498,
+          "conflict_count": 9426,
+          "validation_retries": 0,
+          "alternatives": [
+            {
+              "score": 96.5,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap"
+              ]
+            }
+          ]
+        },
+        "room_bed_3__room_bed_2": {
+          "mode": "swap",
+          "room_ids": [
+            "room_bed_3",
+            "room_bed_2"
+          ],
+          "status": "complete",
+          "reason": "OK",
+          "diagnostics": [
+            {
+              "code": "INVALID_SOLUTION",
+              "furniture_id": null
+            }
+          ],
+          "candidate_count": 240,
+          "conflict_count": 4224,
+          "validation_retries": 12,
+          "alternatives": [
+            {
+              "score": 95.9,
+              "soft": [],
+              "engine_valid": true,
+              "engine_hard": [],
+              "functional": [],
+              "moves": [
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap",
+                "swap"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "cases": {
+    "clearance_overlap": {
+      "plan_model_valid": true,
+      "baseline_valid": false,
+      "baseline_hard": [
+        "USE_SPACE_OVERLAP"
+      ],
+      "baseline_quality": [],
+      "baseline_functional": [
+        "USE_SPACE_OVERLAP"
+      ],
+      "solve": {
+        "mode": "redistribute",
+        "room_ids": [
+          "room_test"
+        ],
+        "status": "complete",
+        "reason": "OK",
+        "diagnostics": [],
+        "candidate_count": 160,
+        "conflict_count": 566,
+        "validation_retries": 0,
+        "alternatives": [
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move",
+              "move"
+            ]
+          },
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move",
+              "move"
+            ]
+          }
+        ]
+      }
+    },
+    "door_shared_one_side": {
+      "plan_model_valid": true,
+      "baseline_valid": false,
+      "baseline_hard": [
+        "AISLE_TOO_NARROW",
+        "DOOR_BLOCKED"
+      ],
+      "baseline_quality": [],
+      "baseline_functional": [
+        "DOOR_BLOCKED"
+      ],
+      "solve": {
+        "mode": "redistribute",
+        "room_ids": [
+          "room_a"
+        ],
+        "status": "infeasible",
+        "reason": "INVALID_SOLUTION",
+        "diagnostics": [
+          {
+            "code": "INVALID_SOLUTION",
+            "furniture_id": null
+          }
+        ],
+        "candidate_count": 80,
+        "conflict_count": 0,
+        "validation_retries": 32,
+        "alternatives": []
+      }
+    },
+    "door_width_1600": {
+      "plan_model_valid": true,
+      "baseline_valid": false,
+      "baseline_hard": [
+        "DOOR_BLOCKED",
+        "DOOR_SWING_BLOCKED"
+      ],
+      "baseline_quality": [],
+      "baseline_functional": [
+        "DOOR_BLOCKED",
+        "DOOR_SWING_BLOCKED"
+      ],
+      "solve": {
+        "mode": "redistribute",
+        "room_ids": [
+          "room_test"
+        ],
+        "status": "complete",
+        "reason": "OK",
+        "diagnostics": [],
+        "candidate_count": 80,
+        "conflict_count": 0,
+        "validation_retries": 0,
+        "alternatives": [
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move"
+            ]
+          },
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move"
+            ]
+          }
+        ]
+      }
+    },
+    "empty_scope": {
+      "plan_model_valid": true,
+      "baseline_valid": true,
+      "baseline_hard": [],
+      "baseline_quality": [
+        "WALL_AFFINITY"
+      ],
+      "baseline_functional": [],
+      "solve": {
+        "mode": "redistribute",
+        "room_ids": [
+          "room_test"
+        ],
+        "status": "infeasible",
+        "reason": "INFEASIBLE",
+        "diagnostics": [
+          {
+            "code": "NO_ITEMS_IN_SCOPE",
+            "furniture_id": null
+          }
+        ],
+        "candidate_count": 0,
+        "conflict_count": 0,
+        "validation_retries": 0,
+        "alternatives": []
+      }
+    },
+    "invalid_geometry_import": {
+      "plan_model_valid": true,
+      "baseline_valid": false,
+      "baseline_hard": [
+        "OUT_OF_ROOM"
+      ],
+      "baseline_quality": [],
+      "baseline_functional": [
+        "OUT_OF_ROOM"
+      ],
+      "solve": {
+        "mode": "redistribute",
+        "room_ids": [
+          "room_test"
+        ],
+        "status": "complete",
+        "reason": "OK",
+        "diagnostics": [],
+        "candidate_count": 80,
+        "conflict_count": 0,
+        "validation_retries": 0,
+        "alternatives": [
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move"
+            ]
+          },
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move"
+            ]
+          }
+        ]
+      }
+    },
+    "irregular_l_shape": {
+      "plan_model_valid": false,
+      "error": "1 validation error for PlanDocument\nrooms.0.polygonMm\n  List should have at most 4 items after validation, not 6 [type=too_long, input_value=[[0, 0], [6000, 0], [6000...[3000, 4000], [0, 4000]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long"
+    },
+    "orientation_back_to_wall": {
+      "plan_model_valid": true,
+      "baseline_valid": true,
+      "baseline_hard": [],
+      "baseline_quality": [],
+      "baseline_functional": [],
+      "solve": {
+        "mode": "redistribute",
+        "room_ids": [
+          "room_test"
+        ],
+        "status": "complete",
+        "reason": "OK",
+        "diagnostics": [],
+        "candidate_count": 56,
+        "conflict_count": 0,
+        "validation_retries": 0,
+        "alternatives": [
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move"
+            ]
+          },
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move"
+            ]
+          }
+        ]
+      }
+    },
+    "passage_blocked_with_door": {
+      "plan_model_valid": true,
+      "baseline_valid": false,
+      "baseline_hard": [
+        "CIRCULATION_DISCONNECTED",
+        "PASSAGE_BLOCKED"
+      ],
+      "baseline_quality": [
+        "WALL_AFFINITY"
+      ],
+      "baseline_functional": [
+        "PASSAGE_BLOCKED"
+      ],
+      "solve": {
+        "mode": "redistribute",
+        "room_ids": [
+          "room_test"
+        ],
+        "status": "complete",
+        "reason": "OK",
+        "diagnostics": [],
+        "candidate_count": 80,
+        "conflict_count": 0,
+        "validation_retries": 0,
+        "alternatives": [
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move"
+            ]
+          },
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move"
+            ]
+          }
+        ]
+      }
+    },
+    "passage_only": {
+      "plan_model_valid": true,
+      "baseline_valid": true,
+      "baseline_hard": [],
+      "baseline_quality": [],
+      "baseline_functional": [],
+      "solve": {
+        "mode": "redistribute",
+        "room_ids": [
+          "room_test"
+        ],
+        "status": "complete",
+        "reason": "OK",
+        "diagnostics": [],
+        "candidate_count": 80,
+        "conflict_count": 0,
+        "validation_retries": 0,
+        "alternatives": [
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move"
+            ]
+          },
+          {
+            "score": 93.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "stay"
+            ]
+          }
+        ]
+      }
+    },
+    "preserve_room_function": {
+      "plan_model_valid": true,
+      "baseline_valid": false,
+      "baseline_hard": [
+        "ROOM_TYPE_INCOMPATIBLE"
+      ],
+      "baseline_quality": [
+        "WALL_AFFINITY"
+      ],
+      "baseline_functional": [],
+      "solve": {
+        "mode": "redistribute",
+        "room_ids": [
+          "room_test"
+        ],
+        "status": "infeasible",
+        "reason": "NO_CANDIDATES",
+        "diagnostics": [
+          {
+            "code": "ITEM_NO_CANDIDATES",
+            "furniture_id": "f_sofa"
+          }
+        ],
+        "candidate_count": 0,
+        "conflict_count": 0,
+        "validation_retries": 0,
+        "alternatives": []
+      }
+    },
+    "pruning_false_infeasible": {
+      "plan_model_valid": true,
+      "baseline_valid": true,
+      "baseline_hard": [],
+      "baseline_quality": [
+        "WALL_AFFINITY"
+      ],
+      "baseline_functional": [],
+      "solve": {
+        "mode": "redistribute",
+        "room_ids": [
+          "room_test"
+        ],
+        "status": "complete",
+        "reason": "OK",
+        "diagnostics": [],
+        "candidate_count": 160,
+        "conflict_count": 3196,
+        "validation_retries": 0,
+        "alternatives": [
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move",
+              "move"
+            ]
+          },
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move",
+              "move"
+            ]
+          }
+        ]
+      }
+    },
+    "window_tall": {
+      "plan_model_valid": true,
+      "baseline_valid": false,
+      "baseline_hard": [
+        "WINDOW_BLOCKED"
+      ],
+      "baseline_quality": [],
+      "baseline_functional": [
+        "WINDOW_BLOCKED"
+      ],
+      "solve": {
+        "mode": "redistribute",
+        "room_ids": [
+          "room_test"
+        ],
+        "status": "complete",
+        "reason": "OK",
+        "diagnostics": [],
+        "candidate_count": 80,
+        "conflict_count": 0,
+        "validation_retries": 0,
+        "alternatives": [
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move"
+            ]
+          },
+          {
+            "score": 100.0,
+            "soft": [],
+            "engine_valid": true,
+            "engine_hard": [],
+            "functional": [],
+            "moves": [
+              "move"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

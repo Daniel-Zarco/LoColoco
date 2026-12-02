@@ -1,7 +1,9 @@
 from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import cast
 
-from locoloco_domain.catalog import Catalog
-from locoloco_domain.plan import PlanDocument, Room
+from locoloco_domain.catalog import Catalog, CatalogItem
+from locoloco_domain.plan import Furniture, PlanDocument, Room
 from shapely.geometry import Polygon, box
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
@@ -16,11 +18,12 @@ from locoloco_geometry.models import (
     Severity,
 )
 from locoloco_geometry.shapes import (
-    clearance_zones,
-    door_access_zone,
-    effective_clearance,
+    door_swing_zone,
     furniture_footprint,
+    opening_access_zone,
     room_polygon,
+    use_space_sharing_compatible,
+    use_space_zones,
     window_access_zone,
 )
 
@@ -66,60 +69,227 @@ def _violation(
     )
 
 
-def _door_zones(
+@dataclass(frozen=True)
+class _OpeningZone:
+    zone: BaseGeometry
+    opening_id: str
+    kind: str
+
+
+@dataclass(frozen=True)
+class _WindowZone:
+    zone: BaseGeometry
+    sill_mm: int
+    opening_id: str
+
+
+def _opening_zones(
     plan: PlanDocument,
     rooms: dict[str, Room],
     config: GeometryConfig,
-) -> tuple[dict[str, list[BaseGeometry]], list[GeometryViolation]]:
-    zones: dict[str, list[BaseGeometry]] = {room_id: [] for room_id in rooms}
+    focus_room_ids: set[str] | None = None,
+) -> tuple[
+    dict[str, list[_OpeningZone]],
+    dict[str, list[_OpeningZone]],
+    dict[str, list[_WindowZone]],
+    list[GeometryViolation],
+]:
+    access: dict[str, list[_OpeningZone]] = {room_id: [] for room_id in rooms}
+    swings: dict[str, list[_OpeningZone]] = {room_id: [] for room_id in rooms}
+    windows: dict[str, list[_WindowZone]] = {room_id: [] for room_id in rooms}
     violations: list[GeometryViolation] = []
     for wall in plan.walls:
         for opening in wall.openings:
-            if opening.kind != "door":
-                continue
-            if opening.room_id is None or opening.room_id not in rooms:
+            if opening.kind in {"door", "passage"} and (
+                opening.room_id is None or opening.room_id not in rooms
+            ):
                 violations.append(
                     _violation(
                         "R-GEOM-05",
                         "DOOR_ROOM_MISSING",
                         "hard",
-                        "La puerta no tiene una habitación servida válida",
+                        "La abertura no tiene una habitación servida válida",
                         f"El hueco {opening.id} no puede validarse sin una habitación asociada.",
                         [opening.id, wall.id],
                     )
                 )
                 continue
-            room = rooms[opening.room_id]
-            zone = door_access_zone(wall, opening, room, config)
-            if zone is None or zone.area <= 0:
-                violations.append(
-                    _violation(
-                        "R-GEOM-05",
-                        "DOOR_ZONE_INVALID",
-                        "hard",
-                        "No se pudo construir la zona de acceso de la puerta",
-                        f"La geometría del hueco {opening.id} no permite una zona interior.",
-                        [opening.id, wall.id, room.id],
-                        room.id,
+            for room_id, room in rooms.items():
+                if focus_room_ids is not None and room_id not in focus_room_ids:
+                    continue
+                polygon = room_polygon(room)
+                if opening.kind in {"door", "passage"}:
+                    zone = opening_access_zone(wall, opening, room, config)
+                    if zone is not None:
+                        clipped = zone.intersection(polygon)
+                        if clipped.area > 0:
+                            access[room_id].append(
+                                _OpeningZone(
+                                    zone=clipped,
+                                    opening_id=opening.id,
+                                    kind=opening.kind,
+                                )
+                            )
+                    swing = door_swing_zone(wall, opening, room, config)
+                    if swing is not None:
+                        clipped_swing = swing.intersection(polygon)
+                        if clipped_swing.area > 0:
+                            swings[room_id].append(
+                                _OpeningZone(
+                                    zone=clipped_swing,
+                                    opening_id=opening.id,
+                                    kind=opening.kind,
+                                )
+                            )
+                elif opening.kind == "window" and opening.sill_mm is not None:
+                    zone = window_access_zone(wall, opening, room, config)
+                    if zone is not None:
+                        clipped = zone.intersection(polygon)
+                        if clipped.area > 0:
+                            windows[room_id].append(
+                                _WindowZone(
+                                    zone=clipped,
+                                    sill_mm=opening.sill_mm,
+                                    opening_id=opening.id,
+                                )
+                            )
+    return access, swings, windows, violations
+
+
+def _check_furniture_integrity(
+    plan: PlanDocument,
+    previous: PlanDocument | None,
+) -> list[GeometryViolation]:
+    if previous is None:
+        return []
+    current_ids = {furniture.id for furniture in plan.furniture}
+    previous_ids = {furniture.id for furniture in previous.furniture}
+    violations: list[GeometryViolation] = []
+    for furniture_id in sorted(previous_ids - current_ids):
+        violations.append(
+            _violation(
+                "R-GEOM-03",
+                "FURNITURE_MISSING",
+                "hard",
+                "Falta un mueble del plano original",
+                f"El mueble {furniture_id} no está en la propuesta.",
+                [furniture_id],
+            )
+        )
+    for furniture_id in sorted(current_ids - previous_ids):
+        violations.append(
+            _violation(
+                "R-GEOM-03",
+                "FURNITURE_ADDED",
+                "hard",
+                "La propuesta contiene un mueble que no estaba en el plano original",
+                f"El mueble {furniture_id} no pertenece al plano base.",
+                [furniture_id],
+            )
+        )
+    return violations
+
+
+def _use_space_violations(
+    room: Room,
+    room_furniture: Sequence[Furniture],
+    room_obstacles: Sequence[BaseGeometry],
+    footprints: dict[str, Polygon],
+    catalog_items: dict[str, CatalogItem],
+    config: GeometryConfig,
+) -> list[GeometryViolation]:
+    violations: list[GeometryViolation] = []
+    room_polygon_value = room_polygon(room)
+    zones_by_id: dict[str, dict[str, Polygon]] = {}
+    for furniture in room_furniture:
+        zones: dict[str, Polygon] = {}
+        for direction, zone in use_space_zones(
+            furniture,
+            catalog_items.get(furniture.catalog_id),
+        ).items():
+            clipped = zone.intersection(room_polygon_value)
+            if clipped.area > config.overlap_tolerance_mm2:
+                zones[direction] = cast(Polygon, clipped)
+        zones_by_id[furniture.id] = zones
+
+    for furniture in room_furniture:
+        catalog_item = catalog_items.get(furniture.catalog_id)
+        zones = zones_by_id[furniture.id]
+        for direction, zone in zones.items():
+            for obstacle in room_obstacles:
+                overlap = zone.intersection(obstacle).area
+                if overlap > config.overlap_tolerance_mm2:
+                    violations.append(
+                        _violation(
+                            "R-GEOM-12",
+                            "USE_SPACE_BLOCKED",
+                            "hard",
+                            "El espacio de uso está ocupado por un obstáculo fijo",
+                            f"El espacio {direction} de {furniture.id} invade un obstáculo.",
+                            [furniture.id],
+                            room.id,
+                            overlap,
+                            config.overlap_tolerance_mm2,
+                            "mm2",
+                        )
                     )
+            for other in room_furniture:
+                if other.id == furniture.id:
+                    continue
+                if furniture.locked and other.locked:
+                    # Pre-existing locked furniture is not moved by this
+                    # solver run; its own legacy overlap is not a new defect.
+                    continue
+                other_catalog = catalog_items.get(other.catalog_id)
+                other_zones = zones_by_id[other.id]
+                compatible = use_space_sharing_compatible(
+                    furniture,
+                    footprints[furniture.id],
+                    zones,
+                    catalog_item,
+                    other,
+                    footprints[other.id],
+                    other_zones,
+                    other_catalog,
+                    config.overlap_tolerance_mm2,
                 )
-                continue
-            clipped = zone.intersection(room_polygon(room))
-            if clipped.area <= 0:
-                violations.append(
-                    _violation(
-                        "R-GEOM-05",
-                        "DOOR_ZONE_OUTSIDE",
-                        "hard",
-                        "La zona de acceso de la puerta queda fuera de la habitación",
-                        f"El hueco {opening.id} no proyecta una zona interior en {room.id}.",
-                        [opening.id, wall.id, room.id],
-                        room.id,
+                footprint_overlap = zone.intersection(footprints[other.id]).area
+                if footprint_overlap > config.overlap_tolerance_mm2 and not compatible:
+                    violations.append(
+                        _violation(
+                            "R-GEOM-12",
+                            "USE_SPACE_BLOCKED",
+                            "hard",
+                            "El espacio de uso está ocupado por otro mueble",
+                            f"El espacio {direction} de {furniture.id} choca con {other.id}.",
+                            [furniture.id, other.id],
+                            room.id,
+                            footprint_overlap,
+                            config.overlap_tolerance_mm2,
+                            "mm2",
+                        )
                     )
-                )
-                continue
-            zones[room.id].append(clipped)
-    return zones, violations
+                for other_direction, other_zone in other_zones.items():
+                    overlap = zone.intersection(other_zone).area
+                    if overlap > config.overlap_tolerance_mm2 and not compatible:
+                        violations.append(
+                            _violation(
+                                "R-GEOM-12",
+                                "USE_SPACE_OVERLAP",
+                                "hard",
+                                "Dos espacios de uso incompatibles se solapan",
+                                (
+                                    f"El espacio {direction} de {furniture.id} se solapa "
+                                    f"con el {other_direction} de {other.id}."
+                                ),
+                                [furniture.id, other.id],
+                                room.id,
+                                overlap,
+                                config.overlap_tolerance_mm2,
+                                "mm2",
+                            )
+                        )
+    return violations
 
 
 def _check_locked(
@@ -176,12 +346,28 @@ def validate_plan_geometry(
     previous_plan: PlanDocument | None = None,
     obstacles: Sequence[FixedObstacle] = (),
     config: GeometryConfig | None = None,
+    focus_room_ids: Sequence[str] | None = None,
+    baseline_report: GeometryReport | None = None,
 ) -> GeometryReport:
+    """Validate a plan, optionally limiting room geometry to changed rooms.
+
+    ``focus_room_ids`` is an internal performance path used by the solver while
+    it probes candidate assignments. Global integrity/locking checks still run
+    for the whole plan. Unchanged room metrics are copied from
+    ``baseline_report`` (the already validated base plan), so the returned
+    report keeps the same full shape as a normal validation.
+    """
+
     config = config or GeometryConfig()
     hard: list[GeometryViolation] = []
     quality: list[GeometryViolation] = []
     room_metrics: dict[str, RoomMetrics] = {}
     rooms = {room.id: room for room in plan.rooms}
+    active_room_ids = (
+        None
+        if focus_room_ids is None
+        else {room_id for room_id in focus_room_ids if room_id in rooms}
+    )
     furniture_by_id = {furniture.id: furniture for furniture in plan.furniture}
     footprints = {
         furniture_id: furniture_footprint(furniture)
@@ -190,6 +376,7 @@ def validate_plan_geometry(
     catalog_items = {item.code: item for item in catalog.items}
     obstacle_polygons = [obstacle.polygon for obstacle in obstacles]
 
+    hard.extend(_check_furniture_integrity(plan, previous_plan))
     hard.extend(_check_locked(plan, previous_plan))
 
     for furniture in plan.furniture:
@@ -211,10 +398,17 @@ def validate_plan_geometry(
                 )
             )
 
-    door_zones, door_issues = _door_zones(plan, rooms, config)
-    hard.extend(door_issues)
+    access_zones, swing_zones, window_zones, opening_issues = _opening_zones(
+        plan,
+        rooms,
+        config,
+        active_room_ids,
+    )
+    hard.extend(opening_issues)
 
     for room in plan.rooms:
+        if active_room_ids is not None and room.id not in active_room_ids:
+            continue
         if not _room_is_rectangle(room):
             hard.append(
                 _violation(
@@ -351,91 +545,29 @@ def validate_plan_geometry(
                         )
                     )
 
-            catalog_item = catalog_items.get(furniture.catalog_id)
-            clearance = effective_clearance(furniture, catalog_item)
-            for direction, zone in clearance_zones(furniture, clearance).items():
-                for other in room_furniture:
-                    if other.id == furniture.id:
-                        continue
-                    overlap = zone.intersection(footprints[other.id]).area
-                    if overlap > config.overlap_tolerance_mm2:
-                        quality.append(
-                            _violation(
-                                "R-GEOM-12",
-                                "CLEARANCE_BLOCKED",
-                                "quality",
-                                "El espacio de seguridad está ocupado",
-                                f"El clearance {direction} de {furniture.id} choca con {other.id}.",
-                                [furniture.id, other.id],
-                                room.id,
-                                overlap,
-                                config.overlap_tolerance_mm2,
-                                "mm2",
-                            )
-                        )
-                for obstacle in room_obstacles:
-                    overlap = zone.intersection(obstacle).area
-                    if overlap > config.overlap_tolerance_mm2:
-                        quality.append(
-                            _violation(
-                                "R-GEOM-12",
-                                "CLEARANCE_BLOCKED",
-                                "quality",
-                                "El espacio de seguridad está ocupado por un obstáculo",
-                                f"Obstáculo en el clearance {direction} de {furniture.id}.",
-                                [furniture.id],
-                                room.id,
-                                overlap,
-                                config.overlap_tolerance_mm2,
-                                "mm2",
-                            )
-                        )
+        hard.extend(
+            _use_space_violations(
+                room,
+                room_furniture,
+                room_obstacles,
+                footprints,
+                catalog_items,
+                config,
+            )
+        )
 
-        for wall in plan.walls:
-            for opening in wall.openings:
-                if opening.kind != "window" or opening.room_id != room.id:
-                    continue
-                if opening.sill_mm is None:
-                    continue
-                window_zone = window_access_zone(wall, opening, room, config)
-                if window_zone is None:
-                    continue
-                clipped_zone = window_zone.intersection(polygon)
-                if clipped_zone.area <= 0:
-                    continue
-                for furniture in room_furniture:
-                    overlap = footprints[furniture.id].intersection(clipped_zone).area
-                    if (
-                        overlap > config.overlap_tolerance_mm2
-                        and furniture.height_mm > opening.sill_mm
-                    ):
-                        quality.append(
-                            _violation(
-                                "R-GEOM-09",
-                                "WINDOW_BLOCKED",
-                                "quality",
-                                "Un mueble alto bloquea la ventana",
-                                f"{furniture.id} supera el antepecho de {opening.sill_mm} mm.",
-                                [furniture.id, opening.id],
-                                room.id,
-                                furniture.height_mm,
-                                opening.sill_mm,
-                                "mm",
-                            )
-                        )
-
-        for door_zone in door_zones.get(room.id, []):
+        for access in access_zones.get(room.id, []):
             for furniture in room_furniture:
-                overlap = footprints[furniture.id].intersection(door_zone).area
+                overlap = footprints[furniture.id].intersection(access.zone).area
                 if overlap > config.overlap_tolerance_mm2:
                     hard.append(
                         _violation(
                             "R-GEOM-05",
-                            "DOOR_BLOCKED",
+                            "DOOR_BLOCKED" if access.kind == "door" else "PASSAGE_BLOCKED",
                             "hard",
-                            "La zona de acceso de una puerta está ocupada",
-                            f"{furniture.id} invade la zona de acceso de una puerta.",
-                            [furniture.id],
+                            "La zona de acceso de una abertura está ocupada",
+                            f"{furniture.id} invade {access.opening_id}.",
+                            [furniture.id, access.opening_id],
                             room.id,
                             overlap,
                             config.overlap_tolerance_mm2,
@@ -443,16 +575,16 @@ def validate_plan_geometry(
                         )
                     )
             for obstacle in room_obstacles:
-                overlap = door_zone.intersection(obstacle).area
+                overlap = access.zone.intersection(obstacle).area
                 if overlap > config.overlap_tolerance_mm2:
                     hard.append(
                         _violation(
                             "R-GEOM-05",
-                            "DOOR_BLOCKED",
+                            "DOOR_BLOCKED" if access.kind == "door" else "PASSAGE_BLOCKED",
                             "hard",
-                            "Un obstáculo fijo bloquea una puerta",
-                            f"La zona de acceso de {room.id} está ocupada por un obstáculo.",
-                            [room.id],
+                            "Un obstáculo fijo bloquea una abertura",
+                            f"La abertura {access.opening_id} está ocupada por un obstáculo.",
+                            [access.opening_id, room.id],
                             room.id,
                             overlap,
                             config.overlap_tolerance_mm2,
@@ -460,10 +592,85 @@ def validate_plan_geometry(
                         )
                     )
 
+        for swing in swing_zones.get(room.id, []):
+            for furniture in room_furniture:
+                overlap = footprints[furniture.id].intersection(swing.zone).area
+                if overlap > config.overlap_tolerance_mm2:
+                    hard.append(
+                        _violation(
+                            "R-GEOM-05",
+                            "DOOR_SWING_BLOCKED",
+                            "hard",
+                            "Un mueble invade el barrido de una puerta",
+                            f"{furniture.id} ocupa el barrido de {swing.opening_id}.",
+                            [furniture.id, swing.opening_id],
+                            room.id,
+                            overlap,
+                            config.overlap_tolerance_mm2,
+                            "mm2",
+                        )
+                    )
+            for obstacle in room_obstacles:
+                overlap = swing.zone.intersection(obstacle).area
+                if overlap > config.overlap_tolerance_mm2:
+                    hard.append(
+                        _violation(
+                            "R-GEOM-05",
+                            "DOOR_SWING_BLOCKED",
+                            "hard",
+                            "Un obstáculo fijo bloquea el barrido de una puerta",
+                            f"El barrido de {swing.opening_id} está ocupado.",
+                            [swing.opening_id, room.id],
+                            room.id,
+                            overlap,
+                            config.overlap_tolerance_mm2,
+                            "mm2",
+                        )
+                    )
+
+        for window in window_zones.get(room.id, []):
+            for furniture in room_furniture:
+                if furniture.height_mm <= window.sill_mm:
+                    continue
+                overlap = footprints[furniture.id].intersection(window.zone).area
+                if overlap > config.overlap_tolerance_mm2:
+                    hard.append(
+                        _violation(
+                            "R-GEOM-09",
+                            "WINDOW_BLOCKED",
+                            "hard",
+                            "Un mueble alto bloquea la ventana",
+                            f"{furniture.id} supera el antepecho de {window.sill_mm} mm.",
+                            [furniture.id, window.opening_id],
+                            room.id,
+                            furniture.height_mm,
+                            window.sill_mm,
+                            "mm",
+                        )
+                    )
+            for obstacle in room_obstacles:
+                overlap = window.zone.intersection(obstacle).area
+                if overlap > config.overlap_tolerance_mm2:
+                    hard.append(
+                        _violation(
+                            "R-GEOM-09",
+                            "WINDOW_BLOCKED",
+                            "hard",
+                            "Un obstáculo fijo bloquea la ventana",
+                            f"El acceso de {window.opening_id} está ocupado.",
+                            [window.opening_id, room.id],
+                            room.id,
+                            overlap,
+                            config.overlap_tolerance_mm2,
+                            "mm2",
+                        )
+                    )
+
+        access_geometries = [access.zone for access in access_zones.get(room.id, [])]
         circulation = evaluate_circulation(
             polygon,
             [*room_footprints, *room_obstacles],
-            door_zones.get(room.id, []),
+            access_geometries,
             config,
         )
         if circulation.door_access_missing:
@@ -520,12 +727,23 @@ def validate_plan_geometry(
             free_ratio=round(free_area / polygon.area, 6) if polygon.area else 0.0,
             passable_area_mm2=circulation.passable_area_mm2,
             passable_ratio=circulation.passable_ratio,
-            door_count=len(door_zones.get(room.id, [])),
+            door_count=len(access_zones.get(room.id, [])),
             free_connected=circulation.free_connected,
             connected=circulation.connected,
             min_aisle_ok=circulation.min_aisle_ok,
             grid_resolution_mm=config.grid_resolution_mm,
         )
+
+    if active_room_ids is not None and baseline_report is not None:
+        for room in plan.rooms:
+            if room.id in active_room_ids:
+                continue
+            baseline_metrics = baseline_report.rooms.get(room.id)
+            if baseline_metrics is not None:
+                room_metrics[room.id] = baseline_metrics
+        room_metrics = {
+            room.id: room_metrics[room.id] for room in plan.rooms if room.id in room_metrics
+        }
 
     checked_rules = list(CHECKED_RULES)
     if previous_plan is not None:

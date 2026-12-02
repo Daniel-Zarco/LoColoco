@@ -16,6 +16,7 @@ COPY data data
 COPY apps/api apps/api
 COPY apps/worker apps/worker
 COPY libs/python libs/python
+COPY scripts scripts
 
 RUN uv sync --frozen --no-dev --all-packages
 

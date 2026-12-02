@@ -16,6 +16,11 @@ from locoloco_geometry.validator import validate_plan_geometry
 from locoloco_persistence.jobs import AlternativeRepository, RedistributionRepository
 from locoloco_persistence.repositories import CatalogRepository, PlanRepository
 
+from locoloco_api.demo import (
+    DemoAccessDep,
+    assert_alternative_access,
+    assert_redistribution_access,
+)
 from locoloco_api.deps import CatalogDep, LimitsDep, SessionDep
 from locoloco_api.schemas import (
     AlternativeAcceptResponse,
@@ -65,7 +70,9 @@ def _response(
 def list_alternatives(
     redistribution_id: UUID,
     session: SessionDep,
+    demo: DemoAccessDep,
 ) -> list[AlternativeResponse]:
+    assert_redistribution_access(session, demo, redistribution_id)
     pair = RedistributionRepository(session).get_with_job(redistribution_id)
     if pair is None:
         raise NotFoundError(f"no existe la redistribución {redistribution_id}")
@@ -83,7 +90,9 @@ def list_alternatives(
 def get_alternative(
     alternative_id: UUID,
     session: SessionDep,
+    demo: DemoAccessDep,
 ) -> AlternativeResponse:
+    assert_alternative_access(session, demo, alternative_id)
     repository = AlternativeRepository(session)
     alternative = repository.get(alternative_id)
     if alternative is None:
@@ -101,7 +110,9 @@ def accept_alternative(
     session: SessionDep,
     catalog: CatalogDep,
     limits: LimitsDep,
+    demo: DemoAccessDep,
 ) -> AlternativeAcceptResponse:
+    assert_alternative_access(session, demo, alternative_id)
     repository = AlternativeRepository(session)
     context = repository.get_for_accept(alternative_id)
     if context is None:
