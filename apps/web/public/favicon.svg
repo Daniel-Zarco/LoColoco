@@ -1,12 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="LoColoco">
-  <circle cx="256" cy="256" r="256" fill="#00843d" />
-  <rect x="302" y="128" width="48" height="124" rx="12" fill="#ffffff" />
+  <rect x="360" y="92" width="54" height="170" rx="14" fill="#00843d" />
   <path
-    d="M256 118C248 118 240 122 234 128L102 252C92 261 92 276 102 285C112 294 127 294 137 285L160 264V348C160 370 174 384 196 384H316C338 384 352 370 352 348V264L375 285C385 294 400 294 410 285C420 276 420 261 410 252L278 128C272 122 264 118 256 118Z"
-    fill="#ffffff"
-  />
-  <path
-    d="M225 384V318C225 302 236 292 252 292H260C276 292 287 302 287 318V384Z"
+    d="M256 58 36 278h440Z"
     fill="#00843d"
+    stroke="#00843d"
+    stroke-width="24"
+    stroke-linejoin="round"
+  />
+  <rect x="120" y="240" width="272" height="230" rx="30" fill="#00843d" />
+  <path
+    d="M218 470V358a38 38 0 0 1 76 0v112Z"
+    fill="#ffffff"
   />
 </svg>
