@@ -138,6 +138,23 @@ describe('WorkspaceStore', () => {
     expect(editor.readOnly()).toBe(false);
   });
 
+  it('marks only the seeded production demo as a demo session', () => {
+    const { workspace } = setup(makeApi());
+    workspace.mode.set('api');
+    workspace.meta.set({ ...meta, environment: 'production' });
+    workspace.projects.set([{ ...project, name: 'Viviendas de ejemplo' }]);
+    workspace.selectedProjectId.set(project.id);
+
+    expect(workspace.isDemoSession()).toBe(true);
+
+    workspace.meta.set({ ...meta, environment: 'development' });
+    expect(workspace.isDemoSession()).toBe(false);
+
+    workspace.meta.set({ ...meta, environment: 'production' });
+    workspace.mode.set('demo');
+    expect(workspace.isDemoSession()).toBe(false);
+  });
+
   it('filters projects marked as test and prefers the legitimate example project', async () => {
     const api = makeApi();
     const exampleProject: ProjectDto = {

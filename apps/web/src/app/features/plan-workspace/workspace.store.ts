@@ -101,6 +101,15 @@ export class WorkspaceStore {
       !this.loading() &&
       !this.busy(),
   );
+  // The public demo runs the production build against the seeded example
+  // homes. Local development and tests use another environment/project, so
+  // the destructive "restore original homes" action stays hidden there.
+  readonly isDemoSession = computed(
+    () =>
+      this.mode() === 'api' &&
+      this.meta()?.environment === 'production' &&
+      this.selectedProject()?.name === EXAMPLE_PROJECT_NAME,
+  );
 
   bootstrap(): Observable<void> {
     this.loading.set(true);

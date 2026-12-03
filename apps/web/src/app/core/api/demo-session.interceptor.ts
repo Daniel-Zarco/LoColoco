@@ -1,15 +1,15 @@
 import type { HttpInterceptorFn } from '@angular/common/http';
 
-const STORAGE_KEY = 'locoloco.demo.session';
+export const DEMO_SESSION_STORAGE_KEY = 'locoloco.demo.session';
 const HEADER = 'X-Demo-Session';
 
 function sessionToken(): string {
-  const existing = globalThis.localStorage?.getItem(STORAGE_KEY);
+  const existing = globalThis.localStorage?.getItem(DEMO_SESSION_STORAGE_KEY);
   if (existing) {
     return existing;
   }
   const token = crypto.randomUUID().replaceAll('-', '');
-  globalThis.localStorage?.setItem(STORAGE_KEY, token);
+  globalThis.localStorage?.setItem(DEMO_SESSION_STORAGE_KEY, token);
   return token;
 }
 

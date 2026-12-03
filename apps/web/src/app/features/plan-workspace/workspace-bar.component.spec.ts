@@ -4,8 +4,10 @@ import { of } from 'rxjs';
 
 import { ApiError } from '../../core/api/api-error';
 import type { PlanDto, PlanVersionDto, ProjectDto } from '../../core/api/api.models';
+import { DemoSessionService } from '../../core/api/demo-session.service';
 import { PlanEditorStore } from '../plan-editor/plan-editor.store';
 import { makeTestPlan } from '../plan-editor/plan.test-fixture';
+import { OptimizationStore } from './optimization.store';
 import { WorkspaceBarComponent } from './workspace-bar.component';
 import { WorkspaceStore } from './workspace.store';
 
@@ -57,6 +59,7 @@ function setup(mode: 'api' | 'demo' = 'api') {
     busy: signal(false),
     canSave: signal(true),
     canExport: signal(true),
+    isDemoSession: signal(false),
     versionLabel: signal(mode === 'api' ? 'v2' : 'Demo local'),
     error: signal<ApiError | null>(null),
     message: signal<string | null>(null),
@@ -71,9 +74,24 @@ function setup(mode: 'api' | 'demo' = 'api') {
     clearError: vi.fn(),
     clearMessage: vi.fn(),
   };
+  const optimization = {
+    isRunning: signal(false),
+    canStart: signal(true),
+    blockingReason: signal<string | null>(null),
+    open: vi.fn(),
+  };
+  const demoSession = {
+    clear: vi.fn(),
+    reload: vi.fn(),
+  };
   TestBed.configureTestingModule({
     imports: [WorkspaceBarComponent],
-    providers: [PlanEditorStore, { provide: WorkspaceStore, useValue: workspace }],
+    providers: [
+      PlanEditorStore,
+      { provide: WorkspaceStore, useValue: workspace },
+      { provide: OptimizationStore, useValue: optimization },
+      { provide: DemoSessionService, useValue: demoSession },
+    ],
   });
   const editor = TestBed.inject(PlanEditorStore);
   editor.loadPlan(makeTestPlan());
@@ -81,6 +99,8 @@ function setup(mode: 'api' | 'demo' = 'api') {
     fixture: TestBed.createComponent(WorkspaceBarComponent),
     workspace,
     editor,
+    optimization,
+    demoSession,
   };
 }
 
@@ -234,6 +254,73 @@ describe('WorkspaceBarComponent', () => {
     );
     publish?.click();
     expect(workspace.publishDemo).toHaveBeenCalledOnce();
+  });
+
+  it('shows restore only for the public demo session and keeps reset changes', () => {
+    const { fixture, workspace } = setup();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const restoreButton = () =>
+      Array.from(root.querySelectorAll<HTMLButtonElement>('.actions-popover button')).find(
+        (button) => button.textContent?.includes('Restaurar viviendas originales'),
+      );
+
+    expect(restoreButton()).toBeUndefined();
+    expect(root.textContent).toContain('Restablecer cambios');
+
+    workspace.isDemoSession.set(true);
+    fixture.detectChanges();
+
+    expect(restoreButton()).toBeTruthy();
+    expect(root.textContent).toContain('Restablecer cambios');
+  });
+
+  it('keeps the session when restore is cancelled and clears it when confirmed', () => {
+    const { fixture, workspace, demoSession } = setup();
+    workspace.isDemoSession.set(true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const button = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('.actions-popover button'),
+    ).find((item) => item.textContent?.includes('Restaurar viviendas originales'));
+    expect(button).toBeTruthy();
+    const confirm = vi.spyOn(globalThis, 'confirm').mockReturnValue(false);
+
+    button?.click();
+    expect(confirm).toHaveBeenCalledOnce();
+    const message = String(confirm.mock.calls[0]?.[0] ?? '');
+    expect(message).toContain('ambas viviendas');
+    expect(message).toContain('versiones guardadas');
+    expect(demoSession.clear).not.toHaveBeenCalled();
+    expect(demoSession.reload).not.toHaveBeenCalled();
+
+    confirm.mockReturnValue(true);
+    button?.click();
+    expect(demoSession.clear).toHaveBeenCalledOnce();
+    expect(demoSession.reload).toHaveBeenCalledOnce();
+    confirm.mockRestore();
+  });
+
+  it('blocks restore while saving or while an optimization is running', () => {
+    const { fixture, workspace, optimization } = setup();
+    workspace.isDemoSession.set(true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const button = () =>
+      Array.from(root.querySelectorAll<HTMLButtonElement>('.actions-popover button')).find((item) =>
+        item.textContent?.includes('Restaurar viviendas originales'),
+      );
+
+    workspace.busy.set(true);
+    fixture.detectChanges();
+    expect(button()?.disabled).toBe(true);
+    expect(button()?.getAttribute('title')).toContain('guardado en curso');
+
+    workspace.busy.set(false);
+    optimization.isRunning.set(true);
+    fixture.detectChanges();
+    expect(button()?.disabled).toBe(true);
+    expect(button()?.getAttribute('title')).toContain('optimización en curso');
   });
 
   it('shows a version conflict and can reload the head', () => {

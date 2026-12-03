@@ -230,6 +230,22 @@
           </svg>
           Restablecer cambios
         </button>
+        @if (workspace.isDemoSession()) {
+          <button
+            type="button"
+            [disabled]="!canRestoreDemo()"
+            [attr.title]="
+              restoreDemoBlockedReason() ??
+              'Elimina esta sesión demo y recarga con las viviendas originales.'
+            "
+            (click)="restoreOriginalHomes()"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3.5 9.5 10 3l6.5 6.5M5 8.5V17h10V8.5M8.5 17v-4h3v4" />
+            </svg>
+            Restaurar viviendas originales
+          </button>
+        }
       </div>
     </details>
   </div>

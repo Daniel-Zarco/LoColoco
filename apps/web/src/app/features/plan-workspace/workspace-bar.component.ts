@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import type { PlanVersionDto } from '../../core/api/api.models';
+import { DemoSessionService } from '../../core/api/demo-session.service';
 import { PlanEditorStore } from '../plan-editor/plan-editor.store';
 import { OptimizationStore } from './optimization.store';
 import { WorkspaceStore } from './workspace.store';
@@ -17,6 +18,7 @@ export class WorkspaceBarComponent {
   protected readonly workspace = inject(WorkspaceStore);
   protected readonly editor = inject(PlanEditorStore);
   protected readonly optimization = inject(OptimizationStore);
+  private readonly demoSession = inject(DemoSessionService);
 
   readonly viewMode = input<WorkspaceViewMode>('2d');
   readonly viewModeChange = output<WorkspaceViewMode>();
@@ -51,6 +53,22 @@ export class WorkspaceBarComponent {
   protected readonly canSave = computed(
     () => this.workspace.canSave() && this.editor.hasChanges() && !this.workspace.busy(),
   );
+  protected readonly canRestoreDemo = computed(
+    () =>
+      this.workspace.isDemoSession() && !this.workspace.busy() && !this.optimization.isRunning(),
+  );
+  protected readonly restoreDemoBlockedReason = computed<string | null>(() => {
+    if (!this.workspace.isDemoSession()) {
+      return 'Solo disponible en la demo pública.';
+    }
+    if (this.optimization.isRunning()) {
+      return 'Hay una optimización en curso. Espera o cancélala antes de restaurar.';
+    }
+    if (this.workspace.busy()) {
+      return 'Hay un guardado en curso. Espera a que termine.';
+    }
+    return null;
+  });
   protected readonly saveState = computed<{ label: string; tone: string }>(() => {
     if (this.workspace.mode() === 'demo') {
       return { label: 'Demo local', tone: 'demo' };
@@ -149,6 +167,23 @@ export class WorkspaceBarComponent {
       return;
     }
     this.editor.reset();
+  }
+
+  protected restoreOriginalHomes(): void {
+    if (!this.canRestoreDemo()) {
+      return;
+    }
+    const confirmed = globalThis.confirm(
+      '¿Restaurar las viviendas originales?\n\n' +
+        'Se perderá el acceso a los cambios y versiones guardadas de ambas viviendas ' +
+        'en esta sesión. Se creará una sesión nueva con las plantillas originales. ' +
+        'Esta acción no se puede deshacer.',
+    );
+    if (!confirmed) {
+      return;
+    }
+    this.demoSession.clear();
+    this.demoSession.reload();
   }
 
   protected clearError(): void {
