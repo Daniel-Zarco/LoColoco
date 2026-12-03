@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="LoColoco">
-  <rect width="512" height="512" fill="#ffffff" />
-  <g transform="translate(256 256) scale(0.86) translate(-256 -256)">
-    <rect x="360" y="92" width="54" height="170" rx="14" fill="#00843d" />
-    <path
-      d="M256 58 36 278h440Z"
-      fill="#00843d"
-      stroke="#00843d"
-      stroke-width="24"
-      stroke-linejoin="round"
-    />
-    <rect x="120" y="240" width="272" height="230" rx="30" fill="#00843d" />
-    <path d="M218 470V358a38 38 0 0 1 76 0v112Z" fill="#ffffff" />
-  </g>
+  <rect x="360" y="92" width="54" height="170" rx="14" fill="#00843d" />
+  <path
+    d="M256 58 36 278h440Z"
+    fill="#00843d"
+    stroke="#00843d"
+    stroke-width="24"
+    stroke-linejoin="round"
+  />
+  <rect x="120" y="240" width="272" height="230" rx="30" fill="#00843d" />
+  <path
+    d="M218 470V358a38 38 0 0 1 76 0v112Z"
+    fill="#ffffff"
+  />
 </svg>
