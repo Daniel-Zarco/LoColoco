@@ -237,7 +237,15 @@ navegador y el token no se guarda en el repositorio ni en el frontend.
 1. En Render, confirmar que existe `LOCOLOCO_DEMO_ADMIN_TOKEN` en el servicio.
    No hace falta copiarlo a ningún archivo del repositorio.
 2. Despertar el servicio antes de sembrar. Render Free duerme a los 15 min y el
-   arranque puede tardar ~50–60 s:
+   arranque puede tardar ~50–60 s.
+
+   **Windows PowerShell:**
+
+   ```powershell
+   curl.exe -fsS --max-time 120 https://locoloco-lrnp.onrender.com/health
+   ```
+
+   **Linux/macOS:**
 
    ```bash
    curl -fsS --max-time 120 https://locoloco-lrnp.onrender.com/health
