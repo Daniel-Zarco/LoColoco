@@ -2,15 +2,16 @@
 
 | Campo          | Valor                                                    |
 | -------------- | -------------------------------------------------------- |
-| Fecha          | 2026-12-02                                               |
+| Fecha          | 2026-12-03                                               |
 | Objetivo       | Beta pública de portfolio con coste obligatorio de 0 €   |
-| Estado         | Preparado para desplegar; **no desplegado**              |
+| Estado         | Backend desplegado en Render; frontend pendiente en Vercel |
+| URL API        | `https://locoloco-lrnp.onrender.com`                     |
 | Frontend       | Vercel Hobby                                             |
 | Base de datos  | Neon Free                                                |
 | API + worker   | Render Free, un único web service                        |
 | HTTPS          | Vercel y Render (TLS automático)                         |
 | Coste previsto | **0 €/mes** dentro de las cuotas gratuitas               |
-| Git            | Sin commit ni push                                       |
+| Git            | Sincronizado con `main`                                  |
 
 ## 1. Arquitectura
 
@@ -35,7 +36,8 @@ supervisor reenvía `SIGTERM`/`SIGINT`, termina ambos hijos y devuelve el códig
 del proceso que falle para que Render reinicie el servicio. La cola sigue en
 PostgreSQL y el solver se ejecuta en un subproceso con tope duro.
 
-Render termina TLS y publica el servicio en `https://<servicio>.onrender.com`.
+Render termina TLS y publica el servicio en
+`https://locoloco-lrnp.onrender.com`.
 
 ### 1.1 Por qué el motor se ha adaptado
 
@@ -213,52 +215,109 @@ real en el repositorio. `.env.production` está ignorado por Git.
 
 ### 6.2 Render
 
-1. Crear una cuenta en Render y conectar el repositorio.
-2. Crear un **Blueprint** desde `render.yaml`, o un web service Docker manual
-   con:
-   - Dockerfile: `infra/docker/python.Dockerfile`
-   - Docker context: `.`
-   - Docker command: `sh /app/scripts/render_start.sh`
-   - Health check: `/health`
-   - Plan: `Free`
-3. Definir en el dashboard:
-   - `LOCOLOCO_DATABASE_URL` (Neon pooled, `sslmode=require`)
-   - `LOCOLOCO_CORS_ORIGINS` (dominio final de Vercel)
-   - `LOCOLOCO_DEMO_ADMIN_TOKEN` (aleatorio, largo)
-4. Desplegar. El primer arranque tarda ~50–60 s por el límite de CPU. El health
-   check debe pasar y `https://<servicio>.onrender.com/health` debe devolver
-   `{"status":"ok"}`.
-5. Sembrar las viviendas una sola vez desde una máquina local:
+El backend ya está desplegado en **`https://locoloco-lrnp.onrender.com`** y
+`/health` devuelve `{"status":"ok"}` en `production`.
 
-```bash
-LOCOLOCO_API_URL=https://<servicio>.onrender.com/api/v1 \
-LOCOLOCO_ADMIN_TOKEN=<token> \
-python scripts/seed_example_project.py
-```
+Configuración aplicada del servicio:
 
-El seed es idempotente: crea el proyecto/planos si faltan o añade una versión
-solo si cambió el hash. No ejecutarlo desde el navegador.
+- Dockerfile: `infra/docker/python.Dockerfile`
+- Docker context: `.`
+- Docker command: `sh /app/scripts/render_start.sh`
+- Health check: `/health`
+- Plan: `Free`
+- Variables secretas en el dashboard: `LOCOLOCO_DATABASE_URL` (Neon pooled,
+  `sslmode=require`), `LOCOLOCO_CORS_ORIGINS` (dominio final de Vercel) y
+  `LOCOLOCO_DEMO_ADMIN_TOKEN` (aleatorio, largo).
+
+#### Sembrar las viviendas de ejemplo en producción
+
+El seed se ejecuta una sola vez desde una máquina local. No se ejecuta desde el
+navegador y el token no se guarda en el repositorio ni en el frontend.
+
+1. En Render, confirmar que existe `LOCOLOCO_DEMO_ADMIN_TOKEN` en el servicio.
+   No hace falta copiarlo a ningún archivo del repositorio.
+2. Despertar el servicio antes de sembrar. Render Free duerme a los 15 min y el
+   arranque puede tardar ~50–60 s:
+
+   ```bash
+   curl -fsS --max-time 120 https://locoloco-lrnp.onrender.com/health
+   ```
+
+   Esperar a que devuelva `{"status":"ok"}`. Así el seed no consume su timeout
+   de 30 s esperando el arranque en frío.
+3. Abrir una terminal en la raíz del repositorio y activar el entorno virtual.
+
+   **Windows PowerShell:**
+
+   ```powershell
+   .venv\Scripts\Activate.ps1
+   $env:LOCOLOCO_API_URL = "https://locoloco-lrnp.onrender.com/api/v1"
+   $env:LOCOLOCO_ADMIN_TOKEN = "<valor-de-LOCOLOCO_DEMO_ADMIN_TOKEN>"
+   .venv\Scripts\python.exe scripts\seed_example_project.py
+   Remove-Item Env:LOCOLOCO_ADMIN_TOKEN
+   ```
+
+   **Linux/macOS:**
+
+   ```bash
+   source .venv/bin/activate
+   export LOCOLOCO_API_URL="https://locoloco-lrnp.onrender.com/api/v1"
+   export LOCOLOCO_ADMIN_TOKEN="<valor-de-LOCOLOCO_DEMO_ADMIN_TOKEN>"
+   python scripts/seed_example_project.py
+   unset LOCOLOCO_ADMIN_TOKEN
+   ```
+
+4. Salida esperada la primera vez:
+
+   ```text
+   Proyecto creado: Viviendas de ejemplo
+   Plano importado: Vivienda moderna
+   Plano importado: Vivienda clásica
+   ```
+
+5. Si el proyecto ya existe y los hashes no cambiaron, la salida contiene
+   `Plano ya actualizado: Vivienda moderna` y
+   `Plano ya actualizado: Vivienda clásica`. El seed es idempotente: no duplica
+   proyectos ni planos.
+6. El script usa `X-Admin-Token`; sin ese token, en modo demo la creación e
+   importación están bloqueadas. No ejecutarlo desde el navegador.
 
 ### 6.3 Vercel
 
-1. Importar el repositorio en Vercel Hobby.
-2. `vercel.json` ya define la build de Angular, el rewrite `/api/:path*` y las
-   cabeceras de seguridad.
-3. Cambiar `https://locoloco.onrender.com` en `vercel.json` por el dominio real
-   del servicio Render si el nombre no es `locoloco`.
-4. Desplegar. Vercel sirve HTTPS y el rewrite conserva `/api/v1/*` y
-   `X-Demo-Session`.
-5. Añadir el dominio de producción de Vercel a `LOCOLOCO_CORS_ORIGINS` y
-   redesplegar Render si cambió.
+En el proyecto de Vercel Hobby, configurar exactamente:
 
-Si se usa un dominio de preview distinto, añadirlo a CORS o usar el dominio
-estable de producción. No se usa `*` como origen.
+| Ajuste             | Valor                                               |
+| ------------------ | --------------------------------------------------- |
+| Root Directory     | raíz del repositorio (`.` o dejar vacío)            |
+| Framework Preset   | **Angular**                                         |
+| Build Command      | `npm run build --workspace @locoloco/web`           |
+| Output Directory   | `apps/web/dist/web/browser`                         |
+| Install Command    | `npm install` (valor por defecto)                   |
+| Node.js Version    | `24` (según `.nvmrc`)                               |
+
+El **Root Directory debe ser la raíz del repositorio**, no `apps/web`: el
+comando de build usa el workspace de npm y `vercel.json` está en la raíz. Si
+Vercel autodetecta otro Output Directory, sobrescribirlo con
+`apps/web/dist/web/browser`.
+
+`vercel.json` ya define el rewrite `/api/:path*` hacia
+`https://locoloco-lrnp.onrender.com/api/:path*` y las cabeceras de seguridad.
+El rewrite es server-side, así que conserva `/api/v1/*` y `X-Demo-Session`.
+
+1. Importar el repositorio en Vercel Hobby con los ajustes de la tabla.
+2. Verificar que `vercel.json` apunta al backend real
+   `https://locoloco-lrnp.onrender.com`.
+3. Desplegar. Vercel sirve HTTPS y el rewrite conserva `/api/v1/*` y
+   `X-Demo-Session`.
+4. Añadir el dominio de producción de Vercel a `LOCOLOCO_CORS_ORIGINS` y
+   redesplegar Render si cambió. Para previews, añadir también su dominio o usar
+   el dominio estable de producción. No se usa `*` como origen.
 
 ### 6.4 Comprobación posterior
 
 ```bash
-curl -fsS https://<servicio>.onrender.com/health
-curl -fsS https://<servicio>.onrender.com/ready
+curl -fsS https://locoloco-lrnp.onrender.com/health
+curl -fsS https://locoloco-lrnp.onrender.com/ready
 curl -fsS https://<proyecto>.vercel.app/ | head
 ```
 
@@ -275,9 +334,11 @@ En el navegador:
 
 ## 7. HTTPS, CORS y rewrites
 
-- **Render**: TLS automático en `*.onrender.com`; health check `/health`.
-- **Vercel**: TLS automático; rewrite `/api/:path*` hacia Render. Las cabeceras
-  HSTS, `nosniff`, `X-Frame-Options` y `Referrer-Policy` están en `vercel.json`.
+- **Render**: TLS automático en `https://locoloco-lrnp.onrender.com`; health
+  check `/health`.
+- **Vercel**: TLS automático; rewrite `/api/:path*` hacia
+  `https://locoloco-lrnp.onrender.com/api/:path*`. Las cabeceras HSTS,
+  `nosniff`, `X-Frame-Options` y `Referrer-Policy` están en `vercel.json`.
 - **CORS**: solo el origen configurado recibe `Access-Control-Allow-Origin`.
   Se probó el preflight con `X-Demo-Session` y se rechazó `evil.example`. No se
   usa `*` ni `allow_credentials`.
@@ -318,5 +379,6 @@ Un dominio propio es opcional y no forma parte del coste 0 €.
 7. **Sin backups ni disco persistente**: Render Free usa disco efímero. No se
    guardan archivos locales; todo lo importante está en Neon.
 8. **Cuotas gratuitas cambiantes**: revisar Render/Vercel/Neon antes de publicar.
-9. **No se ha desplegado ni hecho commit/push**: este documento es el plan y la
-   preparación, no una publicación real.
+9. **Backend desplegado, frontend pendiente**: Render ya sirve la API en
+   `https://locoloco-lrnp.onrender.com`; queda publicar Angular en Vercel con la
+   configuración de la sección 6.3. No se ha contratado ningún servicio.

@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://locoloco.onrender.com/api/:path*"
+      "destination": "https://locoloco-lrnp.onrender.com/api/:path*"
     }
   ],
   "headers": [
