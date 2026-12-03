@@ -166,6 +166,7 @@
 .viewer3d-wall-modes {
   display: flex;
   gap: 2px;
+  align-items: center;
   padding-left: 6px;
   border-left: 1px solid var(--lc-line);
 }
