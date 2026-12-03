@@ -96,6 +96,15 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.loading-card')).toBeTruthy();
+    const logo = fixture.nativeElement.querySelector('.state-logo') as HTMLImageElement;
+    expect(logo).toBeTruthy();
+    expect(logo.getAttribute('src')).toBe('/favicon.svg');
+    expect(logo.getAttribute('width')).toBe('42');
+    expect(logo.getAttribute('height')).toBe('42');
+    expect(logo.getAttribute('alt')).toBe('');
+    expect(fixture.nativeElement.querySelector('.state-mark')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('LoColoco');
+    expect(fixture.nativeElement.textContent).toContain('Editor de mobiliario');
     expect(fixture.nativeElement.textContent).toContain('Preparando el plano');
 
     pending.next(meta);
