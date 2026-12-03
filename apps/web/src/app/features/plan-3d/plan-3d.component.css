@@ -4,6 +4,34 @@
   min-height: 0;
 }
 
+.viewer3d-shell {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+
+.viewer3d-shell.toolbar-below {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: auto;
+}
+
+.viewer3d-shell.toolbar-below .viewer3d {
+  height: clamp(420px, 50vh, 560px);
+  min-height: 420px;
+}
+
+.viewer3d-shell.toolbar-below .viewer3d-toolbar {
+  position: static;
+  right: auto;
+  bottom: auto;
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  transform: none;
+}
+
 .viewer3d {
   position: relative;
   height: 100%;
@@ -186,6 +214,10 @@
 
   .viewer3d-wall-modes button {
     flex: 1;
+  }
+
+  .viewer3d-shell.toolbar-below .viewer3d {
+    height: 480px;
   }
 }
 

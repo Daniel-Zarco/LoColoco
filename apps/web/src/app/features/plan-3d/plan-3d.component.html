@@ -1,143 +1,155 @@
-<div
-  class="viewer3d"
-  [attr.data-wall-mode]="wallMode()"
-  [attr.data-layer-walls]="layers().walls"
-  [attr.data-layer-openings]="layers().openings"
-  [attr.data-layer-furniture]="layers().furniture"
-  [attr.data-read-only-view]="readOnlyView()"
-  [attr.data-highlight-count]="readOnlyView() ? highlightIds().size : null"
-  [attr.data-selected-furniture]="readOnlyView() ? null : selectedFurnitureId()"
-  [attr.data-dragging]="dragging()"
-  [attr.data-rebuild-count]="rebuildCount()"
-  [attr.data-transform-update-count]="transformUpdateCount()"
-  [attr.data-room-count]="stats()?.rooms ?? null"
-  [attr.data-wall-count]="stats()?.walls ?? null"
-  [attr.data-wall-box-count]="stats()?.wallBoxes ?? null"
-  [attr.data-opening-count]="stats()?.openings ?? null"
-  [attr.data-furniture-count]="stats()?.furniture ?? null"
-  [attr.data-mesh-count]="stats()?.meshes ?? null"
-  [attr.data-material-count]="stats()?.materials ?? null"
-  [attr.data-geometry-count]="stats()?.geometries ?? null"
-  [attr.data-texture-count]="stats()?.textures ?? null"
-  [attr.data-build-ms]="stats()?.buildMs ?? null"
-  [attr.data-draw-calls]="stats()?.drawCalls ?? null"
-  [attr.data-triangles]="stats()?.triangles ?? null"
-  [attr.data-memory-geometries]="stats()?.memoryGeometries ?? null"
-  [attr.data-memory-textures]="stats()?.memoryTextures ?? null"
->
-  <canvas
-    #canvas
-    class="viewer3d-canvas"
-    [class.is-hidden]="unsupported()"
-    tabindex="0"
-    role="application"
-    [attr.aria-label]="
-      readOnlyView()
-        ? 'Vista tridimensional de comparación en solo lectura. Arrastra el fondo para orbitar, usa la rueda para zoom y las flechas para desplazar.'
-        : 'Vista tridimensional de la vivienda. Selecciona y arrastra muebles. Arrastra el fondo para orbitar, usa la rueda para zoom y las flechas para desplazar.'
-    "
-    aria-describedby="viewer3d-help"
-  ></canvas>
+<ng-template #toolbar>
+  <div class="viewer3d-toolbar" role="toolbar" aria-label="Cámara y paredes 3D">
+    <div class="viewer3d-presets">
+      <span class="viewer3d-caption" aria-hidden="true">Cámara</span>
+      <button
+        type="button"
+        [class.active]="viewMode() === 'isometric'"
+        [attr.aria-pressed]="viewMode() === 'isometric'"
+        (click)="setView('isometric')"
+      >
+        Isométrica
+      </button>
+      <button
+        type="button"
+        [class.active]="viewMode() === 'top'"
+        [attr.aria-pressed]="viewMode() === 'top'"
+        (click)="setView('top')"
+      >
+        Cenital
+      </button>
+    </div>
+    <button
+      type="button"
+      class="viewer3d-reset"
+      aria-label="Restablecer vista 3D"
+      (click)="resetView()"
+    >
+      Restablecer
+    </button>
+    <div class="viewer3d-wall-modes" role="group" aria-label="Visibilidad de paredes 3D">
+      <span class="viewer3d-caption" aria-hidden="true">Paredes</span>
+      <button
+        type="button"
+        [class.active]="wallMode() === 'smart'"
+        [attr.aria-pressed]="wallMode() === 'smart'"
+        [disabled]="!layers().walls"
+        [attr.title]="layers().walls ? null : 'Activa la capa Muros para controlar las paredes'"
+        (click)="setWallMode('smart')"
+      >
+        Inteligente
+      </button>
+      <button
+        type="button"
+        [class.active]="wallMode() === 'full'"
+        [attr.aria-pressed]="wallMode() === 'full'"
+        [disabled]="!layers().walls"
+        [attr.title]="layers().walls ? null : 'Activa la capa Muros para controlar las paredes'"
+        (click)="setWallMode('full')"
+      >
+        Completo
+      </button>
+      <button
+        type="button"
+        [class.active]="wallMode() === 'none'"
+        [attr.aria-pressed]="wallMode() === 'none'"
+        [disabled]="!layers().walls"
+        [attr.title]="layers().walls ? null : 'Activa la capa Muros para controlar las paredes'"
+        (click)="setWallMode('none')"
+      >
+        Sin paredes
+      </button>
+    </div>
+  </div>
+</ng-template>
 
-  @if (!unsupported()) {
-    @if (stats(); as stats) {
-      <div class="viewer3d-meta" aria-live="polite">
-        <span class="viewer3d-live" aria-hidden="true"></span>
-        <strong>Vista 3D</strong>
-        <span>{{ stats.rooms }} estancias · {{ stats.furniture }} muebles</span>
+<div class="viewer3d-shell" [class.toolbar-below]="toolbarBelow()">
+  <div
+    class="viewer3d"
+    [attr.data-wall-mode]="wallMode()"
+    [attr.data-layer-walls]="layers().walls"
+    [attr.data-layer-openings]="layers().openings"
+    [attr.data-layer-furniture]="layers().furniture"
+    [attr.data-read-only-view]="readOnlyView()"
+    [attr.data-highlight-count]="readOnlyView() ? highlightIds().size : null"
+    [attr.data-selected-furniture]="readOnlyView() ? null : selectedFurnitureId()"
+    [attr.data-dragging]="dragging()"
+    [attr.data-rebuild-count]="rebuildCount()"
+    [attr.data-transform-update-count]="transformUpdateCount()"
+    [attr.data-room-count]="stats()?.rooms ?? null"
+    [attr.data-wall-count]="stats()?.walls ?? null"
+    [attr.data-wall-box-count]="stats()?.wallBoxes ?? null"
+    [attr.data-opening-count]="stats()?.openings ?? null"
+    [attr.data-furniture-count]="stats()?.furniture ?? null"
+    [attr.data-mesh-count]="stats()?.meshes ?? null"
+    [attr.data-material-count]="stats()?.materials ?? null"
+    [attr.data-geometry-count]="stats()?.geometries ?? null"
+    [attr.data-texture-count]="stats()?.textures ?? null"
+    [attr.data-build-ms]="stats()?.buildMs ?? null"
+    [attr.data-draw-calls]="stats()?.drawCalls ?? null"
+    [attr.data-triangles]="stats()?.triangles ?? null"
+    [attr.data-memory-geometries]="stats()?.memoryGeometries ?? null"
+    [attr.data-memory-textures]="stats()?.memoryTextures ?? null"
+  >
+    <canvas
+      #canvas
+      class="viewer3d-canvas"
+      [class.is-hidden]="unsupported()"
+      tabindex="0"
+      role="application"
+      [attr.aria-label]="
+        readOnlyView()
+          ? 'Vista tridimensional de comparación en solo lectura. Arrastra el fondo para orbitar, usa la rueda para zoom y las flechas para desplazar.'
+          : 'Vista tridimensional de la vivienda. Selecciona y arrastra muebles. Arrastra el fondo para orbitar, usa la rueda para zoom y las flechas para desplazar.'
+      "
+      aria-describedby="viewer3d-help"
+    ></canvas>
+
+    @if (!unsupported()) {
+      @if (stats(); as stats) {
+        <div class="viewer3d-meta" aria-live="polite">
+          <span class="viewer3d-live" aria-hidden="true"></span>
+          <strong>Vista 3D</strong>
+          <span>{{ stats.rooms }} estancias · {{ stats.furniture }} muebles</span>
+        </div>
+      }
+
+      <p id="viewer3d-help" class="viewer3d-help">
+        @if (readOnlyView()) {
+          Solo lectura · arrastra el fondo para orbitar · rueda para zoom
+        } @else {
+          Selecciona y arrastra muebles · arrastra el fondo para orbitar · rueda para zoom
+        }
+      </p>
+
+      @if (!toolbarBelow()) {
+        <ng-container [ngTemplateOutlet]="toolbar" />
+      }
+    }
+
+    @if (loading() && !unsupported()) {
+      <div class="viewer3d-loading" role="status">
+        <span class="viewer3d-spinner" aria-hidden="true"></span>
+        <p>Preparando la vista 3D…</p>
       </div>
     }
 
-    <p id="viewer3d-help" class="viewer3d-help">
-      @if (readOnlyView()) {
-        Solo lectura · arrastra el fondo para orbitar · rueda para zoom
-      } @else {
-        Selecciona y arrastra muebles · arrastra el fondo para orbitar · rueda para zoom
-      }
-    </p>
-
-    <div class="viewer3d-toolbar" role="toolbar" aria-label="Cámara y paredes 3D">
-      <div class="viewer3d-presets">
-        <span class="viewer3d-caption" aria-hidden="true">Cámara</span>
-        <button
-          type="button"
-          [class.active]="viewMode() === 'isometric'"
-          [attr.aria-pressed]="viewMode() === 'isometric'"
-          (click)="setView('isometric')"
-        >
-          Isométrica
-        </button>
-        <button
-          type="button"
-          [class.active]="viewMode() === 'top'"
-          [attr.aria-pressed]="viewMode() === 'top'"
-          (click)="setView('top')"
-        >
-          Cenital
-        </button>
+    @if (unsupported()) {
+      <div class="viewer3d-fallback" role="status">
+        <strong>La vista 3D no está disponible</strong>
+        <p>
+          @if (readOnlyView()) {
+            Tu navegador no ha podido iniciar WebGL. Puedes seguir comparando las propuestas en 2D.
+          } @else {
+            Tu navegador no ha podido iniciar WebGL. Puedes seguir editando la vivienda en 2D.
+          }
+        </p>
+        <button type="button" (click)="returnTo2d()">Volver a 2D</button>
       </div>
-      <button
-        type="button"
-        class="viewer3d-reset"
-        aria-label="Restablecer vista 3D"
-        (click)="resetView()"
-      >
-        Restablecer
-      </button>
-      <div class="viewer3d-wall-modes" role="group" aria-label="Visibilidad de paredes 3D">
-        <span class="viewer3d-caption" aria-hidden="true">Paredes</span>
-        <button
-          type="button"
-          [class.active]="wallMode() === 'smart'"
-          [attr.aria-pressed]="wallMode() === 'smart'"
-          [disabled]="!layers().walls"
-          [attr.title]="layers().walls ? null : 'Activa la capa Muros para controlar las paredes'"
-          (click)="setWallMode('smart')"
-        >
-          Inteligente
-        </button>
-        <button
-          type="button"
-          [class.active]="wallMode() === 'full'"
-          [attr.aria-pressed]="wallMode() === 'full'"
-          [disabled]="!layers().walls"
-          [attr.title]="layers().walls ? null : 'Activa la capa Muros para controlar las paredes'"
-          (click)="setWallMode('full')"
-        >
-          Completo
-        </button>
-        <button
-          type="button"
-          [class.active]="wallMode() === 'none'"
-          [attr.aria-pressed]="wallMode() === 'none'"
-          [disabled]="!layers().walls"
-          [attr.title]="layers().walls ? null : 'Activa la capa Muros para controlar las paredes'"
-          (click)="setWallMode('none')"
-        >
-          Sin paredes
-        </button>
-      </div>
-    </div>
-  }
+    }
+  </div>
 
-  @if (loading() && !unsupported()) {
-    <div class="viewer3d-loading" role="status">
-      <span class="viewer3d-spinner" aria-hidden="true"></span>
-      <p>Preparando la vista 3D…</p>
-    </div>
-  }
-
-  @if (unsupported()) {
-    <div class="viewer3d-fallback" role="status">
-      <strong>La vista 3D no está disponible</strong>
-      <p>
-        @if (readOnlyView()) {
-          Tu navegador no ha podido iniciar WebGL. Puedes seguir comparando las propuestas en 2D.
-        } @else {
-          Tu navegador no ha podido iniciar WebGL. Puedes seguir editando la vivienda en 2D.
-        }
-      </p>
-      <button type="button" (click)="returnTo2d()">Volver a 2D</button>
-    </div>
+  @if (!unsupported() && toolbarBelow()) {
+    <ng-container [ngTemplateOutlet]="toolbar" />
   }
 </div>

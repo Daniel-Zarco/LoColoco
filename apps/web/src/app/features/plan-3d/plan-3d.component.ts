@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -60,6 +61,7 @@ const TOP_UP = new THREE.Vector3(0, 0, -1);
 
 @Component({
   selector: 'app-plan-3d',
+  imports: [NgTemplateOutlet],
   templateUrl: './plan-3d.component.html',
   styleUrl: './plan-3d.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,6 +69,7 @@ const TOP_UP = new THREE.Vector3(0, 0, -1);
 export class Plan3dComponent {
   readonly plan = input.required<PlanDocument>();
   readonly readOnlyView = input(false);
+  readonly toolbarBelow = input(false);
   readonly highlightIds = input<ReadonlySet<string>>(new Set<string>());
   readonly exit2d = output<void>();
   protected readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
