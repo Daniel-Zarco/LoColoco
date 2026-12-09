@@ -97,6 +97,9 @@ export class OptimizationStore {
     if (this.isRunning()) {
       return 'Hay una generación en curso.';
     }
+    if (this.workspace.mode() === 'preview') {
+      return 'Espera a que el servidor esté disponible para generar alternativas.';
+    }
     if (this.workspace.mode() !== 'api') {
       return 'Publica el demo o carga un plan de la API para generar alternativas.';
     }

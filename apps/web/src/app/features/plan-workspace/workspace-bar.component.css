@@ -297,6 +297,29 @@
   outline-offset: 2px;
 }
 
+.reconnect-action {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border: 1px solid rgba(184, 240, 228, 0.16);
+  border-radius: 999px;
+  color: #c5dad7;
+  background: rgba(255, 255, 255, 0.035);
+  font-family: var(--lc-font);
+  font-size: 0.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reconnect-action:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.reconnect-action:focus-visible {
+  outline: 2px solid var(--lc-focus);
+  outline-offset: 2px;
+}
+
 .connection-dot {
   position: relative;
   width: 8px;

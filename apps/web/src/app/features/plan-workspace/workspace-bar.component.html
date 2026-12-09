@@ -1,6 +1,6 @@
 <header class="workspace-bar" aria-label="Cabecera del editor">
   <div class="header-inner">
-    @if (workspace.mode() === 'api') {
+    @if (workspace.mode() !== 'demo') {
       <div class="context-controls" aria-label="Proyecto y plano">
         <label class="context-field project-field" [attr.title]="workspace.selectedProject()?.name">
           <span class="context-label">Proyecto</span>
@@ -84,6 +84,17 @@
       </span>
     </span>
 
+    @if (canRetryConnection()) {
+      <button
+        type="button"
+        class="reconnect-action"
+        title="Volver a intentar la conexión con el servidor"
+        (click)="retryConnection()"
+      >
+        Reintentar conexión
+      </button>
+    }
+
     <span class="header-break" aria-hidden="true"></span>
 
     <div class="status-group">
@@ -156,7 +167,7 @@
           </div>
         </details>
       }
-    } @else {
+    } @else if (workspace.mode() === 'demo') {
       <button type="button" class="save-action publish" (click)="publishDemo()">
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path d="M10 3v9M6.5 6.5L10 3l3.5 3.5M4 12.5v3h12v-3" />

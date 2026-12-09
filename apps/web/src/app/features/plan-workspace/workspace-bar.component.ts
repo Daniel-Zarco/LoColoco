@@ -28,6 +28,21 @@ export class WorkspaceBarComponent {
     label: string;
     detail: string;
   }>(() => {
+    if (this.workspace.mode() === 'preview') {
+      return this.workspace.connecting()
+        ? {
+            tone: 'demo',
+            label: 'Conectando con el servidor…',
+            detail:
+              'Vista previa local. Guardado y optimización se habilitarán cuando responda el servidor.',
+          }
+        : {
+            tone: 'offline',
+            label: 'Vista previa local',
+            detail:
+              'Sin conexión con el servidor. Puedes navegar y ver ambas viviendas; guardado y optimización están deshabilitados.',
+          };
+    }
     if (!this.workspace.apiAvailable()) {
       return {
         tone: 'offline',
@@ -69,7 +84,19 @@ export class WorkspaceBarComponent {
     }
     return null;
   });
+  protected readonly canRetryConnection = computed(
+    () =>
+      this.workspace.mode() === 'preview' &&
+      !this.workspace.connecting() &&
+      !this.workspace.apiAvailable(),
+  );
   protected readonly saveState = computed<{ label: string; tone: string }>(() => {
+    if (this.workspace.mode() === 'preview') {
+      return {
+        label: this.workspace.connecting() ? 'Conectando…' : 'Vista previa',
+        tone: this.workspace.connecting() ? 'busy' : 'demo',
+      };
+    }
     if (this.workspace.mode() === 'demo') {
       return { label: 'Demo local', tone: 'demo' };
     }
@@ -184,6 +211,13 @@ export class WorkspaceBarComponent {
     }
     this.demoSession.clear();
     this.demoSession.reload();
+  }
+
+  protected retryConnection(): void {
+    if (!this.canRetryConnection()) {
+      return;
+    }
+    this.workspace.connect().subscribe();
   }
 
   protected clearError(): void {

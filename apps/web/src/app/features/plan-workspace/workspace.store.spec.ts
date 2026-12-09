@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom, of, throwError } from 'rxjs';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 
 import { ApiError } from '../../core/api/api-error';
 import type { MetaDto, PlanDto, PlanVersionDto, ProjectDto } from '../../core/api/api.models';
@@ -103,19 +103,37 @@ function makeApi() {
   };
 }
 
-function setup(api: ReturnType<typeof makeApi>, referenceLoad = vi.fn(() => of(makeTestPlan()))) {
+function referenceExamples() {
+  return {
+    classic: { ...makeTestPlan(), id: 'preview-classic-doc', name: 'Vivienda clásica' },
+    modern: { ...makeTestPlan(), id: 'preview-modern-doc', name: 'Vivienda moderna' },
+  };
+}
+
+function setup(
+  api: ReturnType<typeof makeApi>,
+  referenceLoad = vi.fn(() => of(makeTestPlan())),
+  loadExamples = vi.fn(() => of(referenceExamples())),
+) {
   TestBed.configureTestingModule({
     providers: [
       PlanEditorStore,
       WorkspaceStore,
       { provide: PlanApiService, useValue: api },
-      { provide: ReferencePlanService, useValue: { load: referenceLoad } },
+      {
+        provide: ReferencePlanService,
+        useValue: {
+          load: referenceLoad,
+          loadExamples,
+        },
+      },
     ],
   });
   return {
     workspace: TestBed.inject(WorkspaceStore),
     editor: TestBed.inject(PlanEditorStore),
     referenceLoad,
+    loadExamples,
   };
 }
 
@@ -153,6 +171,73 @@ describe('WorkspaceStore', () => {
     workspace.meta.set({ ...meta, environment: 'production' });
     workspace.mode.set('demo');
     expect(workspace.isDemoSession()).toBe(false);
+  });
+
+  it('loads a read-only local preview with both example homes immediately', async () => {
+    const { workspace, editor } = setup(makeApi());
+
+    await firstValueFrom(workspace.loadPreview());
+
+    expect(workspace.mode()).toBe('preview');
+    expect(workspace.connecting()).toBe(false);
+    expect(workspace.apiAvailable()).toBe(false);
+    expect(workspace.plans().map((plan) => plan.name)).toEqual([
+      'Vivienda clásica',
+      'Vivienda moderna',
+    ]);
+    expect(workspace.selectedPlan()?.name).toBe('Vivienda clásica');
+    expect(workspace.versionLabel()).toBe('Vista previa');
+    expect(editor.readOnly()).toBe(true);
+    expect(editor.plan()?.name).toBe('Vivienda clásica');
+  });
+
+  it('switches preview homes without touching the API', async () => {
+    const api = makeApi();
+    const { workspace, editor } = setup(api);
+    await firstValueFrom(workspace.loadPreview());
+
+    await firstValueFrom(workspace.selectPlan('preview-modern'));
+
+    expect(workspace.selectedPlan()?.name).toBe('Vivienda moderna');
+    expect(editor.plan()?.name).toBe('Vivienda moderna');
+    expect(editor.readOnly()).toBe(true);
+    expect(api.getProject).not.toHaveBeenCalled();
+  });
+
+  it('replaces the preview with the real API session when connected', async () => {
+    const api = makeApi();
+    const { workspace, editor } = setup(api);
+    await firstValueFrom(workspace.loadPreview());
+
+    await firstValueFrom(workspace.connect());
+
+    expect(workspace.mode()).toBe('api');
+    expect(workspace.connecting()).toBe(false);
+    expect(workspace.apiAvailable()).toBe(true);
+    expect(workspace.activeVersion()?.id).toBe(v1.id);
+    expect(editor.readOnly()).toBe(false);
+    expect(api.listProjects).toHaveBeenCalledOnce();
+  });
+
+  it('does not start concurrent connection attempts', async () => {
+    const api = makeApi();
+    const pending = new Subject<MetaDto>();
+    api.getMeta.mockReturnValue(pending);
+    const { workspace } = setup(api);
+    await firstValueFrom(workspace.loadPreview());
+
+    const firstAttempt = firstValueFrom(workspace.connect());
+    await firstValueFrom(workspace.connect());
+
+    expect(api.getMeta).toHaveBeenCalledOnce();
+    expect(workspace.connecting()).toBe(true);
+
+    pending.next(meta);
+    pending.complete();
+    await firstAttempt;
+
+    expect(workspace.connecting()).toBe(false);
+    expect(api.listProjects).toHaveBeenCalledOnce();
   });
 
   it('filters projects marked as test and prefers the legitimate example project', async () => {

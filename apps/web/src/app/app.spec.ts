@@ -1,11 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { of, Subject, throwError } from 'rxjs';
+import { map, of, Subject, throwError } from 'rxjs';
 
 import { App } from './app';
 import type { MetaDto, PlanDto, PlanVersionDto, ProjectDto } from './core/api/api.models';
 import { PlanApiService } from './core/api/plan-api.service';
 import { makeTestPlan } from './features/plan-editor/plan.test-fixture';
-import { ReferencePlanService } from './features/plan-editor/reference-plan.service';
+import {
+  ReferencePlanService,
+  type ReferencePlans,
+} from './features/plan-editor/reference-plan.service';
 
 const meta: MetaDto = {
   schemaVersion: '0.1.0',
@@ -60,38 +63,64 @@ function makeApi() {
   };
 }
 
+function referencePlans(): ReferencePlans {
+  return {
+    classic: { ...makeTestPlan(), id: 'plan_classic', name: 'Vivienda clásica' },
+    modern: { ...makeTestPlan(), id: 'plan_modern', name: 'Vivienda moderna' },
+  };
+}
+
 function configure(
   api: ReturnType<typeof makeApi>,
-  referenceLoad = vi.fn(() => of(makeTestPlan())),
+  loadExamples = vi.fn(() => of(referencePlans())),
 ) {
   TestBed.configureTestingModule({
     imports: [App],
     providers: [
       { provide: PlanApiService, useValue: api },
-      { provide: ReferencePlanService, useValue: { load: referenceLoad } },
+      {
+        provide: ReferencePlanService,
+        useValue: {
+          loadExamples,
+          load: () => loadExamples().pipe(map((plans) => plans.classic)),
+        },
+      },
     ],
   });
-  return referenceLoad;
+  return loadExamples;
 }
 
 describe('App', () => {
-  it('loads the API workspace and shows the editor', () => {
+  it('renders the local preview before the API session is available', () => {
     const api = makeApi();
+    const pending = new Subject<MetaDto>();
+    api.getMeta.mockReturnValue(pending);
     configure(api);
 
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.querySelector('.loading-card')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-plan-editor')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Vivienda clásica');
     expect(api.getMeta).toHaveBeenCalledOnce();
+
+    pending.next(meta);
+    pending.complete();
+    fixture.detectChanges();
+
+    expect(api.listProjects).toHaveBeenCalledOnce();
     expect(fixture.nativeElement.querySelector('app-plan-editor')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Vivienda de prueba');
   });
 
-  it('shows a loading state while the API is bootstrapping', () => {
+  it('shows the loading screen only while the static preview loads', () => {
     const api = makeApi();
-    const pending = new Subject<MetaDto>();
-    api.getMeta.mockReturnValue(pending);
-    configure(api);
+    const pending = new Subject<ReferencePlans>();
+    configure(
+      api,
+      vi.fn(() => pending),
+    );
 
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
@@ -107,33 +136,32 @@ describe('App', () => {
     expect(fixture.nativeElement.textContent).toContain('Editor de mobiliario');
     expect(fixture.nativeElement.textContent).toContain('Preparando el plano');
 
-    pending.next(meta);
+    pending.next(referencePlans());
     pending.complete();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-plan-editor')).toBeTruthy();
   });
 
-  it('shows a recoverable error when API and demo fixture both fail', () => {
+  it('recovers when the static preview fails to load', () => {
     const api = makeApi();
-    api.getMeta.mockReturnValue(throwError(() => new Error('network')));
-    const referenceLoad = configure(
-      api,
-      vi
-        .fn()
-        .mockReturnValueOnce(throwError(() => new Error('fixture')))
-        .mockReturnValue(of(makeTestPlan())),
-    );
+    const loadExamples = vi
+      .fn()
+      .mockReturnValueOnce(throwError(() => new Error('assets')))
+      .mockReturnValue(of(referencePlans()));
+    configure(api, loadExamples);
 
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.error-card')).toBeTruthy();
-    expect(fixture.nativeElement.textContent).toContain('No se pudieron cargar');
+    expect(fixture.nativeElement.textContent).toContain(
+      'No se pudieron cargar los planos de ejemplo',
+    );
 
     const retry = fixture.nativeElement.querySelector('.error-card button') as HTMLButtonElement;
     retry.click();
     fixture.detectChanges();
 
-    expect(referenceLoad).toHaveBeenCalledTimes(2);
+    expect(loadExamples).toHaveBeenCalledTimes(2);
     expect(fixture.nativeElement.querySelector('app-plan-editor')).toBeTruthy();
   });
 });

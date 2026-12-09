@@ -1,14 +1,17 @@
 import { inject, Injectable, signal, computed } from '@angular/core';
 import {
   catchError,
+  defer,
   finalize,
   forkJoin,
   map,
   type Observable,
   of,
+  retry,
   switchMap,
   tap,
   throwError,
+  timer,
 } from 'rxjs';
 
 import { toApiError, ApiError } from '../../core/api/api-error';
@@ -18,10 +21,13 @@ import type { PlanDocument } from '../plan-editor/plan.models';
 import { PlanEditorStore } from '../plan-editor/plan-editor.store';
 import { ReferencePlanService } from '../plan-editor/reference-plan.service';
 
-export type WorkspaceMode = 'api' | 'demo';
+export type WorkspaceMode = 'api' | 'demo' | 'preview';
 
 const EXAMPLE_PROJECT_NAME = 'Viviendas de ejemplo';
 const LEGACY_EXAMPLE_PROJECT_NAME = 'Viviendas de ejemplo LoColoco';
+const PREVIEW_PROJECT_ID = 'preview-project';
+const PREVIEW_CLASSIC_ID = 'preview-classic';
+const PREVIEW_MODERN_ID = 'preview-modern';
 const CLASSIC_PLAN_NAME = 'Vivienda clásica';
 const LEGACY_CLASSIC_PLAN_NAME = 'Vivienda de referencia residencial';
 const MODERN_PLAN_NAME = 'Vivienda moderna';
@@ -60,8 +66,14 @@ export class WorkspaceStore {
   readonly loading = signal(false);
   readonly busy = signal(false);
   readonly apiAvailable = signal(true);
+  readonly connecting = signal(false);
   readonly error = signal<ApiError | null>(null);
   readonly message = signal<string | null>(null);
+
+  private readonly previewDocuments = new Map<string, PlanDocument>();
+  private previewProject: ProjectDto | null = null;
+  private previewPlans: PlanDto[] = [];
+  private previewSelectedPlanId = PREVIEW_CLASSIC_ID;
 
   readonly selectedProject = computed<ProjectDto | null>(() => {
     const id = this.selectedProjectId();
@@ -87,6 +99,9 @@ export class WorkspaceStore {
   );
   readonly canExport = computed(() => this.mode() === 'api' && this.activeVersion() !== null);
   readonly versionLabel = computed(() => {
+    if (this.mode() === 'preview') {
+      return 'Vista previa';
+    }
     const active = this.activeVersion();
     if (active === null) {
       return this.mode() === 'demo' ? 'Demo local' : 'Sin versión';
@@ -130,6 +145,112 @@ export class WorkspaceStore {
     );
   }
 
+  loadPreview(): Observable<void> {
+    this.error.set(null);
+    this.message.set(null);
+    return this.reference.loadExamples().pipe(
+      tap(({ classic, modern }) => {
+        const now = new Date().toISOString();
+        const project: ProjectDto = {
+          id: PREVIEW_PROJECT_ID,
+          name: EXAMPLE_PROJECT_NAME,
+          description: 'Vista previa local mientras se conecta el servidor.',
+          createdAt: now,
+          updatedAt: now,
+        };
+        this.previewProject = project;
+        this.previewDocuments.clear();
+        this.previewDocuments.set(PREVIEW_CLASSIC_ID, classic);
+        this.previewDocuments.set(PREVIEW_MODERN_ID, modern);
+        const toPlan = (id: string, document: PlanDocument): PlanDto => ({
+          id,
+          projectId: project.id,
+          canonicalId: document.id,
+          name: displayPlanName(document.name),
+          sourceType: 'json',
+          sourceRef: null,
+          createdAt: now,
+        });
+        this.previewPlans = [
+          toPlan(PREVIEW_CLASSIC_ID, classic),
+          toPlan(PREVIEW_MODERN_ID, modern),
+        ];
+        this.previewSelectedPlanId = PREVIEW_CLASSIC_ID;
+        this.applyPreview(PREVIEW_CLASSIC_ID, 'Vista previa local. Conectando con el servidor…');
+      }),
+      map(() => undefined),
+    );
+  }
+
+  connect(): Observable<void> {
+    if (this.mode() === 'api' || this.connecting()) {
+      return of(undefined);
+    }
+    this.connecting.set(true);
+    this.error.set(null);
+    this.message.set(null);
+    const session$ = defer(() =>
+      this.api.getMeta().pipe(
+        tap((meta) => this.meta.set(meta)),
+        switchMap(() => this.api.listProjects()),
+        switchMap((projects) => this.loadInitialProject(projects, 0)),
+      ),
+    );
+    return session$.pipe(
+      retry({
+        count: 6,
+        delay: (_error, retryCount) => timer(Math.min(1000 * 2 ** retryCount, 15000)),
+      }),
+      tap(() => {
+        if (this.mode() !== 'api') {
+          throw new ApiError('No se pudo recuperar la sesión de ejemplo.', {
+            code: 'NO_SESSION',
+            status: 503,
+          });
+        }
+        this.connecting.set(false);
+        this.apiAvailable.set(true);
+        this.error.set(null);
+        this.message.set(null);
+      }),
+      catchError(() => {
+        this.connecting.set(false);
+        this.apiAvailable.set(false);
+        this.applyPreview(
+          this.previewSelectedPlanId,
+          'No se pudo conectar con el servidor. Vista previa local: guardado y optimización deshabilitados.',
+        );
+        this.message.set(
+          'No se pudo conectar con el servidor. Sigues viendo una vista previa local.',
+        );
+        return of(undefined);
+      }),
+    );
+  }
+
+  private applyPreview(planId: string, notice: string): void {
+    const project = this.previewProject;
+    const selectedPlan = this.previewPlans.find((plan) => plan.id === planId);
+    const document =
+      selectedPlan === undefined ? undefined : this.previewDocuments.get(selectedPlan.id);
+    if (project === null || selectedPlan === undefined || document === undefined) {
+      return;
+    }
+    this.mode.set('preview');
+    this.apiAvailable.set(false);
+    this.loading.set(false);
+    this.busy.set(false);
+    this.projects.set([project]);
+    this.plans.set(this.previewPlans);
+    this.selectedProjectId.set(project.id);
+    this.selectedPlanId.set(selectedPlan.id);
+    this.previewSelectedPlanId = selectedPlan.id;
+    this.activeVersion.set(null);
+    this.versions.set([]);
+    this.error.set(null);
+    this.editor.loadPlan(document, { readOnly: true, notice });
+  }
+
   reloadProjects(): Observable<void> {
     this.busy.set(true);
     return this.api.listProjects().pipe(
@@ -144,6 +265,9 @@ export class WorkspaceStore {
   selectProject(projectId: string): Observable<boolean> {
     if (projectId === this.selectedProjectId()) {
       return of(true);
+    }
+    if (this.mode() === 'preview') {
+      return of(false);
     }
     this.busy.set(true);
     return this.api.getProject(projectId).pipe(
@@ -185,6 +309,23 @@ export class WorkspaceStore {
 
   selectPlan(planId: string): Observable<boolean> {
     if (planId === this.selectedPlanId()) {
+      return of(true);
+    }
+    if (this.mode() === 'preview') {
+      const document = this.previewDocuments.get(planId);
+      const plan = this.previewPlans.find((item) => item.id === planId);
+      if (document === undefined || plan === undefined) {
+        return of(false);
+      }
+      this.selectedPlanId.set(plan.id);
+      this.previewSelectedPlanId = plan.id;
+      this.activeVersion.set(null);
+      this.versions.set([]);
+      this.editor.loadPlan(document, {
+        readOnly: true,
+        notice: `Vista previa local: ${plan.name}.`,
+      });
+      this.message.set(null);
       return of(true);
     }
     if (!this.confirmDiscard('cambiar de plano')) {
@@ -440,9 +581,13 @@ export class WorkspaceStore {
     if (project === undefined) {
       return this.loadDemo('No hay proyectos con planos. Se muestra el demo local.');
     }
+    const preferredPlanName = this.mode() === 'preview' ? this.selectedPlan()?.name : null;
     return this.api.getProject(project.id).pipe(
       switchMap((detail) => {
-        const plan = detail.plans.at(-1);
+        const plan =
+          (preferredPlanName === null
+            ? undefined
+            : detail.plans.find((item) => item.name === preferredPlanName)) ?? detail.plans.at(-1);
         if (plan === undefined) {
           return this.loadInitialProject(projects, index + 1);
         }

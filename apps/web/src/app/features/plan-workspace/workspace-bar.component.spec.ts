@@ -42,10 +42,11 @@ function version(id: string, versionNo: number): PlanVersionDto {
   };
 }
 
-function setup(mode: 'api' | 'demo' = 'api') {
+function setup(mode: 'api' | 'demo' | 'preview' = 'api') {
   const workspace = {
     mode: signal(mode),
     apiAvailable: signal(true),
+    connecting: signal(false),
     projects: signal(mode === 'api' ? [project] : []),
     plans: signal(mode === 'api' ? [plan] : []),
     versions: signal(mode === 'api' ? [version('v1', 1), version('v2', 2)] : []),
@@ -71,6 +72,7 @@ function setup(mode: 'api' | 'demo' = 'api') {
     reloadCurrent: vi.fn(() => of(true)),
     publishDemo: vi.fn(() => of(true)),
     loadLocalDemo: vi.fn(() => of(true)),
+    connect: vi.fn(() => of(undefined)),
     clearError: vi.fn(),
     clearMessage: vi.fn(),
   };
@@ -254,6 +256,44 @@ describe('WorkspaceBarComponent', () => {
     );
     publish?.click();
     expect(workspace.publishDemo).toHaveBeenCalledOnce();
+  });
+
+  it('shows a discreet preview status and hides persistent actions', () => {
+    const { fixture, workspace } = setup();
+    workspace.mode.set('preview');
+    workspace.connecting.set(true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('.context-controls')).toBeTruthy();
+    expect(root.querySelector('.save-action')).toBeNull();
+    expect(root.querySelector('.connection-badge')?.getAttribute('aria-label')).toContain(
+      'Conectando con el servidor',
+    );
+
+    workspace.connecting.set(false);
+    fixture.detectChanges();
+    expect(root.querySelector('.connection-badge')?.getAttribute('aria-label')).toContain(
+      'Vista previa local',
+    );
+  });
+
+  it('offers one discreet retry only after automatic connection retries fail', () => {
+    const { fixture, workspace } = setup();
+    workspace.mode.set('preview');
+    workspace.apiAvailable.set(false);
+    workspace.connecting.set(false);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const retry = root.querySelector('.reconnect-action') as HTMLButtonElement | null;
+
+    expect(retry).toBeTruthy();
+    retry?.click();
+    expect(workspace.connect).toHaveBeenCalledOnce();
+
+    workspace.connecting.set(true);
+    fixture.detectChanges();
+    expect(root.querySelector('.reconnect-action')).toBeNull();
   });
 
   it('shows restore only for the public demo session and keeps reset changes', () => {

@@ -31,14 +31,17 @@ export class App implements OnInit {
     this.state.set('loading');
     this.errorMessage.set('');
     this.workspace
-      .bootstrap()
+      .loadPreview()
       .pipe(take(1))
       .subscribe({
-        next: () => this.state.set('ready'),
+        next: () => {
+          this.state.set('ready');
+          this.workspace.connect().pipe(take(1)).subscribe();
+        },
         error: () => {
           this.state.set('error');
           this.errorMessage.set(
-            'No se pudieron cargar ni la API ni el plano demo. Comprueba el servidor y vuelve a intentarlo.',
+            'No se pudieron cargar los planos de ejemplo. Comprueba los recursos de la aplicación y vuelve a intentarlo.',
           );
         },
       });

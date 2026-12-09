@@ -73,7 +73,7 @@ test('la navegación entre proyectos respeta el descarte de cambios locales', as
   await expect(page.locator('.save-state[data-tone="dirty"]')).toHaveCount(0);
 });
 
-test('muestra el estado de carga mientras bootstrap consulta la API', async ({ page, request }) => {
+test('muestra la vista previa local mientras bootstrap consulta la API', async ({ page, request }) => {
   await seedReferenceProject(request, 'P7 E2E carga');
   await page.route('**/api/v1/projects', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 900));
@@ -82,8 +82,16 @@ test('muestra el estado de carga mientras bootstrap consulta la API', async ({ p
 
   await page.goto('/');
 
-  await expect(page.locator('.loading-card')).toBeVisible();
   await expect(page.locator('app-plan-editor')).toBeVisible();
+  await expect(page.locator('.loading-card')).toHaveCount(0);
+  await expect(page.locator('.readonly-badge')).toBeVisible();
+  await expect(page.locator('.connection-badge')).toHaveAttribute('data-tone', 'demo');
+  await expect(page.locator('.save-action')).toHaveCount(0);
+
+  await expect(page.locator('.connection-badge')).toHaveAttribute('data-tone', 'online', {
+    timeout: 15_000,
+  });
+  await expect(page.locator('.save-action')).toBeVisible();
 });
 
 test('mantiene responsive, teclado y sin overflow en móvil', async ({ page, request }) => {
